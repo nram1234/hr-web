@@ -51,3 +51,4 @@ Answers change the build. Until answered, the prompts use the **default** in the
 | Q29 | Desktop browsers locate by Wi-Fi/IP and are often less accurate than phones. Separate accuracy limit for web check-ins? | `web_accuracy_limit_m` = null → same limit as the site/tenant (±50 m); HR can raise it in Settings → anti-cheat. |
 | Q30 | Should HR be able to block web check-in per employee (not only per company)? | Company-level switch only in MVP; per-employee override later if asked. |
 | Q31 | Hosting for the React app (Vercel / Netlify / Cloudflare Pages / own server)? | Any static host with SPA rewrite; one domain, tenant chosen by company code (Q14). |
+| Q32 | Idle sign-out on the web app — how long, and the same for HR and employees? | 30 minutes without input in any tab → sign out with "الجلسة خلصت" (W-04, `IDLE_MINUTES`). |

@@ -41,5 +41,18 @@
   "leaveErrNoBalance": "مفيش رصيد للنوع ده.",
   "leaveErrInsufficientBalance": "الرصيد مش كفاية.",
   "leaveErrOverlapsExisting": "فيه طلب إجازة تاني في نفس الأيام.",
-  "leaveErrAttachmentRequired": "النوع ده محتاج مرفق."
+  "leaveErrAttachmentRequired": "النوع ده محتاج مرفق.",
+  "webAuthWelcome": "أهلًا بيك",
+  "webAuthIntro": "سجّل دخولك بالحساب اللي بعتته لك إدارة الموارد البشرية في شركتك.",
+  "webAuthIdentifier": "البريد أو رقم الموبايل",
+  "webAuthErrorNotSuperAdmin": "الحساب ده مش حساب مالك المنتج.",
+  "webAuthBackToLogin": "رجوع لتسجيل الدخول",
+  "webAuthResetIntro": "اكتب إيميلك وهنبعتلك لينك تختار منه كلمة سر جديدة. لو بتدخل برقم الموبايل كلّم الـ HR.",
+  "webAuthSendResetLink": "ابعت اللينك",
+  "webAuthEmailInvalid": "اكتب إيميل صحيح.",
+  "webAuthConfirmPassword": "أكّد كلمة السر",
+  "webAuthPasswordsDontMatch": "كلمتين السر مش زي بعض.",
+  "webAuthLinkExpired": "اللينك ده خلص أو اتستخدم قبل كده. اطلب لينك جديد.",
+  "webNoAccessBody": "الحساب ده مش مربوط بشركة أو بموظف. كلّم الـ HR في شركتك.",
+  "webNavMyAttendance": "حضوري"
 }

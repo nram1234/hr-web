@@ -41,5 +41,18 @@
   "leaveErrNoBalance": "There's no balance for this leave type.",
   "leaveErrInsufficientBalance": "Not enough balance.",
   "leaveErrOverlapsExisting": "Another leave request covers the same days.",
-  "leaveErrAttachmentRequired": "This leave type requires an attachment."
+  "leaveErrAttachmentRequired": "This leave type requires an attachment.",
+  "webAuthWelcome": "Welcome",
+  "webAuthIntro": "Sign in with the account your company's HR sent you.",
+  "webAuthIdentifier": "Email or mobile number",
+  "webAuthErrorNotSuperAdmin": "This isn't a product owner account.",
+  "webAuthBackToLogin": "Back to sign in",
+  "webAuthResetIntro": "Enter your email and we'll send you a link to choose a new password. If you sign in with your mobile number, contact HR.",
+  "webAuthSendResetLink": "Send link",
+  "webAuthEmailInvalid": "Enter a valid email.",
+  "webAuthConfirmPassword": "Confirm password",
+  "webAuthPasswordsDontMatch": "The passwords don't match.",
+  "webAuthLinkExpired": "This link has expired or was already used. Request a new one.",
+  "webNoAccessBody": "This account isn't linked to a company or an employee. Contact your company's HR.",
+  "webNavMyAttendance": "My attendance"
 }
