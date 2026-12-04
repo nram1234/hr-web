@@ -1,0 +1,100 @@
+/* HR SaaS design tokens — v2.1 "navy + coral". Source of truth: tokens.json.
+   Same values as the .dc.html screens (CSS vars) and Flutter lib/core/theme.
+   Light = :root, dark = [data-theme="dark"] (or .dark). */
+:root {
+  --bg: #f7f4f0;
+  --sf: #ffffff;
+  --sk: #efebe5;
+  --br: #0f3e4d;
+  --brp: #0a2e3a;
+  --tint: #ffe9e1;
+  --onb: #ffffff;
+  --cta: #ff9070;
+  --oncta: #0f3e4d;
+  --navy: #0f3e4d;
+  --coral: #ff9070;
+  --gold: #f6d051;
+  --mint: #5eff83;
+  --tx: #0f2a33;
+  --tx2: #4c5f66;
+  --tx3: #5e7078;
+  --bd: #e6e0d8;
+  --bd2: #cfc7bc;
+  --ac: #ff9070;
+  --ok: #22b573;
+  --okb: #ddf5e6;
+  --okt: #116b43;
+  --lt: #e0a800;
+  --ltb: #fdf3cf;
+  --ltt: #7a5b00;
+  --ab: #e5533d;
+  --abb: #fce3dd;
+  --abt: #a3301e;
+  --lv: #3b7bd8;
+  --lvb: #e1ecfb;
+  --lvt: #1f4f96;
+  --rm: #7a55a0;
+  --rmb: #eee6f5;
+  --rmt: #4b2e66;
+  --fd: #0f8a9a;
+  --fdb: #daf1f3;
+  --fdt: #0a5e69;
+  --hd: #7d8c91;
+  --hdb: #e9ecec;
+  --hdt: #4a5a60;
+  --font-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+  --r-field: 8px;
+  --r-control: 12px;
+  --r-card: 16px;
+  --r-card-lg: 20px;
+  --r-pill: 999px;
+}
+[data-theme='dark'],
+.dark {
+  --bg: #0b1e25;
+  --sf: #12292f;
+  --sk: #1a343b;
+  --br: #8fd0de;
+  --brp: #b5e2ec;
+  --tint: #3a2a27;
+  --onb: #0b1e25;
+  --cta: #ff9070;
+  --oncta: #0b1e25;
+  --navy: #0f3e4d;
+  --coral: #ff9070;
+  --gold: #f6d051;
+  --mint: #5eff83;
+  --tx: #eaf2f3;
+  --tx2: #a8bcc1;
+  --tx3: #879ca2;
+  --bd: #24404a;
+  --bd2: #33525c;
+  --ac: #ff9070;
+  --ok: #4fd58f;
+  --okb: #123326;
+  --okt: #8fe6b6;
+  --lt: #f6d051;
+  --ltb: #33290b;
+  --ltt: #f8dd7e;
+  --ab: #ff7a63;
+  --abb: #3b1c17;
+  --abt: #ffb1a3;
+  --lv: #6fa2ec;
+  --lvb: #14263f;
+  --lvt: #a9c7f4;
+  --rm: #b193d6;
+  --rmb: #2a1f38;
+  --rmt: #d2bfea;
+  --fd: #3cc3d3;
+  --fdb: #0e2f34;
+  --fdt: #8fdde6;
+  --hd: #9aabb0;
+  --hdb: #22363c;
+  --hdt: #c6d2d5;
+}
+/* Short var names (used by the .dc.html screens):
+   bg app · sf surface · sk sunken · br brand/navy (links, active) · brp pressed · tint · onb on-brand
+   cta coral CTA fill · oncta its label (navy) · tx/tx2/tx3 text · bd/bd2 borders
+   ok present · lt late · ab absent · lv leave · rm remote · fd field · hd holiday (X = dot, Xb = chip bg, Xt = chip text)
+   Rule: coral is a fill only, never text on white. */

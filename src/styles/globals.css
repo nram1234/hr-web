@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));
+
+/* Tokens → Tailwind utilities. Components use these names only (bg-surface, text-navy, bg-cta …), never hex. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--bg);
+  --color-surface: var(--sf);
+  --color-sunken: var(--sk);
+  --color-brand: var(--br);
+  --color-brand-pressed: var(--brp);
+  --color-tint: var(--tint);
+  --color-on-brand: var(--onb);
+  --color-cta: var(--cta);
+  --color-on-cta: var(--oncta);
+  --color-navy: var(--navy);
+  --color-coral: var(--coral);
+  --color-gold: var(--gold);
+  --color-mint: var(--mint);
+  --color-tx: var(--tx);
+  --color-tx2: var(--tx2);
+  --color-tx3: var(--tx3);
+  --color-bd: var(--bd);
+  --color-bd2: var(--bd2);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--okb);
+  --color-ok-tx: var(--okt);
+  --color-late: var(--lt);
+  --color-late-bg: var(--ltb);
+  --color-late-tx: var(--ltt);
+  --color-absent: var(--ab);
+  --color-absent-bg: var(--abb);
+  --color-absent-tx: var(--abt);
+  --color-leave: var(--lv);
+  --color-leave-bg: var(--lvb);
+  --color-leave-tx: var(--lvt);
+  --color-remote: var(--rm);
+  --color-remote-bg: var(--rmb);
+  --color-remote-tx: var(--rmt);
+  --color-field: var(--fd);
+  --color-field-bg: var(--fdb);
+  --color-field-tx: var(--fdt);
+  --color-holiday: var(--hd);
+  --color-holiday-bg: var(--hdb);
+  --color-holiday-tx: var(--hdt);
+
+  /* shadcn/ui semantic names, pointed at the same tokens */
+  --color-background: var(--bg);
+  --color-foreground: var(--tx);
+  --color-card: var(--sf);
+  --color-card-foreground: var(--tx);
+  --color-popover: var(--sf);
+  --color-popover-foreground: var(--tx);
+  --color-primary: var(--cta);
+  --color-primary-foreground: var(--oncta);
+  --color-secondary: var(--sk);
+  --color-secondary-foreground: var(--tx);
+  --color-muted: var(--sk);
+  --color-muted-foreground: var(--tx2);
+  --color-accent: var(--tint);
+  --color-accent-foreground: var(--tx);
+  --color-destructive: var(--ab);
+  --color-border: var(--bd);
+  --color-input: var(--bd2);
+  --color-ring: var(--br);
+
+  --font-body: var(--font-body);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+
+  --radius-field: var(--r-field);
+  --radius-control: var(--r-control);
+  --radius-card: var(--r-card);
+  --radius-card-lg: var(--r-card-lg);
+  --radius-pill: var(--r-pill);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--tx);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+  :focus-visible {
+    outline: 2px solid var(--br);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Numbers: Readex 700, tabular, always LTR inside RTL text. */
+@utility num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
