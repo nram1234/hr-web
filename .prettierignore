@@ -4,3 +4,6 @@ playwright-report
 test-results
 design
 package-lock.json
+docs
+CLAUDE.md
+PROMPT.md
