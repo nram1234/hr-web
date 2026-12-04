@@ -1,4 +1,6 @@
-/* HR SaaS design tokens — v2.1 "navy + coral". Source of truth: tokens.json.
+/* HR SaaS design tokens — v  --sb:#0A2A35; --sbtx:#FFFFFF; --sbmut:#9DB7BE; --sbact:#174B5C; --sbdiv:#22566A; --sbsoft:#D3E3E7; --ov:#000000;
+  --map:#1A343B; --me:#6FA2EC;
+2.1 "navy + coral". Source of truth: tokens.json.
    Same values as the .dc.html screens (CSS vars) and Flutter lib/core/theme.
    Light = :root, dark = [data-theme="dark"] (or .dark). */
 :root {
@@ -42,6 +44,16 @@
   --hd: #7d8c91;
   --hdb: #e9ecec;
   --hdt: #4a5a60;
+  /* navy surfaces (sidebar, top bar, hero cards) — tokens.json sidebar/*; sbdiv/sbsoft from the screens */
+  --sb: #0f3e4d;
+  --sbtx: #ffffff;
+  --sbmut: #b7cdd3;
+  --sbact: #1f5466;
+  --sbdiv: #22566a;
+  --sbsoft: #d3e3e7;
+  --ov: #0b1e25;
+  --map: #e8eee9;
+  --me: #3b7bd8;
   --font-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-display: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
   --r-field: 8px;

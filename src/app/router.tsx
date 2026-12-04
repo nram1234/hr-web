@@ -2,6 +2,10 @@ import { createBrowserRouter, Navigate, Outlet, useLocation, type RouteObject } 
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { redirectFor, ROUTES } from '@/lib/auth'
+import { ComingSoon } from '@/components/ComingSoon'
+import { Toaster } from '@/components/Toast'
+import { EmployeeShell } from './layouts/EmployeeShell'
+import { HrShell, SaShell } from './layouts/DashboardShell'
 
 /** Mirrors RLS: sends each person to the area their claims allow (the database is the real boundary). */
 function Guard() {
@@ -15,15 +19,23 @@ function Guard() {
       </div>
     )
   }
-  if (signingIn) return <Outlet /> // LoginPage navigates itself once the sign-in is verified
-  const to = redirectFor(session, pathname, passwordSetup)
-  if (to && to !== pathname + search) return <Navigate to={to} replace />
-  return <Outlet />
+  if (!signingIn) {
+    const to = redirectFor(session, pathname, passwordSetup)
+    if (to && to !== pathname + search) return <Navigate to={to} replace />
+  }
+  return (
+    <>
+      <Outlet />
+      <Toaster />
+    </>
+  )
 }
 
-const page = (load: () => Promise<{ default: React.ComponentType }>): Pick<RouteObject, 'lazy'> => ({
+type Loader = () => Promise<{ default: React.ComponentType }>
+const page = (load: Loader): Pick<RouteObject, 'lazy'> => ({
   lazy: async () => ({ Component: (await load()).default }),
 })
+const soon = (titleKey: string): Pick<RouteObject, 'element'> => ({ element: <ComingSoon titleKey={titleKey} /> })
 
 export const routes: RouteObject[] = [
   {
@@ -38,9 +50,40 @@ export const routes: RouteObject[] = [
       { path: ROUTES.forgotPassword, ...page(() => import('@/features/auth/pages/ForgotPasswordPage')) },
       { path: ROUTES.setPassword, ...page(() => import('@/features/auth/pages/SetPasswordPage')) },
       { path: ROUTES.noAccess, ...page(() => import('@/features/auth/pages/NoAccessPage')) },
-      { path: `${ROUTES.me}/*`, ...page(() => import('@/features/me/pages/MeHomePage')) },
-      { path: `${ROUTES.hr}/*`, ...page(() => import('@/features/hr/pages/HrHomePage')) },
-      { path: `${ROUTES.sa}/*`, ...page(() => import('@/features/super_admin/pages/SaHomePage')) },
+      {
+        path: ROUTES.me,
+        element: <EmployeeShell />,
+        children: [
+          { index: true, ...soon('webNavCheckIn') },
+          { path: 'attendance', ...soon('webNavMyLog') },
+          { path: 'leaves', ...soon('navLeaves') },
+          { path: 'notifications', ...soon('webNavNotifications') },
+        ],
+      },
+      {
+        path: ROUTES.hr,
+        element: <HrShell />,
+        children: [
+          { index: true, ...soon('navOverview') },
+          { path: 'employees', ...soon('navEmployees') },
+          { path: 'employees/:id', ...soon('navEmployees') },
+          { path: 'attendance', ...soon('navAttendance') },
+          { path: 'leaves', ...soon('navLeaves') },
+          { path: 'projects', ...soon('navProjects') },
+          { path: 'evaluations', ...soon('navEvaluations') },
+          { path: 'reports', ...soon('navReports') },
+          { path: 'settings', ...soon('navSettings') },
+        ],
+      },
+      {
+        path: ROUTES.sa,
+        element: <SaShell />,
+        children: [
+          { index: true, ...soon('navTenants') },
+          { path: 'tenants/:id', ...soon('navTenants') },
+          { path: 'plans', ...soon('navPlans') },
+        ],
+      },
       { path: '*', element: null },
     ],
   },

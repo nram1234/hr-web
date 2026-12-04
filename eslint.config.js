@@ -32,8 +32,8 @@ export default tseslint.config(
     },
   },
   {
-    // shadcn files, the router module, and context providers that export their hooks
-    files: ['src/components/ui/**', 'src/app/router.tsx', 'src/features/**/*Provider.tsx'],
+    // shared component modules (export helpers next to components), the router, providers exporting hooks
+    files: ['src/components/**', 'src/app/router.tsx', 'src/features/**/*Provider.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
 )

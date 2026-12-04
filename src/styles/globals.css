@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import 'leaflet/dist/leaflet.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));
 
@@ -48,6 +49,16 @@
   --color-holiday-bg: var(--hdb);
   --color-holiday-tx: var(--hdt);
 
+  --color-sidebar: var(--sb);
+  --color-on-sidebar: var(--sbtx);
+  --color-sidebar-muted: var(--sbmut);
+  --color-sidebar-active: var(--sbact);
+  --color-sidebar-divider: var(--sbdiv);
+  --color-sidebar-soft: var(--sbsoft);
+  --color-overlay: var(--ov);
+  --color-map: var(--map);
+  --color-me: var(--me);
+
   /* shadcn/ui semantic names, pointed at the same tokens */
   --color-background: var(--bg);
   --color-foreground: var(--tx);
@@ -71,6 +82,9 @@
   --font-body: var(--font-body);
   --font-display: var(--font-display);
   --font-sans: var(--font-body);
+
+  --breakpoint-rail: 800px;
+  --breakpoint-full: 1200px;
 
   --radius-field: var(--r-field);
   --radius-control: var(--r-control);

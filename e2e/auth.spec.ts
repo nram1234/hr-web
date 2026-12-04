@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 const password = process.env.E2E_PASSWORD ?? ''
 test.skip(!password, 'E2E_PASSWORD not set')
 
-async function login(page: Page, code: string | null, identifier: string) {
+export async function login(page: Page, code: string | null, identifier: string) {
   await page.goto(code === null ? '/sa/login' : '/login')
   if (code !== null) await page.getByLabel('كود الشركة').fill(code)
   await page.getByLabel(code === null ? 'الإيميل' : 'البريد أو رقم الموبايل').fill(identifier)
@@ -15,7 +15,8 @@ async function login(page: Page, code: string | null, identifier: string) {
 test('HR lands on /hr and can open /me', async ({ page }) => {
   await login(page, 'NILE-TECH', 'hala.ramadan@niletech.test')
   await expect(page).toHaveURL(/\/hr$/)
-  await page.getByRole('link', { name: 'حضوري' }).click()
+  await page.getByRole('button', { name: 'قائمة الحساب' }).first().click()
+  await page.getByRole('menuitem', { name: 'حضوري' }).click()
   await expect(page).toHaveURL(/\/me$/)
 })
 
@@ -62,7 +63,8 @@ test('employee portal user on Super Admin login is refused', async ({ page }) =>
 test('sign out returns to login and clears the session', async ({ page }) => {
   await login(page, 'NILE-TECH', 'ahmed.samir@niletech.test')
   await expect(page).toHaveURL(/\/me$/)
-  await page.getByRole('button', { name: 'تسجيل الخروج' }).click()
+  await page.getByRole('button', { name: 'قائمة الحساب' }).first().click()
+  await page.getByRole('menuitem', { name: 'تسجيل الخروج' }).click()
   await expect(page).toHaveURL(/\/login/)
   await page.goto('/me')
   await expect(page).toHaveURL(/\/login\?from=%2Fme$/)

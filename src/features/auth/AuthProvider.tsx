@@ -20,7 +20,7 @@ interface AuthContextValue {
   signOut: (reason?: SignedOutReason) => Promise<void>
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null)
+export const AuthContext = createContext<AuthContextValue | null>(null)
 
 /** Idle sign-out (default, OPEN_QUESTIONS Q32). */
 export const IDLE_MINUTES = 30
