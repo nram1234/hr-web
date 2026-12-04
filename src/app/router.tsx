@@ -54,7 +54,7 @@ export const routes: RouteObject[] = [
         path: ROUTES.me,
         element: <EmployeeShell />,
         children: [
-          { index: true, ...soon('webNavCheckIn') },
+          { index: true, ...page(() => import('@/features/me/checkin/CheckInPage')) },
           { path: 'attendance', ...soon('webNavMyLog') },
           { path: 'leaves', ...soon('navLeaves') },
           { path: 'notifications', ...soon('webNavNotifications') },
