@@ -67,8 +67,11 @@ export function createFakeSupabase() {
     channel: vi.fn(() => channel),
     removeChannel: vi.fn(),
     storage: {
-      from: vi.fn(() => ({
-        upload: vi.fn(async () => ({ data: { path: 'x' }, error: null })),
+      from: vi.fn((bucket: string) => ({
+        upload: vi.fn(async (...args: unknown[]) => {
+          calls.push({ table: `storage:${bucket}`, op: 'upload', args })
+          return { data: { path: args[0] }, error: null }
+        }),
         createSignedUrl: vi.fn(async () => ({ data: { signedUrl: 'u' }, error: null })),
       })),
     },

@@ -56,7 +56,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, ...page(() => import('@/features/me/checkin/CheckInPage')) },
           { path: 'attendance', ...page(() => import('@/features/me/attendance/MyAttendancePage')) },
-          { path: 'leaves', ...soon('navLeaves') },
+          { path: 'leaves', ...page(() => import('@/features/me/leaves/MyLeavesPage')) },
           { path: 'notifications', ...soon('webNavNotifications') },
         ],
       },

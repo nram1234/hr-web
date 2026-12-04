@@ -84,6 +84,7 @@ test('ar: summary, day rows with web badge, correction request payload in tenant
   expect(await screen.findByRole('heading', { name: 'سجل الحضور' })).toBeInTheDocument()
   expect(await screen.findByText('مفيش انصراف مسجّل', { exact: false })).toBeInTheDocument()
   expect(screen.getAllByText('ويب').length).toBe(1)
+  expect(screen.getByText('متأخر 20 د')).toBeInTheDocument()
   expect(screen.getByRole('grid')).toBeInTheDocument()
   f.rpc('submit_regularization', { data: 'r1', error: null })
   await userEvent.click(screen.getByRole('button', { name: 'طلب تصحيح' }))

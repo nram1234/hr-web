@@ -56,7 +56,9 @@ test('first visit: consent before any location read; accept → check-in with we
   await expect.poll(() => consentInsert).toMatchObject({ platform: 'web', text_version: 'v1' })
   await page.getByRole('button', { name: 'سجّل حضورك' }).click()
   await expect(page.getByText(/اتسجّل حضورك/)).toBeVisible()
-  await expect.poll(() => sent).toMatchObject({ p_channel: 'web', p_device_hash: null, p_platform: 'web', p_kind: 'in' })
+  await expect
+    .poll(() => sent)
+    .toMatchObject({ p_channel: 'web', p_device_hash: null, p_platform: 'web', p_kind: 'in' })
   expect(await page.evaluate(() => (window as unknown as { __geoCalls: number }).__geoCalls)).toBe(1)
 })
 

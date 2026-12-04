@@ -1,0 +1,223 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createFakeSupabase, type FakeSupabase } from '@/test/fakeSupabase'
+import { renderWithProviders, employeeSession, setLang } from '@/test/utils'
+import { qk } from '@/lib/queryClient'
+import { attachmentPath } from './api'
+
+const fake = vi.hoisted(() => ({ current: null as FakeSupabase | null }))
+vi.mock('@/lib/supabase', () => ({
+  get supabase() {
+    return fake.current!.client
+  },
+}))
+import MyLeavesPage from './MyLeavesPage'
+
+const T = (id: string, code: string, name_ar: string, name_en: string, over = {}) => ({
+  id,
+  code,
+  name_ar,
+  name_en,
+  tracks_balance: true,
+  requires_attachment: false,
+  allows_half_day: true,
+  max_days_per_request: null,
+  sort_order: 0,
+  ...over,
+})
+const types = [
+  T('annual', 'annual', 'سنوية', 'Annual'),
+  T('casual', 'casual', 'عارضة', 'Casual'),
+  T('sick', 'sick', 'مرضية', 'Sick', { requires_attachment: true }),
+]
+const B = (id: string, entitled: number, available: number, pending = 0) => ({
+  leave_type_id: id,
+  year: 2026,
+  entitled,
+  carried: 0,
+  adjusted: 0,
+  used: entitled - available - pending,
+  pending,
+  available,
+})
+const requests = [
+  {
+    id: 'r1',
+    leave_type_id: 'annual',
+    start_date: '2026-12-13',
+    end_date: '2026-12-15',
+    half_day: false,
+    half_day_part: null,
+    working_days: 3,
+    reason: null,
+    attachment_path: null,
+    status: 'pending_manager',
+    decision_note: null,
+    created_at: '2026-12-02T08:00:00Z',
+  },
+  {
+    id: 'r2',
+    leave_type_id: 'casual',
+    start_date: '2026-11-03',
+    end_date: '2026-11-03',
+    half_day: false,
+    half_day_part: null,
+    working_days: 1,
+    reason: null,
+    attachment_path: null,
+    status: 'rejected',
+    decision_note: 'تعارض مع تسليم المشروع',
+    created_at: '2026-11-01T08:00:00Z',
+  },
+]
+const preview = (over = {}) => ({
+  leave_type_id: 'annual',
+  start_date: '2026-12-20',
+  end_date: '2026-12-22',
+  half_day: false,
+  working_days: 3,
+  tracks_balance: true,
+  balance_before: 14,
+  balance_after: 11,
+  requires_attachment: false,
+  conflicts: [
+    {
+      employee_id: 'e2',
+      full_name_ar: 'سارة محمود',
+      full_name_en: 'Sara Mahmoud',
+      start_date: '2026-12-21',
+      end_date: '2026-12-21',
+      status: 'approved',
+    },
+  ],
+  team: { department_id: 'd', size: 6, min_present: 4, min_presence: 4, ok: true },
+  approval_path: [
+    { step: 'employee' },
+    { step: 'manager', full_name_ar: 'محمد علي', full_name_en: 'Mohamed Ali' },
+    { step: 'hr' },
+  ],
+  errors: [],
+  can_submit: true,
+  ...over,
+})
+
+function setup() {
+  const f = createFakeSupabase()
+  fake.current = f
+  f.table('leave_types', { data: types, error: null })
+  f.table('leave_balances', { data: [B('annual', 21, 14, 3), B('casual', 6, 4), B('sick', 15, 13)], error: null })
+  f.table('leave_requests', { data: requests, error: null })
+  f.table('holidays', {
+    data: [{ date: '2027-01-07', name_ar: 'عيد الميلاد المجيد', name_en: 'Coptic Christmas' }],
+    error: null,
+  })
+  renderWithProviders(<MyLeavesPage />, {
+    session: employeeSession,
+    queryData: [[qk('t1', 'me', employeeSession.userId), { employeeId: 'e1', tenant: { timezone: 'Africa/Cairo' } }]],
+  })
+  return f
+}
+const rpcCalls = (f: FakeSupabase, n: string) =>
+  f.calls.filter((c) => c.rpc === n).map((c) => c.args[0] as Record<string, unknown>)
+
+async function fillDates(dlg: HTMLElement, from: string, to: string) {
+  await userEvent.type(within(dlg).getByLabelText('من'), from)
+  await userEvent.type(within(dlg).getByLabelText('إلى'), to)
+}
+
+beforeEach(() => setLang('ar'))
+
+test('attachment path is tenant/employee scoped', () => {
+  const f = new File(['x'], 'Report.PDF', { type: 'application/pdf' })
+  expect(attachmentPath('t1', 'e1', f, 'abc')).toBe('t1/e1/leave-abc.pdf')
+})
+
+test('ar: annual hero, balances, requests with status words, cancel pending', async () => {
+  const f = setup()
+  expect(await screen.findByText('متبقي لك 14 يوم')).toBeInTheDocument()
+  expect(screen.getByText('3 محجوز في طلبات', { exact: false })).toBeInTheDocument()
+  expect(within(screen.getByRole('list', { name: 'الأرصدة' })).getByText('عارضة')).toBeInTheDocument()
+  expect(screen.getByText('عند مديرك')).toBeInTheDocument()
+  expect(screen.getByText('مرفوضة')).toBeInTheDocument()
+  expect(screen.getByText('«تعارض مع تسليم المشروع»', { exact: false })).toBeInTheDocument()
+  expect(screen.getAllByRole('button', { name: 'إلغاء الطلب' })).toHaveLength(1)
+  f.rpc('cancel_leave_request', { data: { ...requests[0], status: 'cancelled' }, error: null })
+  await userEvent.click(screen.getByRole('button', { name: 'إلغاء الطلب' }))
+  const dlg = await screen.findByRole('alertdialog').catch(() => screen.findByRole('dialog'))
+  await userEvent.click(within(dlg).getByRole('button', { name: 'إلغاء الطلب' }))
+  await waitFor(() => expect(rpcCalls(f, 'cancel_leave_request')).toEqual([{ p_request: 'r1' }]))
+})
+
+test('new request: live preview mapping (days, balance after, team conflict, path) and submit payload', async () => {
+  const f = setup()
+  f.rpc('leave_request_preview', { data: preview(), error: null })
+  f.rpc('submit_leave_request', { data: { id: 'r9' }, error: null })
+  await userEvent.click(await screen.findByRole('button', { name: /طلب جديد/ }))
+  const dlg = await screen.findByRole('dialog')
+  await fillDates(dlg, '2026-12-20', '2026-12-22')
+  expect(await within(dlg).findByText('الرصيد بعدها', { exact: false })).toBeInTheDocument()
+  expect(within(dlg).getByText('11')).toBeInTheDocument()
+  expect(within(dlg).getByText(/سارة محمود من فريقك في إجازة/)).toBeInTheDocument()
+  expect(within(dlg).getByText(/الفريق هيبقى 4 من 6، والحد الأدنى 4/)).toBeInTheDocument()
+  expect(within(dlg).getByText(/إنت ← محمد علي \(مديرك\) ← الـ HR/)).toBeInTheDocument()
+  expect(rpcCalls(f, 'leave_request_preview').at(-1)).toEqual({
+    p_type: 'annual',
+    p_start: '2026-12-20',
+    p_end: '2026-12-22',
+    p_half_day: false,
+  })
+  await userEvent.type(within(dlg).getByLabelText(/ملاحظة لمديرك/), 'سفر عائلي')
+  await userEvent.click(within(dlg).getByRole('button', { name: 'ابعت الطلب' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(rpcCalls(f, 'submit_leave_request')[0]).toEqual({
+    p_type: 'annual',
+    p_start: '2026-12-20',
+    p_end: '2026-12-22',
+    p_half_day: false,
+    p_half_day_part: null,
+    p_reason: 'سفر عائلي',
+    p_attachment_path: null,
+  })
+})
+
+test('preview errors block submit; sick leave needs an attachment, which is uploaded first', async () => {
+  const f = setup()
+  f.rpc('leave_request_preview', {
+    data: preview({ errors: ['insufficient_balance'], can_submit: false, conflicts: [] }),
+    error: null,
+  })
+  await userEvent.click(await screen.findByRole('button', { name: /طلب جديد/ }))
+  const dlg = await screen.findByRole('dialog')
+  await fillDates(dlg, '2026-12-20', '2026-12-22')
+  expect(await within(dlg).findByText('الرصيد مش كفاية.')).toBeInTheDocument()
+  await userEvent.click(within(dlg).getByRole('button', { name: 'ابعت الطلب' }))
+  expect(rpcCalls(f, 'submit_leave_request')).toHaveLength(0)
+
+  f.rpc('leave_request_preview', {
+    data: preview({ requires_attachment: true, conflicts: [], leave_type_id: 'sick' }),
+    error: null,
+  })
+  f.rpc('submit_leave_request', { data: { id: 'r9' }, error: null })
+  await userEvent.selectOptions(within(dlg).getByLabelText('نوع الإجازة'), 'sick')
+  expect(await within(dlg).findByText('مرفق (مطلوب للنوع ده)')).toBeInTheDocument()
+  await userEvent.upload(
+    within(dlg).getByLabelText('مرفق (مطلوب للنوع ده)'),
+    new File(['%PDF'], 'تقرير.pdf', { type: 'application/pdf' }),
+  )
+  await waitFor(() => expect(within(dlg).getByRole('button', { name: 'ابعت الطلب' })).toBeEnabled())
+  await userEvent.click(within(dlg).getByRole('button', { name: 'ابعت الطلب' }))
+  await waitFor(() => expect(rpcCalls(f, 'submit_leave_request')).toHaveLength(1))
+  const up = f.calls.find((c) => c.op === 'upload')!
+  expect(up.table).toBe('storage:attachments')
+  expect(String(up.args[0])).toMatch(/^t1\/e1\/leave-.+\.pdf$/)
+  expect(rpcCalls(f, 'submit_leave_request')[0]).toMatchObject({ p_type: 'sick', p_attachment_path: up.args[0] })
+})
+
+test('en: copy and LTR path arrows', async () => {
+  setLang('en')
+  setup()
+  expect(await screen.findByText('14 days left')).toBeInTheDocument()
+  expect(screen.getByText('With your manager')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('radio', { name: 'Holidays' }))
+  expect(await screen.findByText('Coptic Christmas')).toBeInTheDocument()
+})

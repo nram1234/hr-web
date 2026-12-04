@@ -17,7 +17,6 @@ import { toast } from '@/components/Toast'
 import { useMe } from '@/features/session/useMe'
 import {
   formatDateLong,
-  formatDuration,
   formatMonth,
   formatTimeParts,
   localDateKey,
@@ -44,6 +43,10 @@ export default function MyAttendancePage() {
   const [month, setMonth] = useState(thisMonth)
   const q = useMyMonth(month)
   const [reg, setReg] = useState<MonthDay | null>(null)
+  const hm = (min: number) => {
+    const m = Math.max(0, Math.round(min))
+    return `${t('commonHoursShort', { n: Math.floor(m / 60) })} ${t('commonMinutesShort', { n: m % 60 })}`
+  }
   const Prev = lang === 'ar' ? ChevronRight : ChevronLeft
   const Next = lang === 'ar' ? ChevronLeft : ChevronRight
 
@@ -85,7 +88,7 @@ export default function MyAttendancePage() {
                 <KpiTile label={t('statusPresent')} value={s.present} tone="ok" />
                 <KpiTile label={t('statusLate')} value={s.late} tone="late" />
                 <KpiTile label={t('statusAbsent')} value={s.absent} tone="absent" />
-                <KpiTile label={t('webHoursTotal')} value={formatDuration(s.worked)} />
+                <KpiTile label={t('webHoursTotal')} value={hm(s.worked)} />
               </div>
               <div className="flex flex-wrap items-start gap-5">
                 <Card title={t('webCalendar')} className="flex-[1_1_340px]">
@@ -119,7 +122,7 @@ export default function MyAttendancePage() {
                                 {tin && tout ? (
                                   <>
                                     <span className="num">{tin.time}</span> – <span className="num">{tout.time}</span> ·{' '}
-                                    <span className="num">{formatDuration(d.worked_minutes)}</span>
+                                    <span className="num">{hm(d.worked_minutes)}</span>
                                   </>
                                 ) : tin ? (
                                   <>
@@ -136,7 +139,7 @@ export default function MyAttendancePage() {
                               size="sm"
                               label={
                                 d.status === 'late' && d.late_minutes
-                                  ? `${t('statusLate')} ${d.late_minutes} ${t('commonMinutesShort')}`
+                                  ? `${t('statusLate')} ${t('commonMinutesShort', { n: d.late_minutes })}`
                                   : undefined
                               }
                             />
