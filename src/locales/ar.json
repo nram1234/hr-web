@@ -73,5 +73,16 @@
   "webNavPortal": "بوابة الموظف",
   "webNavHrDashboard": "لوحة الموارد البشرية",
   "webAccountMenu": "قائمة الحساب",
-  "webUnreadCount": "{{n}} مش مقروء"
+  "webUnreadCount": "{{n}} مش مقروء",
+  "webConsentTitle": "بنستخدم موقعك لحظة التسجيل بس",
+  "webConsentIntro": "عشان نتأكد إنك في مكان الشغل وقت الحضور والانصراف. مفيش أي تتبع مستمر طول اليوم.",
+  "webConsentWhenTitle": "إمتى؟",
+  "webConsentWhenBody": "لما تضغط «سجّل حضورك» أو «سجّل انصرافك» بس. المتصفح بيقرا موقعك مرة واحدة ومش بنتابعك بعدها.",
+  "webConsentWhatTitle": "بنسجّل إيه؟",
+  "webConsentWhatBody": "الإحداثيات ودقة الموقع والمسافة من موقع الشغل.",
+  "webConsentWhoTitle": "مين يشوفه؟",
+  "webConsentWhoBody": "مديرك المباشر والـ HR بس. الإحداثيات بتتمسح بعد 90 يوم.",
+  "webConsentAccept": "موافق، اسمح بالموقع",
+  "webConsentLater": "مش دلوقتي",
+  "webConsentLaterNote": "مش هتقدر تسجّل حضور من الويب من غير موافقتك. تقدر توافق في أي وقت من هنا."
 }

@@ -73,5 +73,16 @@
   "webNavPortal": "Employee portal",
   "webNavHrDashboard": "HR dashboard",
   "webAccountMenu": "Account menu",
-  "webUnreadCount": "{{n}} unread"
+  "webUnreadCount": "{{n}} unread",
+  "webConsentTitle": "We use your location only when you check in",
+  "webConsentIntro": "To confirm you're at work when you check in and out. There's no tracking during the day.",
+  "webConsentWhenTitle": "When?",
+  "webConsentWhenBody": "Only when you press \"Check in\" or \"Check out\". The browser reads your location once and we don't follow you afterwards.",
+  "webConsentWhatTitle": "What do we record?",
+  "webConsentWhatBody": "Coordinates, location accuracy and the distance from your work site.",
+  "webConsentWhoTitle": "Who sees it?",
+  "webConsentWhoBody": "Only your direct manager and HR. Coordinates are deleted after 90 days.",
+  "webConsentAccept": "Agree and allow location",
+  "webConsentLater": "Not now",
+  "webConsentLaterNote": "You can't check in from the web without your consent. You can agree here any time."
 }
