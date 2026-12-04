@@ -119,3 +119,41 @@ export function formatTimeParts(
     .trim()
   return { time, period }
 }
+
+/** Offset (ms) of a timezone at an instant: local wall time − UTC. */
+function tzOffsetMs(at: number, timeZone: string): number {
+  const p = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(new Date(at))
+  const g = (t: string) => Number(p.find((x) => x.type === t)?.value)
+  return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - at
+}
+
+/** Wall-clock date + time in the tenant timezone → ISO instant (for requested_in / requested_out). */
+export function zonedToIso(date: string, time: string, timeZone = DEFAULT_TIMEZONE): string {
+  const [y, mo, d] = date.split('-').map(Number)
+  const [h, mi] = time.split(':').map(Number)
+  const guess = Date.UTC(y!, mo! - 1, d!, h ?? 0, mi ?? 0)
+  let at = guess - tzOffsetMs(guess, timeZone)
+  at = guess - tzOffsetMs(at, timeZone) // second pass settles DST edges
+  return new Date(at).toISOString()
+}
+
+/** "HH:MM" (24h) of an instant in the tenant timezone — for time inputs. */
+export function zonedTimeInput(d: DateInput, timeZone = DEFAULT_TIMEZONE): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
+    toDate(d),
+  )
+}
+
+/** Month title "ديسمبر 2026" / "December 2026" for a yyyy-mm key. */
+export function formatMonth(month: string, lang: Lang): string {
+  return dtf(lang, { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${month}-15T12:00:00Z`))
+}

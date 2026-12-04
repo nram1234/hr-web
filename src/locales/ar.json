@@ -145,5 +145,20 @@
   "webWeekTitle": "الأسبوع ده",
   "webWeekOf": "ساعة من {{n}}",
   "webWeekOnTime": "في الموعد",
-  "webWeekendToday": "النهارده إجازة نهاية الأسبوع"
+  "webWeekendToday": "النهارده إجازة نهاية الأسبوع",
+  "webMyAttendanceTitle": "سجل الحضور",
+  "webPrevMonth": "الشهر اللي فات",
+  "webNextMonth": "الشهر الجاي",
+  "webHoursTotal": "ساعات",
+  "webCalendar": "الشهر",
+  "webDaysList": "الأيام",
+  "webInAt": "حضور",
+  "webNoCheckout": "مفيش انصراف مسجّل",
+  "webRegRequest": "طلب تصحيح",
+  "webRegPending": "طلب تصحيح مستني",
+  "webRegIn": "وقت الحضور",
+  "webRegOut": "وقت الانصراف",
+  "webRegNeedTime": "اكتب وقت الحضور أو الانصراف.",
+  "webRegSend": "ابعت الطلب",
+  "webRegSent": "طلب التصحيح اتبعت لمديرك."
 }

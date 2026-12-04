@@ -145,5 +145,20 @@
   "webWeekTitle": "This week",
   "webWeekOf": "hours of {{n}}",
   "webWeekOnTime": "On time",
-  "webWeekendToday": "Today is a weekend day"
+  "webWeekendToday": "Today is a weekend day",
+  "webMyAttendanceTitle": "Attendance log",
+  "webPrevMonth": "Previous month",
+  "webNextMonth": "Next month",
+  "webHoursTotal": "Hours",
+  "webCalendar": "Month",
+  "webDaysList": "Days",
+  "webInAt": "In",
+  "webNoCheckout": "no check-out recorded",
+  "webRegRequest": "Request a correction",
+  "webRegPending": "Correction pending",
+  "webRegIn": "Check-in time",
+  "webRegOut": "Check-out time",
+  "webRegNeedTime": "Enter a check-in or check-out time.",
+  "webRegSend": "Send request",
+  "webRegSent": "Your correction request was sent to your manager."
 }

@@ -1,0 +1,104 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { supabase } from '@/lib/supabase'
+import { useSession } from '@/features/auth/AuthProvider'
+import { qk } from '@/lib/queryClient'
+
+export interface MonthDay {
+  work_date: string
+  status: string
+  first_in: string | null
+  last_out: string | null
+  worked_minutes: number
+  late_minutes: number
+  needs_regularization: boolean
+}
+export interface MyMonth {
+  days: MonthDay[]
+  webDates: Set<string>
+  regs: { work_date: string; status: string; requested_in: string | null; requested_out: string | null }[]
+  holidays: { date: string; name_ar: string; name_en: string | null }[]
+}
+
+export function monthRange(month: string): [string, string] {
+  const [y, m] = month.split('-').map(Number)
+  const last = new Date(Date.UTC(y!, m!, 0)).getUTCDate()
+  return [`${month}-01`, `${month}-${String(last).padStart(2, '0')}`]
+}
+
+export function useMyMonth(month: string) {
+  const s = useSession()
+  return useQuery({
+    queryKey: qk(s.tenantId ?? '', 'my-month', s.employeeId, month),
+    enabled: !!s.employeeId,
+    queryFn: async (): Promise<MyMonth> => {
+      const [from, to] = monthRange(month)
+      const emp = s.employeeId!
+      const [days, ev, regs, hol] = await Promise.all([
+        supabase
+          .from('attendance_days')
+          .select('work_date, status, first_in, last_out, worked_minutes, late_minutes, needs_regularization')
+          .eq('employee_id', emp)
+          .gte('work_date', from)
+          .lte('work_date', to)
+          .order('work_date', { ascending: false }),
+        supabase
+          .from('attendance_events')
+          .select('work_date')
+          .eq('employee_id', emp)
+          .eq('channel', 'web')
+          .eq('result', 'accepted')
+          .gte('work_date', from)
+          .lte('work_date', to),
+        supabase
+          .from('regularization_requests')
+          .select('work_date, status, requested_in, requested_out')
+          .eq('employee_id', emp)
+          .gte('work_date', from)
+          .lte('work_date', to),
+        supabase.from('holidays').select('date, name_ar, name_en').gte('date', from).lte('date', to),
+      ])
+      for (const r of [days, ev, regs, hol]) if (r.error) throw r.error
+      return {
+        days: (days.data ?? []) as MonthDay[],
+        webDates: new Set((ev.data ?? []).map((e) => e.work_date)),
+        regs: (regs.data ?? []) as MyMonth['regs'],
+        holidays: (hol.data ?? []) as MyMonth['holidays'],
+      }
+    },
+  })
+}
+
+export function useSubmitRegularization() {
+  const qc = useQueryClient()
+  const s = useSession()
+  return useMutation({
+    mutationFn: async (i: {
+      workDate: string
+      requestedIn: string | null
+      requestedOut: string | null
+      reason: string
+    }) => {
+      const { data, error } = await supabase.rpc('submit_regularization', {
+        p_work_date: i.workDate,
+        p_requested_in: i.requestedIn,
+        p_requested_out: i.requestedOut,
+        p_reason: i.reason,
+      })
+      if (error) throw error
+      return data
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk(s.tenantId ?? '', 'my-month') }),
+  })
+}
+
+/** Summary tiles for the month. */
+export function summarize(days: MonthDay[]) {
+  const count = (st: string[]) => days.filter((d) => st.includes(d.status)).length
+  return {
+    present: count(['present', 'remote', 'field']),
+    late: count(['late']),
+    absent: count(['absent']),
+    leave: count(['leave', 'half_day']),
+    worked: days.reduce((s, d) => s + d.worked_minutes, 0),
+  }
+}

@@ -69,3 +69,12 @@ test('time parts keep digits apart from the period word', () => {
   })
   expect(formatTimeParts(at, 'en').time).toBe('8:52')
 })
+
+import { zonedToIso, zonedTimeInput, formatMonth } from './format'
+test('tenant wall time → instant and back', () => {
+  expect(zonedToIso('2026-12-03', '08:30', 'Africa/Cairo')).toBe('2026-12-03T06:30:00.000Z')
+  expect(zonedToIso('2026-12-03', '08:30', 'Asia/Riyadh')).toBe('2026-12-03T05:30:00.000Z')
+  expect(zonedTimeInput('2026-12-03T06:30:00Z', 'Africa/Cairo')).toBe('08:30')
+  expect(formatMonth('2026-12', 'ar')).toContain('ديسمبر')
+  expect(formatMonth('2026-12', 'en')).toBe('December 2026')
+})
