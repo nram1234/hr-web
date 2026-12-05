@@ -5,6 +5,7 @@ const tone = {
   error: 'bg-absent-bg text-absent-tx',
   success: 'bg-ok-bg text-ok-tx',
   info: 'bg-leave-bg text-leave-tx',
+  warning: 'bg-late-bg text-late-tx',
 } as const
 
 export function Alert({

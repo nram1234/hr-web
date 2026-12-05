@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الموظفين</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Readex+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F7F4F0;--sf:#FFFFFF;--sk:#EFEBE5;--br:#0F3E4D;--brp:#0A2E3A;--tint:#FFE9E1;--onb:#FFFFFF;--cta:#FF9070;--oncta:#0F3E4D;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#0F2A33;--tx2:#4C5F66;--tx3:#5E7078;--bd:#E6E0D8;--bd2:#CFC7BC;--ac:#FF9070;--ok:#22B573;--okb:#DDF5E6;--okt:#116B43;--lt:#E0A800;--ltb:#FDF3CF;--ltt:#7A5B00;--ab:#E5533D;--abb:#FCE3DD;--abt:#A3301E;--lv:#3B7BD8;--lvb:#E1ECFB;--lvt:#1F4F96;--rm:#7A55A0;--rmb:#EEE6F5;--rmt:#4B2E66;--fd:#0F8A9A;--fdb:#DAF1F3;--fdt:#0A5E69;--hd:#7D8C91;--hdb:#E9ECEC;--hdt:#4A5A60;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--tx);font-variant-numeric:tabular-nums}
+.t.dark{--bg:#0B1E25;--sf:#12292F;--sk:#1A343B;--br:#8FD0DE;--brp:#B5E2EC;--tint:#3A2A27;--onb:#0B1E25;--cta:#FF9070;--oncta:#0B1E25;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#EAF2F3;--tx2:#A8BCC1;--tx3:#879CA2;--bd:#24404A;--bd2:#33525C;--ac:#FF9070;--ok:#4FD58F;--okb:#123326;--okt:#8FE6B6;--lt:#F6D051;--ltb:#33290B;--ltt:#F8DD7E;--ab:#FF7A63;--abb:#3B1C17;--abt:#FFB1A3;--lv:#6FA2EC;--lvb:#14263F;--lvt:#A9C7F4;--rm:#B193D6;--rmb:#2A1F38;--rmt:#D2BFEA;--fd:#3CC3D3;--fdb:#0E2F34;--fdt:#8FDDE6;--hd:#9AABB0;--hdb:#22363C;--hdt:#C6D2D5}
+.t h1,.t h2,.t .disp{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+.t .num{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.t button,.t input,.t textarea,.t select{font-family:inherit}
+.t *{box-sizing:border-box}
+.t .pulse{animation:pulse 1.6s cubic-bezier(.2,.7,.3,1) 2 both}.t .pulse.p2{animation-delay:.4s}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}@media (prefers-reduced-motion:reduce){.t .pulse{animation:none;opacity:0}}
+</style>
+</helmet>
+<div class="t" dir="rtl" style="min-height:1024px;background:var(--bg);display:flex;flex-wrap:wrap;align-items:stretch">
+  <div style="flex:1 1 248px;min-width:240px"><dc-import name="Sidebar" active="employees" mode="hr" hint-size="264px,1024px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;padding:28px 32px 40px;display:flex;flex-direction:column;gap:20px">
+    <header style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;font-weight:600">الموظفين</h1><span style="font-size:14px;color:var(--tx2)">168 موظف · 3 فروع · 9 أقسام</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button style="height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font-size:14px">استيراد من Excel</button>
+        <button style="height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font-size:14px">دعوة بالإيميل</button>
+        <a href="EmployeeProfile.dc.html" style="height:42px;padding:0 16px;border-radius:12px;background:var(--cta);color:var(--oncta);font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>إضافة موظف</a>
+      </div>
+    </header>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <label style="display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx2);min-width:260px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="الاسم، الإيميل أو الرقم الوظيفي" aria-label="بحث" style="border:0;outline:0;background:transparent;font-size:14px;color:var(--tx);flex:1;text-align:right"></label>
+      <div role="group" aria-label="نوع الموظف" style="display:flex;background:var(--sk);border-radius:999px;padding:4px;gap:2px">
+        <sc-for list="{{types}}" as="ty" hint-placeholder-count="5">
+          <button aria-pressed="{{ty.p}}" style="height:34px;padding:0 14px;border:0;border-radius:999px;background:{{ty.bg}};color:{{ty.c}};font-size:13px;font-weight:{{ty.w}}">{{ty.t}}</button>
+        </sc-for>
+      </div>
+      <button style="height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font-size:14px">القسم ▾</button>
+      <button style="height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font-size:14px">الفرع ▾</button>
+    </div>
+
+    <div style="background:var(--sf);border:1px solid var(--bd);border-radius:12px;overflow-x:auto">
+      <table style="width:100%;min-width:900px;border-collapse:collapse;font-size:14px">
+        <thead>
+          <tr style="background:var(--bg);color:var(--tx2);font-size:12px;text-align:right">
+            <th style="padding:12px 16px;font-weight:500">الموظف</th><th style="padding:12px;font-weight:500">القسم</th><th style="padding:12px;font-weight:500">المدير</th><th style="padding:12px;font-weight:500">النوع</th><th style="padding:12px;font-weight:500">الوردية</th><th style="padding:12px;font-weight:500">النهارده</th><th style="padding:12px;font-weight:500">الجهاز</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+            <tr style="border-top:1px solid var(--bd)">
+              <td style="padding:10px 16px"><a href="EmployeeProfile.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx)"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--br);display:grid;place-items:center;font-size:12px;font-weight:600">{{r.i}}</span><span style="display:flex;flex-direction:column"><b style="font-weight:500">{{r.n}}</b><span style="font-size:12px;color:var(--tx2);direction:ltr;text-align:right">{{r.e}}</span></span></a></td>
+              <td style="padding:10px 12px">{{r.dep}}</td>
+              <td style="padding:10px 12px;color:var(--tx2)">{{r.m}}</td>
+              <td style="padding:10px 12px"><span style="display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--sk);font-size:12px">{{r.ty}}</span></td>
+              <td style="padding:10px 12px;color:var(--tx2)">{{r.sh}}</td>
+              <td style="padding:10px 12px"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:{{r.bg}};color:{{r.fg}};font-size:12px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:{{r.dot}}"></span>{{r.s}}</span></td>
+              <td style="padding:10px 12px;font-size:13px;color:{{r.devC}}">{{r.dev}}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--bd);font-size:13px;color:var(--tx2)">
+        <span>عرض 1 – 10 من 168</span>
+        <span style="display:flex;gap:6px"><button style="width:34px;height:34px;border-radius:10px;border:0;background:var(--cta);color:var(--oncta);font-size:13px">1</button><button style="width:34px;height:34px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-size:13px">2</button><button style="width:34px;height:34px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-size:13px">3</button><span style="align-self:center">…</span><button style="width:34px;height:34px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-size:13px">17</button></span>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1024}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = { ok: ['حاضر', 'var(--okb)', 'var(--okt)', 'var(--ok)'], late: ['متأخر', 'var(--ltb)', 'var(--ltt)', 'var(--lt)'], rem: ['عن بعد', 'var(--rmb)', 'var(--rmt)', 'var(--rm)'], fd: ['ميداني', 'var(--fdb)', 'var(--fdt)', 'var(--fd)'], lv: ['إجازة', 'var(--lvb)', 'var(--lvt)', 'var(--lv)'], ab: ['غائب', 'var(--abb)', 'var(--abt)', 'var(--ab)'] };
+    const R = (i, n, e, dep, m, ty, sh, s, dev, devC) => { const [st, bg, fg, dot] = S[s]; return { i, n, e, dep, m, ty, sh, s: st, bg, fg, dot, dev, devC: devC || 'var(--tx2)' }; };
+    const sel = 'الكل';
+    return {
+      types: ['الكل', 'مكتبي', 'عن بعد', 'ميداني', 'هجين'].map(t => ({ t, p: t === sel ? 'true' : 'false', bg: t === sel ? 'var(--sf)' : 'transparent', c: t === sel ? 'var(--tx)' : 'var(--tx2)', w: t === sel ? 500 : 400 })),
+      rows: [
+        R('أس', 'أحمد سمير', 'ahmed.samir@nile-tech.com', 'الموبايل', 'محمد علي', 'هجين', 'صباحي 9–5', 'ok', 'iPhone 14'),
+        R('كم', 'كريم مجدي', 'karim.magdy@nile-tech.com', 'الموبايل', 'محمد علي', 'مكتبي', 'صباحي 9–5', 'late', 'Pixel 7'),
+        R('مخ', 'منى خالد', 'mona.khaled@nile-tech.com', 'المبيعات', 'طارق سعيد', 'ميداني', 'مرن', 'fd', 'Galaxy S23'),
+        R('نع', 'نور عادل', 'nour.adel@nile-tech.com', 'التصميم', 'ريم حسن', 'عن بعد', 'صباحي 9–5', 'rem', 'طلب تغيير معلّق', 'var(--ltt)'),
+        R('سم', 'سارة محمود', 'sara.mahmoud@nile-tech.com', 'الموبايل', 'محمد علي', 'هجين', 'صباحي 9–5', 'lv', 'iPhone 13'),
+        R('يع', 'يوسف عبدالله', 'youssef.a@nile-tech.com', 'الدعم الفني', 'هدى نبيل', 'مكتبي', 'مسائي 3–11', 'ab', 'محاولة Mock', 'var(--abt)'),
+        R('رف', 'رنا فؤاد', 'rana.fouad@nile-tech.com', 'العمليات', 'طارق سعيد', 'ميداني', 'مرن', 'fd', 'Redmi Note 12'),
+        R('عط', 'عمر طارق', 'omar.tarek@nile-tech.com', 'المبيعات', 'طارق سعيد', 'ميداني', 'مرن', 'fd', 'iPhone 12'),
+        R('هن', 'هدى نبيل', 'hoda.nabil@nile-tech.com', 'الدعم الفني', 'هالة رمضان', 'مكتبي', 'صباحي 9–5', 'ok', 'Galaxy A54'),
+        R('ري', 'ريم حسن', 'reem.hassan@nile-tech.com', 'التصميم', 'هالة رمضان', 'هجين', 'صباحي 9–5', 'rem', 'iPhone 15')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملف الموظف</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Readex+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F7F4F0;--sf:#FFFFFF;--sk:#EFEBE5;--br:#0F3E4D;--brp:#0A2E3A;--tint:#FFE9E1;--onb:#FFFFFF;--cta:#FF9070;--oncta:#0F3E4D;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#0F2A33;--tx2:#4C5F66;--tx3:#5E7078;--bd:#E6E0D8;--bd2:#CFC7BC;--ac:#FF9070;--ok:#22B573;--okb:#DDF5E6;--okt:#116B43;--lt:#E0A800;--ltb:#FDF3CF;--ltt:#7A5B00;--ab:#E5533D;--abb:#FCE3DD;--abt:#A3301E;--lv:#3B7BD8;--lvb:#E1ECFB;--lvt:#1F4F96;--rm:#7A55A0;--rmb:#EEE6F5;--rmt:#4B2E66;--fd:#0F8A9A;--fdb:#DAF1F3;--fdt:#0A5E69;--hd:#7D8C91;--hdb:#E9ECEC;--hdt:#4A5A60;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--tx);font-variant-numeric:tabular-nums}
+.t.dark{--bg:#0B1E25;--sf:#12292F;--sk:#1A343B;--br:#8FD0DE;--brp:#B5E2EC;--tint:#3A2A27;--onb:#0B1E25;--cta:#FF9070;--oncta:#0B1E25;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#EAF2F3;--tx2:#A8BCC1;--tx3:#879CA2;--bd:#24404A;--bd2:#33525C;--ac:#FF9070;--ok:#4FD58F;--okb:#123326;--okt:#8FE6B6;--lt:#F6D051;--ltb:#33290B;--ltt:#F8DD7E;--ab:#FF7A63;--abb:#3B1C17;--abt:#FFB1A3;--lv:#6FA2EC;--lvb:#14263F;--lvt:#A9C7F4;--rm:#B193D6;--rmb:#2A1F38;--rmt:#D2BFEA;--fd:#3CC3D3;--fdb:#0E2F34;--fdt:#8FDDE6;--hd:#9AABB0;--hdb:#22363C;--hdt:#C6D2D5}
+.t h1,.t h2,.t .disp{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+.t .num{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.t button,.t input,.t textarea,.t select{font-family:inherit}
+.t *{box-sizing:border-box}
+.t .pulse{animation:pulse 1.6s cubic-bezier(.2,.7,.3,1) 2 both}.t .pulse.p2{animation-delay:.4s}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}@media (prefers-reduced-motion:reduce){.t .pulse{animation:none;opacity:0}}
+</style>
+</helmet>
+<div class="t" dir="rtl" style="min-height:1024px;background:var(--bg);display:flex;flex-wrap:wrap;align-items:stretch">
+  <div style="flex:1 1 248px;min-width:240px"><dc-import name="Sidebar" active="employees" mode="hr" hint-size="264px,1024px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;padding:28px 32px 40px;display:flex;flex-direction:column;gap:20px">
+    <nav aria-label="مسار التنقل" style="font-size:13px;color:var(--tx2)"><a href="Employees.dc.html" style="color:var(--br);text-decoration:none">الموظفين</a> / أحمد سمير</nav>
+
+    <section style="background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:20px;display:flex;flex-wrap:wrap;gap:20px;align-items:center">
+      <span style="flex:none;width:72px;height:72px;border-radius:50%;background:var(--tint);color:var(--br);display:grid;place-items:center;font-size:24px;font-weight:600">أس</span>
+      <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><h1 style="margin:0;font-size:24px;font-weight:600">أحمد سمير</h1><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:var(--okb);color:var(--okt);font-size:12px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:var(--ok)"></span>حاضر · 08:42</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--tx2)"><span>Flutter Developer · الموبايل</span><span>المدير: محمد علي</span><span>هجين: مكتب أحد – ثلاثاء</span><span>معيّن من 14 مارس 2024</span><span style="direction:ltr">EMP-0142</span></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button style="height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font-size:14px">إعادة ربط الجهاز</button>
+        <button style="height:42px;padding:0 16px;border:0;border-radius:12px;background:var(--cta);color:var(--oncta);font-size:14px;font-weight:500">تعديل البيانات</button>
+      </div>
+    </section>
+
+    <div role="tablist" style="display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--bd)">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6">
+        <button role="tab" aria-selected="{{t.sel}}" style="height:42px;padding:0 16px;border:0;background:transparent;border-bottom:2px solid {{t.line}};color:{{t.c}};font-size:14px;font-weight:{{t.w}}">{{t.t}}</button>
+      </sc-for>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:20px">
+      <section style="flex:2 1 520px;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:500">آخر تسجيلات الحضور</h2><span style="font-size:12px;color:var(--tx2)">الإحداثيات بتتمسح بعد 90 يوم · ظاهرة للمدير والـ HR بس</span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+          <sc-for list="{{stats}}" as="s" hint-placeholder-count="4"><div style="padding:12px;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--tx2)">{{s.k}}</span><b style="font-size:20px;font-weight:600">{{s.v}}</b></div></sc-for>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;min-width:620px;border-collapse:collapse;font-size:13px">
+            <thead><tr style="color:var(--tx2);font-size:12px;text-align:right"><th style="padding:8px;font-weight:500">اليوم</th><th style="padding:8px;font-weight:500">حضور</th><th style="padding:8px;font-weight:500">انصراف</th><th style="padding:8px;font-weight:500">المكان · المسافة</th><th style="padding:8px;font-weight:500">الطريقة</th><th style="padding:8px;font-weight:500">الحالة</th></tr></thead>
+            <tbody>
+              <sc-for list="{{log}}" as="l" hint-placeholder-count="6">
+                <tr style="border-top:1px solid var(--bd)"><td style="padding:10px 8px;font-weight:500">{{l.d}}</td><td style="padding:10px 8px">{{l.i}}</td><td style="padding:10px 8px;color:{{l.oc}}">{{l.o}}</td><td style="padding:10px 8px;color:var(--tx2)">{{l.p}}</td><td style="padding:10px 8px;color:var(--tx2)">{{l.m}}</td><td style="padding:10px 8px"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:{{l.bg}};color:{{l.fg}};font-size:12px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:{{l.dot}}"></span>{{l.s}}</span></td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px">
+        <div style="background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px">
+          <h2 style="margin:0;font-size:17px;font-weight:500">المشاريع</h2>
+          <sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd)"><span style="display:flex;flex-direction:column"><b style="font-size:14px;font-weight:500">{{p.n}}</b><span style="font-size:12px;color:var(--tx2)">{{p.d}}</span></span><span style="text-align:left;font-size:13px;white-space:nowrap"><b style="font-weight:600">{{p.h}}</b><br><span style="color:var(--tx2)">{{p.r}}</span></span></div>
+          </sc-for>
+        </div>
+        <div style="background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px">
+          <h2 style="margin:0;font-size:17px;font-weight:500">الإجازات والتقييم</h2>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;color:var(--tx2)">
+            <div style="padding:10px;border-radius:12px;background:var(--bg)">سنوية<br><b style="font-size:18px;color:var(--tx);font-weight:600">14</b></div>
+            <div style="padding:10px;border-radius:12px;background:var(--bg)">عارضة<br><b style="font-size:18px;color:var(--tx);font-weight:600">4</b></div>
+            <div style="padding:10px;border-radius:12px;background:var(--bg)">آخر تقييم<br><b style="font-size:18px;color:var(--tx);font-weight:600">87</b></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1024}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = { ok: ['حاضر', 'var(--okb)', 'var(--okt)', 'var(--ok)'], late: ['متأخر', 'var(--ltb)', 'var(--ltt)', 'var(--lt)'], rem: ['عن بعد', 'var(--rmb)', 'var(--rmt)', 'var(--rm)'], miss: ['ناقص', 'var(--ltb)', 'var(--ltt)', 'var(--lt)'] };
+    const L = (d, i, o, p, m, s) => { const [st, bg, fg, dot] = S[s]; return { d, i, o, p, m, s: st, bg, fg, dot, oc: s === 'miss' ? 'var(--ltt)' : 'var(--tx)' }; };
+    const sel = 'الحضور';
+    return {
+      tabs: ['نظرة عامة', 'الحضور', 'الإجازات', 'المشاريع', 'التقييمات', 'سجل التدقيق'].map(t => ({ t, sel: t === sel ? 'true' : 'false', line: t === sel ? 'var(--br)' : 'transparent', c: t === sel ? 'var(--br)' : 'var(--tx2)', w: t === sel ? 500 : 400 })),
+      stats: [{ k: 'أيام حضور (نوفمبر)', v: '16' }, { k: 'تأخير', v: '2 · 34 د' }, { k: 'ساعات إضافية', v: '6:15' }, { k: 'ساعات المشاريع', v: '148' }],
+      log: [
+        L('الخميس 3 ديسمبر', '08:42', '—', 'المقر · 42 م', 'GPS', 'ok'),
+        L('الأربعاء 2 ديسمبر', '08:58', '17:05', 'البيت · بدون دائرة', 'موقع + تقرير', 'rem'),
+        L('الثلاثاء 1 ديسمبر', '08:50', '17:12', 'المقر · 38 م', 'GPS + Wi-Fi', 'ok'),
+        L('الخميس 26 نوفمبر', '08:51', '17:04', 'المقر · 55 م', 'GPS', 'ok'),
+        L('الأربعاء 25 نوفمبر', '08:47', 'مفيش', 'المقر · 40 م', 'GPS', 'miss'),
+        L('الثلاثاء 24 نوفمبر', '09:21', '17:30', 'المقر · 70 م', 'GPS', 'late')
+      ],
+      projects: [
+        { n: 'تطبيق «رُكن» للتجارة', d: 'Flutter Developer · من سبتمبر', h: '210 س', r: 'جاري' },
+        { n: 'بوابة «النيل» للمرضى', d: 'Flutter Developer · من أكتوبر', h: '96 س', r: 'جاري' },
+        { n: 'تطبيق «مشوار» للتوصيل', d: 'Flutter Developer · مارس – أغسطس', h: '620 س', r: 'تقييم 92' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

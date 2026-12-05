@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Readex+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F7F4F0;--sf:#FFFFFF;--sk:#EFEBE5;--br:#0F3E4D;--brp:#0A2E3A;--tint:#FFE9E1;--onb:#FFFFFF;--cta:#FF9070;--oncta:#0F3E4D;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#0F2A33;--tx2:#4C5F66;--tx3:#5E7078;--bd:#E6E0D8;--bd2:#CFC7BC;--ac:#FF9070;--ok:#22B573;--okb:#DDF5E6;--okt:#116B43;--lt:#E0A800;--ltb:#FDF3CF;--ltt:#7A5B00;--ab:#E5533D;--abb:#FCE3DD;--abt:#A3301E;--lv:#3B7BD8;--lvb:#E1ECFB;--lvt:#1F4F96;--rm:#7A55A0;--rmb:#EEE6F5;--rmt:#4B2E66;--fd:#0F8A9A;--fdb:#DAF1F3;--fdt:#0A5E69;--hd:#7D8C91;--hdb:#E9ECEC;--hdt:#4A5A60;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--tx);font-variant-numeric:tabular-nums}
+.t.dark{--bg:#0B1E25;--sf:#12292F;--sk:#1A343B;--br:#8FD0DE;--brp:#B5E2EC;--tint:#3A2A27;--onb:#0B1E25;--cta:#FF9070;--oncta:#0B1E25;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#EAF2F3;--tx2:#A8BCC1;--tx3:#879CA2;--bd:#24404A;--bd2:#33525C;--ac:#FF9070;--ok:#4FD58F;--okb:#123326;--okt:#8FE6B6;--lt:#F6D051;--ltb:#33290B;--ltt:#F8DD7E;--ab:#FF7A63;--abb:#3B1C17;--abt:#FFB1A3;--lv:#6FA2EC;--lvb:#14263F;--lvt:#A9C7F4;--rm:#B193D6;--rmb:#2A1F38;--rmt:#D2BFEA;--fd:#3CC3D3;--fdb:#0E2F34;--fdt:#8FDDE6;--hd:#9AABB0;--hdb:#22363C;--hdt:#C6D2D5}
+.t h1,.t h2,.t .disp{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+.t .num{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.t button,.t input,.t textarea,.t select{font-family:inherit}
+.t *{box-sizing:border-box}
+.t .pulse{animation:pulse 1.6s cubic-bezier(.2,.7,.3,1) 2 both}.t .pulse.p2{animation-delay:.4s}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}@media (prefers-reduced-motion:reduce){.t .pulse{animation:none;opacity:0}}
+</style>
+</helmet>
+<aside class="t" dir="rtl" aria-label="القائمة الرئيسية" style="width:100%;min-height:1024px;height:100%;background:#0F3E4D;color:#ECF0EC;padding:24px 16px;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:center;gap:10px;padding:0 6px">
+    <span style="width:38px;height:38px;border-radius:50%;background:#FF9070;color:#0F3E4D;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+    <span style="display:flex;flex-direction:column"><b class="disp" style="font-size:16px;font-weight:600;color:#FFFFFF">HR SaaS</b><span style="font-size:12px;color:#B7CDD3">{{tenant}}</span></span>
+  </div>
+  <nav style="display:flex;flex-direction:column;gap:4px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+      <a href="{{it.href}}" aria-current="{{it.cur}}" style="display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:{{it.w}};background:{{it.bg}};color:{{it.c}}">
+        <span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{it.dot}};margin-inline-start:-4px"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.icon}}"/></svg>
+        <span style="flex:1">{{it.t}}</span>
+        <span class="num" style="font-size:12px;font-weight:500;color:#B7CDD3">{{it.badge}}</span>
+      </a>
+    </sc-for>
+  </nav>
+  <div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:#174B5C">
+    <span style="flex:none;width:36px;height:36px;border-radius:50%;background:#ECF0EC;color:#0F3E4D;display:grid;place-items:center;font-size:13px;font-weight:600">{{initials}}</span>
+    <span style="flex:1;display:flex;flex-direction:column"><b style="font-size:13px;font-weight:500;color:#FFFFFF">{{user}}</b><span style="font-size:12px;color:#B7CDD3">{{role}}</span></span>
+  </div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["overview","employees","attendance","leaves","projects","evaluations","reports","settings","tenants","plans"],"default":"overview"},"mode":{"editor":"enum","options":["hr","sa"],"default":"hr"},"$preview":{"width":264,"height":1024}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'overview';
+    const sa = (this.props.mode ?? 'hr') === 'sa';
+    const I = {
+      grid: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
+      users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+      clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+      cal: 'M3 5h18v16H3zM16 2v4M8 2v4M3 10h18',
+      brief: 'M3 7h18v13H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18',
+      star: 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z',
+      chart: 'M3 3v18h18M18 17V9M13 17V5M8 17v-3',
+      sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4',
+      building: 'M4 2h16v20H4zM9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01',
+      card: 'M2 5h20v14H2zM2 10h20',
+      help: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01'
+    };
+    const hr = [['overview', 'نظرة عامة', 'Overview.dc.html', I.grid, ''], ['employees', 'الموظفين', 'Employees.dc.html', I.users, '168'], ['attendance', 'الحضور', 'LiveAttendance.dc.html', I.clock, ''], ['leaves', 'الإجازات', 'HRLeaves.dc.html', I.cal, '12'], ['projects', 'المشاريع والتايم شيت', 'HRProjects.dc.html', I.brief, ''], ['evaluations', 'التقييمات', 'HREvaluations.dc.html', I.star, ''], ['reports', 'التقارير', 'Reports.dc.html', I.chart, ''], ['settings', 'الإعدادات', 'Settings.dc.html', I.sliders, '']];
+    const sam = [['tenants', 'الشركات', 'Tenants.dc.html', I.building, '43'], ['plans', 'الباقات والاشتراكات', 'Plans.dc.html', I.card, ''], ['usage', 'الاستخدام', '#', I.chart, ''], ['support', 'الدعم', '#', I.help, '5']];
+    const items = (sa ? sam : hr).map(([k, t, href, icon, badge]) => ({ t, href, icon, badge, cur: k === a ? 'page' : 'false', bg: k === a ? 'rgba(255,255,255,.10)' : 'transparent', c: k === a ? '#FFFFFF' : '#B7CDD3', dot: k === a ? '#FF9070' : 'transparent', w: k === a ? 500 : 400 }));
+    return { items, tenant: sa ? 'لوحة مالك المنتج' : 'نايل تك · القاهرة', user: sa ? 'فريق المنتج' : 'هالة رمضان', role: sa ? 'Super Admin' : 'مديرة الموارد البشرية', initials: sa ? 'SA' : 'هر' };
+  }
+}
+</script>
+</body>
+</html>

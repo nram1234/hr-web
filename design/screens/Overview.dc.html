@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نظرة عامة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Readex+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F7F4F0;--sf:#FFFFFF;--sk:#EFEBE5;--br:#0F3E4D;--brp:#0A2E3A;--tint:#FFE9E1;--onb:#FFFFFF;--cta:#FF9070;--oncta:#0F3E4D;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#0F2A33;--tx2:#4C5F66;--tx3:#5E7078;--bd:#E6E0D8;--bd2:#CFC7BC;--ac:#FF9070;--ok:#22B573;--okb:#DDF5E6;--okt:#116B43;--lt:#E0A800;--ltb:#FDF3CF;--ltt:#7A5B00;--ab:#E5533D;--abb:#FCE3DD;--abt:#A3301E;--lv:#3B7BD8;--lvb:#E1ECFB;--lvt:#1F4F96;--rm:#7A55A0;--rmb:#EEE6F5;--rmt:#4B2E66;--fd:#0F8A9A;--fdb:#DAF1F3;--fdt:#0A5E69;--hd:#7D8C91;--hdb:#E9ECEC;--hdt:#4A5A60;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--tx);font-variant-numeric:tabular-nums}
+.t.dark{--bg:#0B1E25;--sf:#12292F;--sk:#1A343B;--br:#8FD0DE;--brp:#B5E2EC;--tint:#3A2A27;--onb:#0B1E25;--cta:#FF9070;--oncta:#0B1E25;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#EAF2F3;--tx2:#A8BCC1;--tx3:#879CA2;--bd:#24404A;--bd2:#33525C;--ac:#FF9070;--ok:#4FD58F;--okb:#123326;--okt:#8FE6B6;--lt:#F6D051;--ltb:#33290B;--ltt:#F8DD7E;--ab:#FF7A63;--abb:#3B1C17;--abt:#FFB1A3;--lv:#6FA2EC;--lvb:#14263F;--lvt:#A9C7F4;--rm:#B193D6;--rmb:#2A1F38;--rmt:#D2BFEA;--fd:#3CC3D3;--fdb:#0E2F34;--fdt:#8FDDE6;--hd:#9AABB0;--hdb:#22363C;--hdt:#C6D2D5}
+.t h1,.t h2,.t .disp{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+.t .num{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.t button,.t input,.t textarea,.t select{font-family:inherit}
+.t *{box-sizing:border-box}
+.t .pulse{animation:pulse 1.6s cubic-bezier(.2,.7,.3,1) 2 both}.t .pulse.p2{animation-delay:.4s}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}@media (prefers-reduced-motion:reduce){.t .pulse{animation:none;opacity:0}}
+</style>
+</helmet>
+<div class="t" dir="rtl" style="min-height:1024px;background:var(--bg);display:flex;flex-wrap:wrap;align-items:stretch">
+  <div style="flex:1 1 248px;min-width:240px"><dc-import name="Sidebar" active="overview" mode="hr" hint-size="264px,1024px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;padding:28px 32px 40px;display:flex;flex-direction:column;gap:20px">
+    <header style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;font-weight:600">لوحة اليوم</h1><span style="font-size:14px;color:var(--tx2)">الخميس 3 ديسمبر 2026 · آخر تحديث 10:32 ص</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <label style="display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx2);font-size:14px;min-width:220px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="ابحث عن موظف" aria-label="بحث" style="border:0;outline:0;background:transparent;font-size:14px;color:var(--tx);flex:1;text-align:right"></label>
+        <button style="height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font-size:14px">كل الفروع ▾</button>
+        <button style="height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font-size:14px">كل الأقسام ▾</button>
+        <button style="height:42px;padding:0 16px;border:0;border-radius:12px;background:var(--cta);color:var(--oncta);font-size:14px;font-weight:500">تصدير Excel</button>
+      </div>
+    </header>
+
+    <section aria-label="الحضور الآن" style="background:var(--navy);color:#FFFFFF;border-radius:20px;padding:26px 28px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:13px;color:#B7CDD3">شغالين دلوقتي · الخميس 4 ديسمبر</span>
+        <b class="num" style="font-size:88px;font-weight:800;line-height:.88;letter-spacing:-0.03em;text-align:right;color:#FFFFFF">142<span style="font-size:24px;font-weight:500;color:#9DB7BE"> / 168</span></b>
+      </div>
+      <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
+        <div role="img" aria-label="توزيع الموظفين حسب الحالة" style="display:flex;height:14px;border-radius:999px;overflow:hidden;gap:3px">
+          <sc-for list="{{kpis}}" as="k" hint-placeholder-count="7"><span style="flex:{{k.n}};background:{{k.c}}"></span></sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px 22px">
+          <sc-for list="{{kpis}}" as="k" hint-placeholder-count="7">
+            <span style="display:flex;align-items:baseline;gap:6px;font-size:13px"><span style="width:9px;height:9px;border-radius:50%;background:{{k.c}};align-self:center"></span><span style="color:#D3E3E7">{{k.k}}</span> <b class="num" style="font-size:16px;color:#FFFFFF">{{k.v}}</b></span>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <div style="display:flex;flex-wrap:wrap;gap:20px">
+      <section style="flex:2 1 520px;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:600">الحضور حسب الفرع</h2><a href="LiveAttendance.dc.html" style="font-size:13px;font-weight:500;color:var(--br);text-decoration:none">فتح الخريطة الكاملة</a></div>
+        <div style="display:flex;flex-direction:column">
+          <sc-for list="{{branches}}" as="b" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--bd)">
+              <span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="flex:none;width:36px;height:36px;border-radius:10px;background:var(--tint);color:var(--br);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:14px;font-weight:600">{{b.t}}</b><span style="font-size:12px;color:var(--tx2)">{{b.meta}}</span></span></span>
+              <div style="display:flex;height:8px;border-radius:999px;overflow:hidden;gap:2px;background:var(--sk)"><span style="flex:{{b.p}};background:var(--ok)"></span><span style="flex:{{b.l}};background:var(--lt)"></span><span style="flex:{{b.a}};background:var(--ab)"></span></div>
+              <b class="num" style="font-size:20px;min-width:40px;text-align:left">{{b.n}}</b>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px">
+        <div style="background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:500">تنبيهات</h2><span style="font-size:12px;color:var(--tx2)">3 جديدة</span></div>
+          <sc-for list="{{alerts}}" as="a" hint-placeholder-count="3">
+            <div style="display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:{{a.bg}}">
+              <span style="flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:{{a.dot}}"></span>
+              <span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:13px;font-weight:500;color:{{a.fg}}">{{a.t}}</b><span style="font-size:12px;line-height:1.5;color:var(--tx2)">{{a.d}}</span></span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:500">مستني موافقتك</h2><a href="HRLeaves.dc.html" style="font-size:13px;font-weight:500;color:var(--br);text-decoration:none">الكل</a></div>
+          <sc-for list="{{pending}}" as="p" hint-placeholder-count="3">
+            <div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:13px"><span>{{p.t}}</span><span style="color:var(--tx2);white-space:nowrap">{{p.n}}</span></div>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+
+    <section style="background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:500">نسبة الحضور · آخر 14 يوم عمل</h2>
+        <span style="display:flex;gap:14px;font-size:12px;color:var(--tx2)"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:var(--navy)"></span>في الموعد</span><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:var(--lt)"></span>متأخر</span></span></div>
+      <div style="display:flex;align-items:flex-end;gap:10px;height:150px">
+        <sc-for list="{{trend}}" as="t" hint-placeholder-count="14">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
+            <div style="width:100%;max-width:34px;display:flex;flex-direction:column;gap:2px"><div style="height:{{t.late}};background:var(--lt);border-radius:6px 6px 2px 2px"></div><div style="height:{{t.on}};background:var(--navy);border-radius:2px 2px 6px 6px"></div></div>
+            <span style="font-size:11px;color:var(--tx2)">{{t.d}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1024}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ar = n => String(n).replace(/\d/g, x => '0123456789'[x]);
+    const on = [86, 88, 84, 90, 87, 85, 89, 91, 86, 88, 87, 90, 89, 92], late = [7, 6, 9, 4, 6, 8, 5, 4, 7, 5, 6, 4, 5, 5];
+    const days = [16, 17, 18, 19, 22, 23, 24, 25, 26, 29, 30, 1, 2, 3];
+    return {
+      kpis: [
+        { k: 'حاضر', v: '112', n: 112, c: 'var(--ok)' },
+        { k: 'متأخر', v: '9', n: 9, c: 'var(--lt)' },
+        { k: 'عن بعد', v: '14', n: 14, c: 'var(--rm)' },
+        { k: 'ميداني', v: '7', n: 7, c: 'var(--fd)' },
+        { k: 'إجازة', v: '12', n: 12, c: 'var(--lv)' },
+        { k: 'غائب', v: '6', n: 6, c: 'var(--ab)' },
+        { k: 'لسه مسجّلش', v: '8', n: 8, c: 'var(--hd)' }
+      ],
+      branches: [
+        { t: 'المقر · القاهرة الجديدة', n: '78', p: 70, l: 6, a: 2, dot: 'var(--ok)', meta: '6 متأخرين · 2 غياب' },
+        { t: 'فرع المعادي', n: '21', p: 19, l: 2, a: 0, dot: 'var(--ok)', meta: '2 متأخرين' },
+        { t: 'فرع الإسكندرية', n: '13', p: 9, l: 1, a: 3, dot: 'var(--ab)', meta: '3 غياب — أعلى من المعتاد' },
+        { t: 'زيارات ميدانية', n: '7', p: 7, l: 0, a: 0, dot: 'var(--fd)', meta: '9 زيارات جارية' }
+      ],
+      alerts: [
+        { t: 'تلاعب محتمل في الموقع', d: 'جهاز يوسف ع. بلّغ عن Mock Location الساعة 08:50 — التسجيل اترفض.', bg: 'var(--abb)', fg: 'var(--abt)', dot: 'var(--ab)' },
+        { t: 'غياب متكرر', d: 'إسلام ف. غاب 3 أيام في آخر 10 أيام عمل.', bg: 'var(--ltb)', fg: 'var(--ltt)', dot: 'var(--lt)' },
+        { t: 'طلب تغيير جهاز', d: 'نور ع. عايزة تربط Samsung A54 بدل الجهاز القديم.', bg: 'var(--bg)', fg: 'var(--tx)', dot: 'var(--br)' }
+      ],
+      pending: [{ t: 'طلبات إجازة', n: '12' }, { t: 'تصحيحات حضور', n: '5' }, { t: 'استثناءات موقع', n: '3' }, { t: 'تايم شيت للمراجعة', n: '21' }],
+      trend: days.map((d, i) => ({ d: ar(d), on: Math.round((on[i] - 70) * 4) + 'px', late: Math.round(late[i] * 4) + 'px' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

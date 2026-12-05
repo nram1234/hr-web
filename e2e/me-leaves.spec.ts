@@ -18,11 +18,16 @@ test.beforeAll(async () => {
   for (const r of data ?? []) await sb.rpc('cancel_leave_request', { p_request: r.id })
 })
 
-function farWeekday() {
+/** A working day 20–60 days ahead: not the weekend, not a company holiday (random → no clash with old rows). */
+async function farWeekday() {
+  const sb = await apiAs(EMPLOYEE[1])
+  const { data } = await sb.from('holidays').select('date')
+  const holidays = new Set((data ?? []).map((h) => h.date))
   const d = new Date()
   d.setUTCDate(d.getUTCDate() + 20 + Math.floor(Math.random() * 40))
-  while (d.getUTCDay() === 5 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1)
-  return d.toISOString().slice(0, 10)
+  const iso = () => d.toISOString().slice(0, 10)
+  while (d.getUTCDay() === 5 || d.getUTCDay() === 6 || holidays.has(iso())) d.setUTCDate(d.getUTCDate() + 1)
+  return iso()
 }
 
 test('employee leaves: balances, preview, submit, cancel', async ({ page }) => {
@@ -35,7 +40,7 @@ test('employee leaves: balances, preview, submit, cancel', async ({ page }) => {
   await page.getByRole('button', { name: /طلب جديد/ }).click()
   const dlg = page.getByRole('dialog')
   await dlg.getByLabel('نوع الإجازة').selectOption({ label: 'بدون مرتب' })
-  const day = farWeekday()
+  const day = await farWeekday()
   await dlg.getByLabel('من', { exact: true }).fill(day)
   await dlg.getByLabel('إلى', { exact: true }).fill(day)
   await expect(dlg.getByText(/يوم عمل/)).toBeVisible()

@@ -35,3 +35,18 @@ test('settings: sites editor live update probe (radius changed, then reverted)',
     expect(data?.radius_m).toBe(original)
   }
 })
+
+test('settings: shifts + leave policies on the real backend (read only, dialog cancelled)', async ({ page }) => {
+  await login(page, ...HR)
+  await page.goto('/hr/settings?tab=shifts')
+  const shifts = page.getByRole('table', { name: 'الورديات' })
+  await expect(shifts.getByRole('row').nth(1)).toBeVisible()
+  await page.getByRole('button', { name: /^تعديل — / }).first().click()
+  await expect(page.getByRole('dialog').getByLabel('اسم الوردية', { exact: true })).not.toHaveValue('')
+  await page.getByRole('dialog').getByRole('button', { name: 'إلغاء' }).click()
+  await page.getByRole('tab', { name: 'سياسات الإجازات' }).click()
+  await expect(page).toHaveURL(/tab=leave_policies/)
+  const types = page.getByRole('table', { name: 'سياسات الإجازات' })
+  await expect(types.getByText('annual')).toBeVisible()
+  await expect(page.getByText(/راجعها مع HR\/القانوني/)).toBeVisible()
+})

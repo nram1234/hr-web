@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Foundations · Navy + Coral</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Readex+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F7F4F0;--sf:#FFFFFF;--sk:#EFEBE5;--br:#0F3E4D;--brp:#0A2E3A;--tint:#FFE9E1;--onb:#FFFFFF;--cta:#FF9070;--oncta:#0F3E4D;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#0F2A33;--tx2:#4C5F66;--tx3:#5E7078;--bd:#E6E0D8;--bd2:#CFC7BC;--ac:#FF9070;--ok:#22B573;--okb:#DDF5E6;--okt:#116B43;--lt:#E0A800;--ltb:#FDF3CF;--ltt:#7A5B00;--ab:#E5533D;--abb:#FCE3DD;--abt:#A3301E;--lv:#3B7BD8;--lvb:#E1ECFB;--lvt:#1F4F96;--rm:#7A55A0;--rmb:#EEE6F5;--rmt:#4B2E66;--fd:#0F8A9A;--fdb:#DAF1F3;--fdt:#0A5E69;--hd:#7D8C91;--hdb:#E9ECEC;--hdt:#4A5A60;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--tx);font-variant-numeric:tabular-nums}
+.t.dark{--bg:#0B1E25;--sf:#12292F;--sk:#1A343B;--br:#8FD0DE;--brp:#B5E2EC;--tint:#3A2A27;--onb:#0B1E25;--cta:#FF9070;--oncta:#0B1E25;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#EAF2F3;--tx2:#A8BCC1;--tx3:#879CA2;--bd:#24404A;--bd2:#33525C;--ac:#FF9070;--ok:#4FD58F;--okb:#123326;--okt:#8FE6B6;--lt:#F6D051;--ltb:#33290B;--ltt:#F8DD7E;--ab:#FF7A63;--abb:#3B1C17;--abt:#FFB1A3;--lv:#6FA2EC;--lvb:#14263F;--lvt:#A9C7F4;--rm:#B193D6;--rmb:#2A1F38;--rmt:#D2BFEA;--fd:#3CC3D3;--fdb:#0E2F34;--fdt:#8FDDE6;--hd:#9AABB0;--hdb:#22363C;--hdt:#C6D2D5}
+.t h1,.t h2,.t .disp{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+.t .num{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.t button,.t input,.t textarea,.t select{font-family:inherit}
+.t *{box-sizing:border-box}
+.t .pulse{animation:pulse 1.6s cubic-bezier(.2,.7,.3,1) 2 both}.t .pulse.p2{animation-delay:.4s}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}@media (prefers-reduced-motion:reduce){.t .pulse{animation:none;opacity:0}}
+</style>
+</helmet>
+<div class="t" dir="rtl" style="width:1440px;min-height:1900px;padding:72px;background:var(--bg);display:flex;flex-direction:column;gap:40px">
+  <header style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--br)"><span style="width:10px;height:10px;border-radius:50%;background:var(--coral)"></span>HR SaaS · Design System v2.1</span>
+      <h1 style="margin:0;font-size:52px;font-weight:700;line-height:1.2">كحلي هادي، ومرجاني للفعل</h1>
+      <p style="margin:0;font-size:18px;line-height:1.8;color:var(--tx2)">الكحلي للقايمة والبطاقات المهمة والروابط، والمرجاني للزرار اللي المستخدم محتاج يدوسه. الخلفية فاتحة دافية والبطاقات بيضا. العناوين والأرقام بخط Readex Pro، والنص بخط IBM Plex Sans Arabic، والأرقام إنجليزي.</p>
+    </div>
+    <div style="background:var(--navy);color:#fff;border-radius:20px;padding:24px 26px;display:flex;flex-direction:column;gap:12px">
+      <span style="font-size:13px;color:#B7CDD3">شغالين دلوقتي</span>
+      <b class="num" style="font-size:72px;line-height:.95;color:#fff">142<span style="font-size:22px;font-weight:500;color:#9DB7BE"> / 168</span></b>
+      <div style="display:flex;height:10px;border-radius:999px;overflow:hidden;gap:3px"><span style="flex:112;background:var(--ok)"></span><span style="flex:9;background:var(--lt)"></span><span style="flex:14;background:var(--rm)"></span><span style="flex:12;background:var(--lv)"></span><span style="flex:6;background:var(--ab)"></span></div>
+      <span style="font-size:12px;color:#B7CDD3">بطاقة «البطل» الكحلي — واحدة بس في كل صفحة</span>
+    </div>
+  </header>
+
+  <section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px">
+    <sc-for list="{{themes}}" as="th" hint-placeholder-count="2">
+      <div class="{{th.cls}}" style="background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px">
+        <h2 style="margin:0;font-size:20px;font-weight:600;color:var(--tx)">{{th.name}}</h2>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+          <sc-for list="{{swatches}}" as="s" hint-placeholder-count="12">
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="height:48px;border-radius:10px;border:1px solid var(--bd);background:{{s.v}}"></div><span style="font-size:12px;font-weight:500;color:var(--tx)">{{s.n}}</span></div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{chips}}" as="c" hint-placeholder-count="8">
+            <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:{{c.bg}};color:{{c.fg}};font-size:13px;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:{{c.dot}}"></span>{{c.n}}</span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px">
+    <div style="background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font-size:20px;font-weight:600">الخطوط</h2>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--bd);padding-bottom:12px"><b class="num" style="font-size:56px;line-height:1">08:42</b><span style="font-size:12px;color:var(--tx2);direction:ltr">Readex Pro 700 · أرقام كبيرة</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--bd);padding-bottom:12px"><h3 class="disp" style="margin:0;font-size:28px;font-weight:600">لوحة اليوم</h3><span style="font-size:12px;color:var(--tx2);direction:ltr">Readex Pro 600 · عناوين</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--bd);padding-bottom:12px"><span style="font-size:17px;font-weight:600">مقر الشركة، القاهرة الجديدة</span><span style="font-size:12px;color:var(--tx2);direction:ltr">IBM Plex Sans Arabic 600 · 17</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--bd);padding-bottom:12px"><span style="font-size:15px">تم تسجيل حضورك الساعة 08:42 من مقر الشركة.</span><span style="font-size:12px;color:var(--tx2);direction:ltr">Plex 400 · 15</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><span style="font-size:13px;color:var(--tx2)">42 م من المركز · دقة ±8 م</span><span style="font-size:12px;color:var(--tx2);direction:ltr">Plex 400 · 13 / 12</span></div>
+      <p style="margin:0;font-size:13px;line-height:1.7;color:var(--tx2)">الزوايا: 8 للحقول الصغيرة، 12 للعناصر والأزرار، 16–20 للبطاقات، Pill للحالات.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <button style="height:52px;border-radius:12px;border:0;background:var(--cta);color:var(--oncta);font-size:15px;font-weight:600">سجّل حضورك · الزرار الأساسي</button>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+        <button style="height:48px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-size:14px;font-weight:600">كحلي</button>
+        <button style="height:48px;border-radius:12px;border:1.5px solid var(--bd2);background:var(--sf);color:var(--tx);font-size:14px;font-weight:500">ثانوي</button>
+        <button style="height:48px;border-radius:12px;border:0;background:var(--abb);color:var(--abt);font-size:14px;font-weight:600">رفض</button>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--tx2)">البريد الإلكتروني<input value="ahmed.samir@nile-tech.com" style="height:52px;border:2px solid var(--br);border-radius:12px;padding:0 16px;font-size:15px;color:var(--tx);background:var(--sf);direction:ltr;text-align:right"></label>
+      <div style="background:var(--navy);color:#fff;border-radius:16px;padding:14px 18px">
+        <div style="display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #22566A"><span class="num" style="font-size:15px;color:var(--coral)">09:21</span><b style="font-size:14px">كريم مجدي · المقر</b><span style="font-size:12px;color:#F8DD7E">● متأخر</span></div>
+        <div style="display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0"><span class="num" style="font-size:15px;color:var(--coral)">08:42</span><b style="font-size:14px">أحمد سمير · المقر</b><span style="font-size:12px;color:#8FE6B6">● في الموعد</span></div>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.7;color:var(--tx2)">المرجاني تعبئة بس — عمره ما يبقى نص على أبيض. الكلام على الزرار المرجاني كحلي.</p>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const names = [['خلفية', '--bg'], ['سطح', '--sf'], ['غائر', '--sk'], ['كحلي', '--navy'], ['مرجاني', '--coral'], ['ذهبي', '--gold'], ['نص', '--tx'], ['ثانوي', '--tx2'], ['حدود', '--bd'], ['حاضر', '--ok'], ['متأخر', '--lt'], ['غائب', '--ab']];
+    return {
+      themes: [{ name: 'فاتح', cls: 't' }, { name: 'داكن', cls: 't dark' }],
+      swatches: names.map(([n, v]) => ({ n, v: 'var(' + v + ')' })),
+      chips: [['حاضر', 'ok'], ['متأخر', 'lt'], ['غائب', 'ab'], ['إجازة', 'lv'], ['عن بعد', 'rm'], ['ميداني', 'fd'], ['عطلة رسمية', 'hd'], ['نصف يوم', 'lv']].map(([n, k]) => ({ n, bg: 'var(--' + k + 'b)', fg: 'var(--' + k + 't)', dot: 'var(--' + k + ')' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

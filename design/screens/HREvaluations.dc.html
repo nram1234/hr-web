@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دورات التقييم</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Readex+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F7F4F0;--sf:#FFFFFF;--sk:#EFEBE5;--br:#0F3E4D;--brp:#0A2E3A;--tint:#FFE9E1;--onb:#FFFFFF;--cta:#FF9070;--oncta:#0F3E4D;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#0F2A33;--tx2:#4C5F66;--tx3:#5E7078;--bd:#E6E0D8;--bd2:#CFC7BC;--ac:#FF9070;--ok:#22B573;--okb:#DDF5E6;--okt:#116B43;--lt:#E0A800;--ltb:#FDF3CF;--ltt:#7A5B00;--ab:#E5533D;--abb:#FCE3DD;--abt:#A3301E;--lv:#3B7BD8;--lvb:#E1ECFB;--lvt:#1F4F96;--rm:#7A55A0;--rmb:#EEE6F5;--rmt:#4B2E66;--fd:#0F8A9A;--fdb:#DAF1F3;--fdt:#0A5E69;--hd:#7D8C91;--hdb:#E9ECEC;--hdt:#4A5A60;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--tx);font-variant-numeric:tabular-nums}
+.t.dark{--bg:#0B1E25;--sf:#12292F;--sk:#1A343B;--br:#8FD0DE;--brp:#B5E2EC;--tint:#3A2A27;--onb:#0B1E25;--cta:#FF9070;--oncta:#0B1E25;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#EAF2F3;--tx2:#A8BCC1;--tx3:#879CA2;--bd:#24404A;--bd2:#33525C;--ac:#FF9070;--ok:#4FD58F;--okb:#123326;--okt:#8FE6B6;--lt:#F6D051;--ltb:#33290B;--ltt:#F8DD7E;--ab:#FF7A63;--abb:#3B1C17;--abt:#FFB1A3;--lv:#6FA2EC;--lvb:#14263F;--lvt:#A9C7F4;--rm:#B193D6;--rmb:#2A1F38;--rmt:#D2BFEA;--fd:#3CC3D3;--fdb:#0E2F34;--fdt:#8FDDE6;--hd:#9AABB0;--hdb:#22363C;--hdt:#C6D2D5}
+.t h1,.t h2,.t .disp{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+.t .num{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.t button,.t input,.t textarea,.t select{font-family:inherit}
+.t *{box-sizing:border-box}
+.t .pulse{animation:pulse 1.6s cubic-bezier(.2,.7,.3,1) 2 both}.t .pulse.p2{animation-delay:.4s}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}@media (prefers-reduced-motion:reduce){.t .pulse{animation:none;opacity:0}}
+</style>
+</helmet>
+<div class="t" dir="rtl" style="min-height:1024px;background:var(--bg);display:flex;flex-wrap:wrap;align-items:stretch">
+  <div style="flex:1 1 248px;min-width:240px"><dc-import name="Sidebar" active="evaluations" mode="hr" hint-size="264px,1024px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;padding:28px 32px 40px;display:flex;flex-direction:column;gap:20px">
+    <header style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;font-weight:600">التقييمات</h1><span style="font-size:14px;color:var(--tx2)">الدورة الشهرية · نوفمبر 2026 · بتقفل 7 ديسمبر</span></div>
+      <div style="display:flex;gap:8px"><button style="height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font-size:14px">التقييم السنوي 2026</button><button style="height:42px;padding:0 16px;border:0;border-radius:12px;background:var(--cta);color:var(--oncta);font-size:14px;font-weight:500">ابدأ المعايرة</button></div>
+    </header>
+
+    <ol aria-label="مراحل الدورة" style="list-style:none;margin:0;padding:18px;background:var(--sf);border:1px solid var(--bd);border-radius:20px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+        <li style="display:flex;flex-direction:column;gap:8px">
+          <div style="height:6px;border-radius:999px;background:var(--sk);overflow:hidden"><div style="height:100%;width:{{s.pct}};background:{{s.c}}"></div></div>
+          <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:{{s.fg}}"><span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:{{s.bg}};color:{{s.nc}}">{{s.n}}</span>{{s.t}}</span>
+          <span style="font-size:12px;color:var(--tx2)">{{s.d}}</span>
+        </li>
+      </sc-for>
+    </ol>
+
+    <div style="display:flex;flex-wrap:wrap;gap:20px">
+      <section style="flex:1 1 360px;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:500">توزيع الدرجات</h2><span style="font-size:12px;color:var(--tx2)">107 من 168 اتقيّموا</span></div>
+        <div style="display:flex;align-items:flex-end;gap:14px;height:180px;padding-top:10px">
+          <sc-for list="{{dist}}" as="d" hint-placeholder-count="5">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><b style="font-size:13px;font-weight:600">{{d.v}}</b><div style="width:100%;height:{{d.h}};border-radius:8px 8px 4px 4px;background:{{d.c}}"></div><span style="font-size:12px;color:var(--tx2)">{{d.r}}</span></div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--bg)">
+          <b style="font-size:13px;font-weight:500">المعادلة (قابلة للتعديل)</b>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px">
+            <span style="padding:4px 10px;border-radius:999px;background:var(--sf);border:1px solid var(--bd)">المشاريع 40%</span><span style="padding:4px 10px;border-radius:999px;background:var(--sf);border:1px solid var(--bd)">KPIs 25%</span><span style="padding:4px 10px;border-radius:999px;background:var(--sf);border:1px solid var(--bd)">الانضباط 20% · تلقائي</span><span style="padding:4px 10px;border-radius:999px;background:var(--sf);border:1px solid var(--bd)">السلوك 15%</span>
+          </div>
+        </div>
+      </section>
+
+      <section style="flex:1.4 1 460px;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:20px;overflow:hidden">
+        <h2 style="margin:0;padding:16px 18px;font-size:17px;font-weight:500;border-bottom:1px solid var(--bd)">تقدّم المديرين</h2>
+        <div style="overflow-x:auto">
+          <table style="width:100%;min-width:480px;border-collapse:collapse;font-size:13px">
+            <thead><tr style="background:var(--bg);color:var(--tx2);font-size:12px;text-align:right"><th style="padding:10px 18px;font-weight:500">المدير</th><th style="padding:10px 8px;font-weight:500">الفريق</th><th style="padding:10px 8px;font-weight:500;width:160px">اتقيّم</th><th style="padding:10px 8px;font-weight:500">متوسط</th><th style="padding:10px 8px"></th></tr></thead>
+            <tbody>
+              <sc-for list="{{mgrs}}" as="m" hint-placeholder-count="6">
+                <tr style="border-top:1px solid var(--bd)"><td style="padding:12px 18px;font-weight:500">{{m.n}}</td><td style="padding:12px 8px;color:var(--tx2)">{{m.t}}</td><td style="padding:12px 8px"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:6px;border-radius:999px;background:var(--sk);overflow:hidden"><div style="height:100%;width:{{m.pct}};background:{{m.c}}"></div></div><span style="font-size:12px;white-space:nowrap">{{m.p}}</span></div></td><td style="padding:12px 8px">{{m.avg}}</td><td style="padding:12px 8px"><button style="height:30px;padding:0 10px;border:0;border-radius:8px;background:{{m.bb}};color:{{m.bc}};font-size:12px;font-weight:500">{{m.a}}</button></td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1024}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const done = { pct: '100%', c: 'var(--ok)', bg: 'var(--ok)', nc: '#fff', fg: 'var(--tx)' };
+    const cur = { pct: '64%', c: 'var(--br)', bg: 'var(--br)', nc: 'var(--onb)', fg: 'var(--br)' };
+    const todo = { pct: '0%', c: 'var(--br)', bg: 'var(--sk)', nc: 'var(--tx2)', fg: 'var(--tx2)' };
+    const M = (n, t, p, pct, avg, late) => ({ n, t, p, pct, avg, c: late ? 'var(--lt)' : 'var(--br)', a: late ? 'تذكير' : 'عرض', bb: late ? 'var(--ltb)' : 'var(--tint)', bc: late ? 'var(--ltt)' : 'var(--br)' });
+    return {
+      steps: [
+        { n: '1', t: 'فتح الدورة', d: '25 نوفمبر', ...done },
+        { n: '2', t: 'تقييم ذاتي', d: '152 من 168 (90%)', ...done },
+        { n: '3', t: 'تقييم المدير', d: '107 من 168 · جاري', ...cur },
+        { n: '4', t: 'معايرة HR', d: 'تبدأ 5 ديسمبر', ...todo },
+        { n: '5', t: 'النشر والمناقشة', d: '7 ديسمبر', ...todo }
+      ],
+      dist: [{ r: 'أقل من 60', v: '4', h: '14px', c: 'var(--ab)' }, { r: '60–69', v: '11', h: '38px', c: 'var(--lt)' }, { r: '70–79', v: '34', h: '118px', c: 'color-mix(in srgb,var(--br) 55%,var(--sf))' }, { r: '80–89', v: '42', h: '146px', c: 'var(--br)' }, { r: '90+', v: '16', h: '56px', c: 'var(--ok)' }],
+      mgrs: [
+        M('محمد علي', 'الموبايل · 7', '3 / 7', '43%', '84', false),
+        M('ريم حسن', 'التصميم · 5', '5 / 5', '100%', '81', false),
+        M('طارق سعيد', 'المبيعات · 18', '4 / 18', '22%', '76', true),
+        M('هدى نبيل', 'الدعم الفني · 22', '20 / 22', '91%', '79', false),
+        M('عادل منصور', 'العمليات · 26', '9 / 26', '35%', '77', true),
+        M('هالة رمضان', 'الإدارة · 12', '12 / 12', '100%', '88', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

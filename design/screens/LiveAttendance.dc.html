@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الحضور اللحظي والخريطة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Readex+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F7F4F0;--sf:#FFFFFF;--sk:#EFEBE5;--br:#0F3E4D;--brp:#0A2E3A;--tint:#FFE9E1;--onb:#FFFFFF;--cta:#FF9070;--oncta:#0F3E4D;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#0F2A33;--tx2:#4C5F66;--tx3:#5E7078;--bd:#E6E0D8;--bd2:#CFC7BC;--ac:#FF9070;--ok:#22B573;--okb:#DDF5E6;--okt:#116B43;--lt:#E0A800;--ltb:#FDF3CF;--ltt:#7A5B00;--ab:#E5533D;--abb:#FCE3DD;--abt:#A3301E;--lv:#3B7BD8;--lvb:#E1ECFB;--lvt:#1F4F96;--rm:#7A55A0;--rmb:#EEE6F5;--rmt:#4B2E66;--fd:#0F8A9A;--fdb:#DAF1F3;--fdt:#0A5E69;--hd:#7D8C91;--hdb:#E9ECEC;--hdt:#4A5A60;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--tx);font-variant-numeric:tabular-nums}
+.t.dark{--bg:#0B1E25;--sf:#12292F;--sk:#1A343B;--br:#8FD0DE;--brp:#B5E2EC;--tint:#3A2A27;--onb:#0B1E25;--cta:#FF9070;--oncta:#0B1E25;--navy:#0F3E4D;--coral:#FF9070;--gold:#F6D051;--mint:#5EFF83;--tx:#EAF2F3;--tx2:#A8BCC1;--tx3:#879CA2;--bd:#24404A;--bd2:#33525C;--ac:#FF9070;--ok:#4FD58F;--okb:#123326;--okt:#8FE6B6;--lt:#F6D051;--ltb:#33290B;--ltt:#F8DD7E;--ab:#FF7A63;--abb:#3B1C17;--abt:#FFB1A3;--lv:#6FA2EC;--lvb:#14263F;--lvt:#A9C7F4;--rm:#B193D6;--rmb:#2A1F38;--rmt:#D2BFEA;--fd:#3CC3D3;--fdb:#0E2F34;--fdt:#8FDDE6;--hd:#9AABB0;--hdb:#22363C;--hdt:#C6D2D5}
+.t h1,.t h2,.t .disp{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+.t .num{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.t button,.t input,.t textarea,.t select{font-family:inherit}
+.t *{box-sizing:border-box}
+.t .pulse{animation:pulse 1.6s cubic-bezier(.2,.7,.3,1) 2 both}.t .pulse.p2{animation-delay:.4s}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}@media (prefers-reduced-motion:reduce){.t .pulse{animation:none;opacity:0}}
+</style>
+</helmet>
+<div class="t" dir="rtl" style="min-height:1024px;background:var(--bg);display:flex;flex-wrap:wrap;align-items:stretch">
+  <div style="flex:1 1 248px;min-width:240px"><dc-import name="Sidebar" active="attendance" mode="hr" hint-size="264px,1024px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;padding:28px 32px 40px;display:flex;flex-direction:column;gap:20px">
+    <header style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;font-weight:600">الحضور</h1><span style="font-size:14px;color:var(--tx2)">الخميس 3 ديسمبر · تحديث لحظي</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <div role="tablist" style="display:flex;background:var(--sk);border-radius:999px;padding:4px;gap:2px">
+          <button role="tab" aria-selected="true" style="height:34px;padding:0 16px;border:0;border-radius:999px;background:var(--sf);color:var(--tx);font-size:13px;font-weight:500">لحظي</button>
+          <button role="tab" aria-selected="false" style="height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--tx2);font-size:13px">السجل الشهري</button>
+          <button role="tab" aria-selected="false" style="height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--tx2);font-size:13px">التصحيحات · 5</button>
+        </div>
+        <button style="height:42px;padding:0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font-size:14px">كل الفروع ▾</button>
+      </div>
+    </header>
+
+    <div style="display:flex;flex-wrap:wrap;gap:20px">
+      <section style="flex:2 1 560px;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+        <div role="img" aria-label="خريطة المقر ودائرة 100 متر ومواقع تسجيل الحضور" style="position:relative;height:520px;border-radius:12px;overflow:hidden;background:var(--sk)">
+          <div style="position:absolute;inset:0;background-image:linear-gradient(var(--bg) 10px,transparent 10px),linear-gradient(90deg,var(--bg) 10px,transparent 10px),linear-gradient(28deg,transparent 49%,var(--bg) 49%,var(--bg) 51.5%,transparent 51.5%);background-size:130px 104px,130px 104px,100% 100%"></div>
+          <div style="position:absolute;left:50%;top:50%;width:340px;height:340px;transform:translate(-50%,-50%);border-radius:50%;background:color-mix(in srgb,var(--coral) 14%,transparent);border:2px solid var(--coral)"></div>
+          <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:6px;background:var(--navy);border:3px solid var(--sf)"></span>
+          <span style="position:absolute;left:50%;top:calc(50% - 186px);transform:translateX(-50%);font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--sf);border:1px solid var(--bd)">المقر · دائرة 100 م</span>
+          <sc-for list="{{dots}}" as="d" hint-placeholder-count="20">
+            <span style="position:absolute;left:{{d.x}};top:{{d.y}};width:12px;height:12px;border-radius:50%;background:{{d.c}};border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2)"></span>
+          </sc-for>
+          <div style="position:absolute;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 12px;border-radius:12px;background:var(--sf);border:1px solid var(--bd);font-size:12px">
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:var(--ok)"></span>في الموعد</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:var(--lt)"></span>متأخر</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:var(--ab)"></span>خارج الدائرة / مرفوض</span>
+          </div>
+        </div>
+        <p style="margin:0;font-size:12px;color:var(--tx2)">النقط هي مكان التسجيل لحظة الحضور بس — مفيش تتبع مستمر.</p>
+      </section>
+
+      <section aria-label="آخر التسجيلات" style="flex:1 1 340px;min-width:0;background:#0F3E4D;color:#ECF0EC;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;font-size:17px;font-weight:600;color:#FFFFFF">آخر التسجيلات</h2><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#86E6AC"><span style="width:8px;height:8px;border-radius:50%;background:#2BD866"></span>مباشر</span></div>
+        <div style="display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;font-size:11px;color:#9DB7BE;padding-bottom:6px;border-bottom:1px solid #22566A"><span>الوقت</span><span>الموظف · المحطة</span><span>الحالة</span></div>
+        <sc-for list="{{feed}}" as="f" hint-placeholder-count="8">
+          <div style="display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-bottom:1px solid #22566A">
+            <span class="num" style="font-size:15px;font-weight:700;color:#FF9070">{{f.t}}</span>
+            <span style="min-width:0;display:flex;flex-direction:column;gap:2px"><b style="font-size:14px;font-weight:600;color:#FFFFFF">{{f.n}}</b><span style="font-size:12px;color:#B7CDD3">{{f.d}}</span></span>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:{{f.fgD}}"><span style="width:8px;height:8px;border-radius:50%;background:{{f.dotD}}"></span>{{f.s}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1024}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pts = [[46, 44, 'ok'], [52, 47, 'ok'], [49, 55, 'ok'], [55, 52, 'ok'], [44, 51, 'ok'], [51, 41, 'late'], [57, 46, 'ok'], [47, 59, 'ok'], [54, 58, 'late'], [42, 46, 'ok'], [59, 55, 'ok'], [50, 50, 'ok'], [45, 39, 'ok'], [58, 40, 'ok'], [53, 62, 'ok'], [41, 56, 'late'], [78, 76, 'out'], [22, 20, 'out'], [61, 49, 'ok'], [48, 36, 'ok']];
+    const C = { ok: 'var(--ok)', late: 'var(--lt)', out: 'var(--ab)' };
+    const S = { ok: ['في الموعد', 'var(--okb)', 'var(--okt)', 'var(--ok)'], late: ['متأخر', 'var(--ltb)', 'var(--ltt)', 'var(--lt)'], out: ['خارج الدائرة', 'var(--abb)', 'var(--abt)', 'var(--ab)'], mock: ['مرفوض', 'var(--abb)', 'var(--abt)', 'var(--ab)'], off: ['رفع متأخر', 'var(--hdb)', 'var(--hdt)', 'var(--hd)'], rem: ['عن بعد', 'var(--rmb)', 'var(--rmt)', 'var(--rm)'] };
+    const D = { ok: ['#86E6AC', '#3FD27A'], late: ['#F6CD72', '#FF9070'], out: ['#F7A79D', '#F0685A'], mock: ['#F7A79D', '#F0685A'], off: ['#C3CBC6', '#98A39C'], rem: ['#CBB8F5', '#A586EC'] };
+    const F = (t, n, d, s) => { const [st, bg, fg, dot] = S[s]; return { t, n, d, s: st, bg, fg, dot, fgD: D[s][0], dotD: D[s][1] }; };
+    return {
+      dots: pts.map(([x, y, s]) => ({ x: x + '%', y: y + '%', c: C[s] })),
+      feed: [
+        F('10:31', 'ليلى إبراهيم', 'المقر · 52 م · GPS', 'late'),
+        F('10:18', 'محمود رشاد', 'فرع المعادي · 40 م · QR', 'ok'),
+        F('09:47', 'منى خالد', 'رُكن ماركت · 380 م من المقر · مستني موافقة المدير', 'out'),
+        F('09:21', 'كريم مجدي', 'المقر · 70 م · GPS', 'late'),
+        F('09:12', 'شريف عماد', 'المقر · سُجّل 08:55 وهو Offline، اترفع 09:12', 'off'),
+        F('08:58', 'نور عادل', 'البيت · موقع مسجّل + خطة اليوم', 'rem'),
+        F('08:50', 'يوسف عبدالله', 'Mock Location اتكشف · التسجيل اترفض', 'mock'),
+        F('08:42', 'أحمد سمير', 'المقر · 42 م · GPS', 'ok')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
