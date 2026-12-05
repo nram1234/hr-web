@@ -267,5 +267,14 @@
   "webFeedColTime": "Time",
   "webFeedColWho": "Employee · place",
   "webFeedColStatus": "Status",
-  "webSitePicker": "Site"
+  "webSitePicker": "Site",
+  "webSelectAll": "Select all",
+  "webSelect": "Select",
+  "webLeaveStageHr": "Manager approved · awaiting HR",
+  "webLeaveStageManager": "With the manager",
+  "commonSaved": "Saved",
+  "commonDeleted": "Deleted",
+  "webAdjustInvalid": "Enter a number between -365 and 365 (half days allowed)",
+  "webLangAr": "Arabic",
+  "webLangEn": "English"
 }

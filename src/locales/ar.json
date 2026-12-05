@@ -267,5 +267,14 @@
   "webFeedColTime": "الوقت",
   "webFeedColWho": "الموظف · المحطة",
   "webFeedColStatus": "الحالة",
-  "webSitePicker": "الموقع"
+  "webSitePicker": "الموقع",
+  "webSelectAll": "تحديد الكل",
+  "webSelect": "تحديد",
+  "webLeaveStageHr": "بعد المدير · مستني HR",
+  "webLeaveStageManager": "عند المدير",
+  "commonSaved": "اتحفظ",
+  "commonDeleted": "اتمسح",
+  "webAdjustInvalid": "اكتب رقم بين -365 و 365 (نص يوم مسموح)",
+  "webLangAr": "عربي",
+  "webLangEn": "إنجليزي"
 }

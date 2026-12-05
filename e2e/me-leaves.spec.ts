@@ -52,6 +52,7 @@ test('employee leaves: balances, preview, submit, cancel', async ({ page }) => {
     .select('id, status')
     .eq('reason', REASON)
     .eq('start_date', day)
+    .in('status', ['pending_manager', 'pending_hr'])
     .single()
   expect(created.data?.status).toMatch(/^pending/)
   const row = page

@@ -37,6 +37,7 @@ export function DataTable<T>({
   rowId,
   selection,
   onSelectionChange,
+  canSelect,
   onRowClick,
   caption,
   empty,
@@ -56,6 +57,8 @@ export function DataTable<T>({
   rowId: (row: T) => string
   selection?: RowSelectionState
   onSelectionChange?: (s: RowSelectionState) => void
+  /** Which rows may be selected (default: all, when selection is on). */
+  canSelect?: (row: T) => boolean
   onRowClick?: (row: T) => void
   caption: string
   empty?: React.ReactNode
@@ -70,7 +73,7 @@ export function DataTable<T>({
     manualPagination: true,
     manualSorting: true,
     getRowId: rowId,
-    enableRowSelection: !!onSelectionChange,
+    enableRowSelection: onSelectionChange ? (canSelect ? (r) => canSelect(r.original) : true) : false,
     state: { rowSelection: selection ?? {} },
     onRowSelectionChange: (u) => onSelectionChange?.(typeof u === 'function' ? u(selection ?? {}) : u),
   })

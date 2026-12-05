@@ -68,7 +68,7 @@ export const routes: RouteObject[] = [
           { path: 'employees', ...page(() => import('@/features/employees/EmployeesPage')) },
           { path: 'employees/:id', ...page(() => import('@/features/employees/profile/EmployeeProfilePage')) },
           { path: 'attendance', ...page(() => import('@/features/attendance/LiveAttendancePage')) },
-          { path: 'leaves', ...soon('navLeaves') },
+          { path: 'leaves', ...page(() => import('@/features/leaves/HrLeavesPage')) },
           { path: 'projects', ...soon('navProjects') },
           { path: 'evaluations', ...soon('navEvaluations') },
           { path: 'reports', ...soon('navReports') },
