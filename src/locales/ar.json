@@ -207,5 +207,12 @@
   "webLeaveConflict": "{{name}} من فريقك في إجازة {{date}}.",
   "webLeaveTeamOk": "الفريق هيبقى {{present}} من {{size}}، والحد الأدنى {{min}} — الطلب ممكن يتقبل.",
   "webLeaveTeamShort": "الفريق هيبقى {{present}} من {{size}}، أقل من الحد الأدنى {{min}} — ممكن يترفض.",
-  "webLeaveLooksGood": "مفيش تعارض، والرصيد يكفي."
+  "webLeaveLooksGood": "مفيش تعارض، والرصيد يكفي.",
+  "webNotifReadAll": "قراءة الكل",
+  "webNotifToday": "النهارده",
+  "webNotifThisWeek": "الأسبوع ده",
+  "webNotifOlder": "أقدم",
+  "webNotifEmpty": "مفيش إشعارات لسه.",
+  "webNotifUnread": "مش مقروء",
+  "webNotifRead": "مقروء"
 }

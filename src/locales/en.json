@@ -207,5 +207,12 @@
   "webLeaveTeamShort": "The team will be {{present}} of {{size}}, below the minimum of {{min}} — it may be rejected.",
   "webLeaveLooksGood": "No conflicts, and your balance covers it.",
   "webLeaveDays_two": "{{n}} days",
-  "webLeaveWorkingDays_two": "working days"
+  "webLeaveWorkingDays_two": "working days",
+  "webNotifReadAll": "Mark all read",
+  "webNotifToday": "Today",
+  "webNotifThisWeek": "This week",
+  "webNotifOlder": "Older",
+  "webNotifEmpty": "No notifications yet.",
+  "webNotifUnread": "Unread",
+  "webNotifRead": "Read"
 }
