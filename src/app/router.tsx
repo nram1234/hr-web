@@ -64,7 +64,7 @@ export const routes: RouteObject[] = [
         path: ROUTES.hr,
         element: <HrShell />,
         children: [
-          { index: true, ...soon('navOverview') },
+          { index: true, ...page(() => import('@/features/overview/OverviewPage')) },
           { path: 'employees', ...soon('navEmployees') },
           { path: 'employees/:id', ...soon('navEmployees') },
           { path: 'attendance', ...soon('navAttendance') },

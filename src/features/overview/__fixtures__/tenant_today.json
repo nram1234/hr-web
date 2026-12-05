@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-05",
+  "total": 19,
+  "alerts": [
+    {
+      "at": "2026-12-03T12:53:25.717661+00:00",
+      "type": "repeated_absence",
+      "count": 3,
+      "employee_id": "ca0a3d93-6443-951e-7642-d7926bf97fe9",
+      "full_name_ar": "إسلام فتحي",
+      "full_name_en": "Islam Fathy"
+    },
+    {
+      "at": "2026-12-03T12:53:25.717661+00:00",
+      "type": "device_change",
+      "count": null,
+      "employee_id": "26ed8910-5941-e411-6437-5149b8b426da",
+      "full_name_ar": "نور عادل",
+      "full_name_en": "Nour Adel"
+    }
+  ],
+  "counts": {
+    "late": 0,
+    "field": 0,
+    "leave": 0,
+    "absent": 0,
+    "remote": 0,
+    "holiday": 0,
+    "not_yet": 0,
+    "present": 0,
+    "weekend": 19
+  },
+  "pending": {
+    "leaves": 5,
+    "devices": 1,
+    "exceptions": 0,
+    "timesheets": 30,
+    "regularizations": 1,
+    "leaves_waiting_hr": 3
+  },
+  "by_branch": [
+    {
+      "total": 1,
+      "name_ar": "فرع المعادي",
+      "name_en": "Maadi branch",
+      "on_site": 0,
+      "branch_id": "2afe5104-7ecd-18b0-548b-3134e2ef7850"
+    },
+    {
+      "total": 0,
+      "name_ar": "فرع الإسكندرية",
+      "name_en": "Alexandria branch",
+      "on_site": 0,
+      "branch_id": "38c1db20-6fd3-3ade-6df0-8229d95f7b6f"
+    },
+    {
+      "total": 18,
+      "name_ar": "المقر · القاهرة الجديدة",
+      "name_en": "HQ · New Cairo",
+      "on_site": 0,
+      "branch_id": "ffa534a6-448f-9172-2ab5-b2991a7f0e7c"
+    }
+  ],
+  "leave_sick": 0,
+  "avg_late_minutes": 0,
+  "remote_with_plan": 0,
+  "field_visits_open": 0
+}
