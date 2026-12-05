@@ -276,5 +276,13 @@
   "commonDeleted": "Deleted",
   "webAdjustInvalid": "Enter a number between -365 and 365 (half days allowed)",
   "webLangAr": "Arabic",
-  "webLangEn": "English"
+  "webLangEn": "English",
+  "webCoordsInvalid": "Invalid coordinates (latitude −90…90, longitude −180…180)",
+  "webAccuracyInvalid": "Enter 5–1000 m, or leave empty for the company setting",
+  "webSiteInactive": "Site paused",
+  "webNewSite": "New site",
+  "webSiteMapA11y": "Geofence around {{site}}, radius {{r}} m",
+  "webDragHint": "Click the map or drag the marker to move the centre",
+  "webFollowsCompany": "Currently follows the company setting",
+  "webSiteAccuracy": "GPS accuracy limit for this site (m)"
 }

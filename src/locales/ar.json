@@ -276,5 +276,13 @@
   "commonDeleted": "اتمسح",
   "webAdjustInvalid": "اكتب رقم بين -365 و 365 (نص يوم مسموح)",
   "webLangAr": "عربي",
-  "webLangEn": "إنجليزي"
+  "webLangEn": "إنجليزي",
+  "webCoordsInvalid": "إحداثيات مش صحيحة (خط العرض بين -90 و90، والطول بين -180 و180)",
+  "webAccuracyInvalid": "اكتب رقم بين 5 و 1000 متر، أو سيبه فاضي لإعداد الشركة",
+  "webSiteInactive": "الموقع موقوف",
+  "webNewSite": "موقع جديد",
+  "webSiteMapA11y": "الدائرة حوالين {{site}} بنصف قطر {{r}} متر",
+  "webDragHint": "اضغط على الخريطة أو اسحب العلامة عشان تحرّك مركز الدائرة",
+  "webFollowsCompany": "حاليًا ماشي على إعداد الشركة",
+  "webSiteAccuracy": "أقصى دقة GPS للموقع ده (متر)"
 }

@@ -72,7 +72,7 @@ export const routes: RouteObject[] = [
           { path: 'projects', ...soon('navProjects') },
           { path: 'evaluations', ...soon('navEvaluations') },
           { path: 'reports', ...soon('navReports') },
-          { path: 'settings', ...soon('navSettings') },
+          { path: 'settings', ...page(() => import('@/features/settings/SettingsPage')) },
         ],
       },
       {

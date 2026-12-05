@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Circle, CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap } from 'react-leaflet'
+import { Circle, CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import L, { type LatLngExpression } from 'leaflet'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -42,6 +42,11 @@ function Fit({ bounds, center, zoom }: { bounds: [number, number][]; center: Lat
   return null
 }
 
+function Picker({ onPick }: { onPick: (lat: number, lng: number) => void }) {
+  useMapEvents({ click: (e) => onPick(e.latlng.lat, e.latlng.lng) })
+  return null
+}
+
 /** OSM map: geofence circles (coral), office markers (navy), points by status, optional "you" dot. */
 export function MapCard({
   circles = [],
@@ -51,6 +56,7 @@ export function MapCard({
   label,
   zoom = 16,
   showOffices = true,
+  onPick,
 }: {
   circles?: MapCircle[]
   points?: MapPoint[]
@@ -59,6 +65,8 @@ export function MapCard({
   label: string
   zoom?: number
   showOffices?: boolean
+  /** Editing: a click on the map or dragging the office marker moves the centre. */
+  onPick?: (lat: number, lng: number) => void
 }) {
   const { t } = useTranslation()
   const all: [number, number][] = [
@@ -98,6 +106,17 @@ export function MapCard({
               position={[c.lat, c.lng]}
               icon={officeIcon()}
               title={c.label ?? t('webMapOffice')}
+              draggable={!!onPick}
+              eventHandlers={
+                onPick
+                  ? {
+                      dragend: (e) => {
+                        const p = (e.target as L.Marker).getLatLng()
+                        onPick(p.lat, p.lng)
+                      },
+                    }
+                  : undefined
+              }
             />
           ))}
         {points.map((p) => (
@@ -133,6 +152,7 @@ export function MapCard({
             </CircleMarker>
           </>
         )}
+        {onPick && <Picker onPick={onPick} />}
         <Fit bounds={all} center={center} zoom={zoom} />
       </MapContainer>
     </div>
