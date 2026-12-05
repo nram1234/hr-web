@@ -15,14 +15,7 @@ import { Field } from '@/components/Field'
 import { Alert } from '@/components/Alert'
 import { toast } from '@/components/Toast'
 import { useMe } from '@/features/session/useMe'
-import {
-  formatDateLong,
-  formatMonth,
-  formatTimeParts,
-  localDateKey,
-  zonedTimeInput,
-  zonedToIso,
-} from '@/lib/format'
+import { formatDateLong, formatMonth, formatTimeParts, localDateKey, zonedTimeInput, zonedToIso } from '@/lib/format'
 import { toAppError } from '@/lib/errors'
 import { usePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'

@@ -1,0 +1,147 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { FunctionsHttpError } from '@supabase/supabase-js'
+import { createFakeSupabase, type FakeSupabase } from '@/test/fakeSupabase'
+import { renderWithProviders, hrSession, setLang } from '@/test/utils'
+import { qk } from '@/lib/queryClient'
+
+const fake = vi.hoisted(() => ({ current: null as FakeSupabase | null }))
+vi.mock('@/lib/supabase', () => ({
+  get supabase() {
+    return fake.current!.client
+  },
+}))
+import { EmployeeFormDialog } from './EmployeeFormDialog'
+import { InviteDialog } from './InviteDialog'
+import { employeeSchema, emptyForm, toPayload } from './form'
+
+const t = (k: string) => k
+const me = { employeeId: 'e-hr', tenant: { id: 't1', timezone: 'Africa/Cairo', weekendDays: [5, 6] } }
+
+function setup(ui: React.ReactElement, before?: (f: FakeSupabase) => void) {
+  const f = createFakeSupabase()
+  fake.current = f
+  before?.(f)
+  f.table('branches', { data: [{ id: 'b1', name_ar: 'المقر', name_en: 'HQ' }], error: null })
+  f.table('departments', { data: [{ id: 'd1', name_ar: 'الموبايل', name_en: 'Mobile' }], error: null })
+  f.table('shifts', { data: [{ id: 's1', name_ar: 'صباحي', name_en: 'Morning' }], error: null })
+  f.table('site_list', {
+    data: [{ id: 'site1', name_ar: 'موقع العميل', name_en: 'Client site', kind: 'client' }],
+    error: null,
+  })
+  const r = renderWithProviders(ui, { session: hrSession, queryData: [[qk('t1', 'me', hrSession.userId), me]] })
+  return { f, ...r }
+}
+
+beforeEach(() => setLang('ar'))
+
+test('schema: name required, email or phone, email/phone format, normalisation, payload columns', () => {
+  const s = employeeSchema(t)
+  const base = { ...emptyForm(), full_name_ar: 'منى خالد' }
+  expect(s.safeParse(base).error?.issues.map((i) => i.message)).toContain('employeesEmailOrPhone')
+  expect(s.safeParse({ ...base, email: 'nope' }).error?.issues[0]?.message).toBe('employeesInvalidEmail')
+  expect(s.safeParse({ ...base, phone: '12' }).error?.issues[0]?.message).toBe('webEmpInvalidPhone')
+  expect(s.safeParse({ ...base, full_name_ar: ' ', phone: '01012345678' }).error?.issues[0]?.message).toBe(
+    'commonRequired',
+  )
+  const ok = s.parse({ ...base, email: ' Mona@X.com ', phone: '+20 100 123 4567', hybrid_schedule: { sun: 'remote' } })
+  expect(ok).toMatchObject({ email: 'mona@x.com', phone: '+201001234567', department_id: null, full_name_en: null })
+  const p = toPayload(ok)
+  expect(p.hybrid_schedule).toBeNull() // office employee → no schedule
+  expect(Object.keys(p)).not.toContain('user_id')
+  expect(Object.keys(p)).not.toContain('tenant_id')
+})
+
+test('new employee: validation messages, hybrid days skip the weekend, field sites, insert + sites sync', async () => {
+  const onSaved = vi.fn()
+  const { f } = setup(<EmployeeFormDialog id={null} onClose={() => {}} onSaved={onSaved} />)
+  f.table(
+    'employees',
+    { data: [{ id: 'm1', full_name_ar: 'محمد علي', full_name_en: 'Mohamed Ali' }], error: null },
+    { data: { id: 'new1' }, error: null },
+  )
+  const dlg = await screen.findByRole('dialog', { name: 'موظف جديد' })
+  await userEvent.click(within(dlg).getByRole('button', { name: 'حفظ التغييرات' }))
+  expect(await within(dlg).findByText('مطلوب')).toBeInTheDocument()
+  expect(within(dlg).getAllByText('لازم إيميل أو موبايل').length).toBeGreaterThan(0)
+
+  await userEvent.type(within(dlg).getByLabelText('الاسم بالعربي'), 'منى خالد')
+  await userEvent.type(within(dlg).getByLabelText('الإيميل'), 'mona@niletech.test')
+  await userEvent.selectOptions(within(dlg).getByLabelText('نوع العمل'), 'hybrid')
+  const days = await within(dlg).findAllByRole('button', { name: /: مكتب$/ })
+  expect(days).toHaveLength(5) // Sun–Thu; Fri/Sat are the tenant weekend
+  await userEvent.click(days[1]!)
+  expect(within(dlg).getAllByRole('button', { name: /: بيت$/ })).toHaveLength(1)
+  await userEvent.click(within(dlg).getByLabelText('موقع العميل'))
+  await userEvent.selectOptions(within(dlg).getByLabelText('القسم'), 'd1')
+  await userEvent.click(within(dlg).getByRole('button', { name: 'حفظ التغييرات' }))
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith('new1'))
+  const insert = f.calls.find((c) => c.table === 'employees' && c.op === 'insert')!.args[0] as Record<string, unknown>
+  expect(insert).toMatchObject({
+    tenant_id: 't1',
+    status: 'invited',
+    full_name_ar: 'منى خالد',
+    email: 'mona@niletech.test',
+    work_type: 'hybrid',
+    department_id: 'd1',
+    hybrid_schedule: { sun: 'office', mon: 'remote', tue: 'office', wed: 'office', thu: 'office' },
+  })
+  expect(f.calls.some((c) => c.table === 'employee_sites' && c.op === 'delete')).toBe(true)
+  expect(f.calls.find((c) => c.table === 'employee_sites' && c.op === 'insert')!.args[0]).toEqual([
+    { tenant_id: 't1', employee_id: 'new1', site_id: 'site1' },
+  ])
+})
+
+test('edit: loads the row and sites, shows status, updates by id', async () => {
+  const row = {
+    full_name_ar: 'كريم مجدي',
+    full_name_en: 'Karim Magdy',
+    email: 'karim@niletech.test',
+    phone: null,
+    employee_no: 'NT-9',
+    job_title: null,
+    department_id: 'd1',
+    branch_id: null,
+    manager_id: null,
+    shift_id: 's1',
+    work_type: 'office',
+    hybrid_schedule: null,
+    hired_at: '2024-02-01',
+    status: 'active',
+  }
+  const { f } = setup(<EmployeeFormDialog id="e9" onClose={() => {}} />, (f) => {
+    f.table('employees', { data: row, error: null }, { data: [], error: null }, { data: null, error: null })
+    f.table('employee_sites', { data: [], error: null })
+  })
+  const dlg = await screen.findByRole('dialog', { name: 'تعديل بيانات الموظف' })
+  expect(await within(dlg).findByDisplayValue('كريم مجدي')).toBeInTheDocument()
+  await userEvent.selectOptions(within(dlg).getByLabelText('الحالة'), 'suspended')
+  await userEvent.click(within(dlg).getByRole('button', { name: 'حفظ التغييرات' }))
+  await waitFor(() => expect(f.calls.some((c) => c.table === 'employees' && c.op === 'update')).toBe(true))
+  const upd = f.calls.find((c) => c.table === 'employees' && c.op === 'update')!.args[0] as Record<string, unknown>
+  expect(upd).toMatchObject({ status: 'suspended', employee_no: 'NT-9', hired_at: '2024-02-01' })
+  expect(
+    f.calls.find((c, i, a) => c.table === 'employees' && c.op === 'eq' && a[i - 1]?.op === 'update')?.args,
+  ).toEqual(['id', 'e9'])
+})
+
+test('invite: function not deployed (404) → calm message; English copy', async () => {
+  setLang('en')
+  const { f } = setup(<InviteDialog onClose={() => {}} />)
+  f.table('employees', {
+    data: [{ id: 'e1', full_name_ar: 'نور عادل', full_name_en: 'Nour Adel', email: 'nour@x.test', phone: null }],
+    error: null,
+  })
+  f.client.functions.invoke.mockResolvedValueOnce({
+    data: null,
+    error: new FunctionsHttpError(new Response(null, { status: 404 })),
+  } as never)
+  const dlg = await screen.findByRole('dialog', { name: 'Invite by email' })
+  expect(await within(dlg).findByText('Nour Adel')).toBeInTheDocument()
+  await userEvent.click(within(dlg).getByRole('button', { name: 'Send 1 invites' }))
+  expect(await within(dlg).findByText(/available on the server yet/i)).toBeInTheDocument()
+  expect(f.client.functions.invoke).toHaveBeenCalledWith(
+    'invite-employees',
+    expect.objectContaining({ body: expect.objectContaining({ employee_ids: ['e1'] }) }),
+  )
+})

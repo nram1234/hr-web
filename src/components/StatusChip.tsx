@@ -28,6 +28,7 @@ export const STATUS: Record<string, { tone: Tone; key: string }> = {
   holiday: { tone: 'holiday', key: 'statusHoliday' },
   weekend: { tone: 'holiday', key: 'statusWeekend' },
   not_checked_in: { tone: 'holiday', key: 'webStatusNotCheckedIn' },
+  not_yet: { tone: 'holiday', key: 'statusNotYet' },
   checked_out: { tone: 'brand', key: 'webStatusCheckedOut' },
   pending: { tone: 'late', key: 'statusPending' },
   pending_manager: { tone: 'late', key: 'statusPending' },

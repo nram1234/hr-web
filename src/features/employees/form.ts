@@ -1,0 +1,233 @@
+import { z } from 'zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { FunctionsHttpError, FunctionsFetchError, FunctionsRelayError } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
+import { useSession } from '@/features/auth/AuthProvider'
+import { qk } from '@/lib/queryClient'
+import { WORK_TYPES } from './api'
+
+/** `hybrid_schedule` keys = Postgres dow 0..6. */
+export const DOW_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
+export type DowKey = (typeof DOW_KEYS)[number]
+export const EMPLOYEE_STATUSES = ['invited', 'active', 'suspended', 'terminated'] as const
+
+const optText = z
+  .string()
+  .trim()
+  .transform((v) => v || null)
+const optId = z.string().transform((v) => v || null)
+
+export function employeeSchema(t: (k: string) => string) {
+  return z
+    .object({
+      full_name_ar: z.string().trim().min(2, t('commonRequired')),
+      full_name_en: optText,
+      email: z
+        .string()
+        .trim()
+        .refine((v) => !v || z.email().safeParse(v).success, t('employeesInvalidEmail'))
+        .transform((v) => v.toLowerCase() || null),
+      phone: z
+        .string()
+        .trim()
+        .refine((v) => !v || /^\+?[0-9 ]{8,16}$/.test(v), t('webEmpInvalidPhone'))
+        .transform((v) => v.replace(/\s/g, '') || null),
+      employee_no: optText,
+      job_title: optText,
+      department_id: optId,
+      branch_id: optId,
+      manager_id: optId,
+      shift_id: optId,
+      work_type: z.enum(WORK_TYPES),
+      hybrid_schedule: z.record(z.string(), z.enum(['office', 'remote'])),
+      hired_at: optText,
+      status: z.enum(EMPLOYEE_STATUSES),
+      site_ids: z.array(z.string()),
+    })
+    .refine((v) => v.email || v.phone, { path: ['email'], message: t('employeesEmailOrPhone') })
+}
+export type EmployeeFormIn = z.input<ReturnType<typeof employeeSchema>>
+export type EmployeeFormOut = z.output<ReturnType<typeof employeeSchema>>
+
+export const emptyForm = (): EmployeeFormIn => ({
+  full_name_ar: '',
+  full_name_en: '',
+  email: '',
+  phone: '',
+  employee_no: '',
+  job_title: '',
+  department_id: '',
+  branch_id: '',
+  manager_id: '',
+  shift_id: '',
+  work_type: 'office',
+  hybrid_schedule: {},
+  hired_at: '',
+  status: 'invited',
+  site_ids: [],
+})
+
+/** Client-writable columns only (never `user_id`, `tenant_id` on update). */
+export function toPayload(v: EmployeeFormOut) {
+  return {
+    full_name_ar: v.full_name_ar,
+    full_name_en: v.full_name_en,
+    email: v.email,
+    phone: v.phone,
+    employee_no: v.employee_no,
+    job_title: v.job_title,
+    department_id: v.department_id,
+    branch_id: v.branch_id,
+    manager_id: v.manager_id,
+    shift_id: v.shift_id,
+    work_type: v.work_type,
+    hybrid_schedule: v.work_type === 'hybrid' ? v.hybrid_schedule : null,
+    hired_at: v.hired_at,
+  }
+}
+
+export interface Opt {
+  id: string
+  name_ar: string
+  name_en: string | null
+}
+export function useFormOptions() {
+  const s = useSession()
+  return useQuery({
+    queryKey: qk(s.tenantId ?? '', 'employee-form-options'),
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const [mgr, shifts, sites] = await Promise.all([
+        supabase
+          .from('employees')
+          .select('id, full_name_ar, full_name_en')
+          .in('status', ['active', 'invited'])
+          .order('full_name_ar'),
+        supabase.from('shifts').select('id, name_ar, name_en').eq('active', true).order('name_ar'),
+        supabase.from('site_list').select('id, name_ar, name_en, kind').eq('active', true).order('name_ar'),
+      ])
+      for (const r of [mgr, shifts, sites]) if (r.error) throw r.error
+      return {
+        managers: (mgr.data ?? []).map((m) => ({
+          id: m.id,
+          name_ar: m.full_name_ar,
+          name_en: m.full_name_en,
+        })) as Opt[],
+        shifts: (shifts.data ?? []) as Opt[],
+        sites: (sites.data ?? []) as (Opt & { kind: string })[],
+      }
+    },
+  })
+}
+
+export function useEmployeeForEdit(id: string | null) {
+  const s = useSession()
+  return useQuery({
+    queryKey: qk(s.tenantId ?? '', 'employee-edit', id),
+    enabled: !!id,
+    queryFn: async (): Promise<EmployeeFormIn> => {
+      const [e, sites] = await Promise.all([
+        supabase
+          .from('employees')
+          .select(
+            'full_name_ar, full_name_en, email, phone, employee_no, job_title, department_id, branch_id, manager_id, shift_id, work_type, hybrid_schedule, hired_at, status',
+          )
+          .eq('id', id!)
+          .single(),
+        supabase.from('employee_sites').select('site_id').eq('employee_id', id!),
+      ])
+      if (e.error) throw e.error
+      if (sites.error) throw sites.error
+      const d = e.data
+      return {
+        full_name_ar: d.full_name_ar,
+        full_name_en: d.full_name_en ?? '',
+        email: d.email ?? '',
+        phone: d.phone ?? '',
+        employee_no: d.employee_no ?? '',
+        job_title: d.job_title ?? '',
+        department_id: d.department_id ?? '',
+        branch_id: d.branch_id ?? '',
+        manager_id: d.manager_id ?? '',
+        shift_id: d.shift_id ?? '',
+        work_type: d.work_type as EmployeeFormIn['work_type'],
+        hybrid_schedule: (d.hybrid_schedule ?? {}) as Record<string, 'office' | 'remote'>,
+        hired_at: d.hired_at ?? '',
+        status: d.status as EmployeeFormIn['status'],
+        site_ids: (sites.data ?? []).map((r) => r.site_id),
+      }
+    },
+  })
+}
+
+export function useSaveEmployee() {
+  const s = useSession()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, v }: { id: string | null; v: EmployeeFormOut }): Promise<string> => {
+      let empId = id
+      if (!empId) {
+        const { data, error } = await supabase
+          .from('employees')
+          .insert({ ...toPayload(v), tenant_id: s.tenantId!, status: 'invited' })
+          .select('id')
+          .single()
+        if (error) throw error
+        empId = data.id
+      } else {
+        const { error } = await supabase
+          .from('employees')
+          .update({ ...toPayload(v), status: v.status })
+          .eq('id', empId)
+        if (error) throw error
+      }
+      const del = await supabase.from('employee_sites').delete().eq('employee_id', empId)
+      if (del.error) throw del.error
+      const sites = v.work_type === 'field' || v.work_type === 'hybrid' ? v.site_ids : []
+      if (sites.length) {
+        const ins = await supabase
+          .from('employee_sites')
+          .insert(sites.map((site_id) => ({ tenant_id: s.tenantId!, employee_id: empId!, site_id })))
+        if (ins.error) throw ins.error
+      }
+      return empId
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk(s.tenantId ?? '') }),
+  })
+}
+
+/** Employees waiting for an account. */
+export function useInvitable(enabled: boolean) {
+  const s = useSession()
+  return useQuery({
+    queryKey: qk(s.tenantId ?? '', 'invitable'),
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('employees')
+        .select('id, full_name_ar, full_name_en, email, phone')
+        .is('user_id', null)
+        .eq('status', 'invited')
+        .order('full_name_ar')
+      if (error) throw error
+      return data ?? []
+    },
+  })
+}
+
+export class InviteUnavailable extends Error {}
+
+/** `invite-employees` Edge Function. Not deployed yet (S-04) → InviteUnavailable, shown as a calm message. */
+export async function inviteEmployees(ids: string[]): Promise<{ invited: number; skipped: number }> {
+  const { data, error } = await supabase.functions.invoke('invite-employees', {
+    body: { employee_ids: ids, redirect_to: `${window.location.origin}/set-password` },
+  })
+  if (error) {
+    const status = error instanceof FunctionsHttpError ? (error.context as Response | undefined)?.status : undefined
+    if (status === 404 || error instanceof FunctionsFetchError || error instanceof FunctionsRelayError)
+      throw new InviteUnavailable()
+    throw error
+  }
+  const d = (data ?? {}) as { invited?: unknown[]; skipped?: unknown[] }
+  return { invited: d.invited?.length ?? 0, skipped: d.skipped?.length ?? 0 }
+}
