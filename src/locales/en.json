@@ -261,5 +261,11 @@
   "webEvalUnpublished": "not published yet",
   "webRejectDevice": "Reject new device",
   "webDeviceApproved": "New device linked",
-  "webDeviceRejected": "Device request rejected"
+  "webDeviceRejected": "Device request rejected",
+  "webMapLegend": "Legend",
+  "webFeedOut": "Check-out",
+  "webFeedColTime": "Time",
+  "webFeedColWho": "Employee · place",
+  "webFeedColStatus": "Status",
+  "webSitePicker": "Site"
 }

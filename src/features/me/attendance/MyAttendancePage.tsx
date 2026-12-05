@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -12,6 +11,7 @@ import { Modal } from '@/components/ConfirmDialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/Field'
+import { MonthSwitcher } from '@/components/MonthSwitcher'
 import { Alert } from '@/components/Alert'
 import { toast } from '@/components/Toast'
 import { useMe } from '@/features/session/useMe'
@@ -20,12 +20,6 @@ import { toAppError } from '@/lib/errors'
 import { usePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
 import { monthRange, summarize, useMyMonth, useSubmitRegularization, type MonthDay } from './api'
-
-const shiftMonth = (m: string, by: number) => {
-  const [y, mo] = m.split('-').map(Number)
-  const d = new Date(Date.UTC(y!, mo! - 1 + by, 1))
-  return d.toISOString().slice(0, 7)
-}
 
 export default function MyAttendancePage() {
   const { t } = useTranslation()
@@ -40,37 +34,12 @@ export default function MyAttendancePage() {
     const m = Math.max(0, Math.round(min))
     return `${t('commonHoursShort', { n: Math.floor(m / 60) })} ${t('commonMinutesShort', { n: m % 60 })}`
   }
-  const Prev = lang === 'ar' ? ChevronRight : ChevronLeft
-  const Next = lang === 'ar' ? ChevronLeft : ChevronRight
 
   return (
     <>
       <PageHeader
         title={t('webMyAttendanceTitle')}
-        actions={
-          <div className="rounded-control border-bd bg-surface flex items-center gap-1 border p-1">
-            <button
-              type="button"
-              aria-label={t('webPrevMonth')}
-              onClick={() => setMonth(shiftMonth(month, -1))}
-              className="rounded-field hover:bg-sunken grid size-9 place-items-center"
-            >
-              <Prev className="size-4" aria-hidden />
-            </button>
-            <span className="font-display min-w-32 text-center text-sm font-semibold" aria-live="polite">
-              {formatMonth(month, lang)}
-            </span>
-            <button
-              type="button"
-              aria-label={t('webNextMonth')}
-              disabled={month >= thisMonth}
-              onClick={() => setMonth(shiftMonth(month, 1))}
-              className="rounded-field hover:bg-sunken grid size-9 place-items-center disabled:opacity-40"
-            >
-              <Next className="size-4" aria-hidden />
-            </button>
-          </div>
-        }
+        actions={<MonthSwitcher month={month} onChange={setMonth} max={thisMonth} />}
       />
       <QueryState query={q}>
         {(data) => {

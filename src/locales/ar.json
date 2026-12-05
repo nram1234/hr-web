@@ -261,5 +261,11 @@
   "webEvalUnpublished": "لسه ما اتنشرش",
   "webRejectDevice": "رفض الجهاز الجديد",
   "webDeviceApproved": "الجهاز الجديد اتربط",
-  "webDeviceRejected": "طلب الجهاز اترفض"
+  "webDeviceRejected": "طلب الجهاز اترفض",
+  "webMapLegend": "دليل الألوان",
+  "webFeedOut": "انصراف",
+  "webFeedColTime": "الوقت",
+  "webFeedColWho": "الموظف · المحطة",
+  "webFeedColStatus": "الحالة",
+  "webSitePicker": "الموقع"
 }
