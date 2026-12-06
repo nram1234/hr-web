@@ -4,16 +4,8 @@ import { useSession } from '@/features/auth/AuthProvider'
 import { useMe } from '@/features/session/useMe'
 import { qk } from '@/lib/queryClient'
 
-export const SETTINGS_TABS = [
-  'sites',
-  'shifts',
-  'leave_policies',
-  'criteria',
-  'roles',
-  'anti_cheat',
-  'audit',
-  'company',
-] as const
+// criteria / roles / anti_cheat / audit / company tabs removed at the owner's request (2026-12-06).
+export const SETTINGS_TABS = ['sites', 'shifts', 'leave_policies'] as const
 export type SettingsTab = (typeof SETTINGS_TABS)[number]
 
 export const SITE_KINDS = ['branch', 'client', 'other'] as const

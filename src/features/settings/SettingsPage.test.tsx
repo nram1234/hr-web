@@ -104,8 +104,9 @@ test('shell: title, tabs in the URL; sites list with meta, paused marker, first 
   await user.click(within(list).getByRole('button', { name: /رُكن ماركت/ }))
   expect(router.state.location.search).toBe('?site=s2')
   expect(await screen.findByRole('radio', { name: 'رفض التسجيل' })).toBeChecked()
-  await user.click(screen.getByRole('tab', { name: 'منع التلاعب' }))
-  expect(router.state.location.search).toBe('?tab=anti_cheat')
+  expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['المواقع والدوائر', 'الورديات', 'سياسات الإجازات'])
+  await user.click(screen.getByRole('tab', { name: 'الورديات' }))
+  expect(router.state.location.search).toBe('?tab=shifts')
 })
 
 test('edit: radius + method + policy + coordinates → update sites with EWKT', async () => {
