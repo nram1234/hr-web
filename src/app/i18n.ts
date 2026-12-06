@@ -4,11 +4,13 @@ import dashboardAr from '@/locales/dashboard.ar.json'
 import dashboardEn from '@/locales/dashboard.en.json'
 import webAr from '@/locales/ar.json'
 import webEn from '@/locales/en.json'
+import workAr from '@/locales/work.ar.json'
+import workEn from '@/locales/work.en.json'
 import { getPreferences, subscribePreferences, type Lang } from '@/lib/preferences'
 
 export const resources = {
-  ar: { translation: { ...dashboardAr, ...webAr } },
-  en: { translation: { ...dashboardEn, ...webEn } },
+  ar: { translation: { ...dashboardAr, ...webAr, ...workAr } },
+  en: { translation: { ...dashboardEn, ...webEn, ...workEn } },
 } as const
 
 export function applyDocumentLanguage(lang: Lang) {

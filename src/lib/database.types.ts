@@ -477,6 +477,76 @@ export type Database = {
           },
         ]
       }
+      employee_compensation: {
+        Row: {
+          id: string
+          tenant_id: string
+          employee_id: string
+          effective_from: string
+          base_salary: number
+          housing_allowance: number
+          transport_allowance: number
+          other_allowance: number
+          currency: string
+          note: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          tenant_id: string
+          employee_id: string
+          effective_from: string
+          base_salary: number
+          housing_allowance?: number
+          transport_allowance?: number
+          other_allowance?: number
+          currency?: string
+          note?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          tenant_id?: string
+          employee_id?: string
+          effective_from?: string
+          base_salary?: number
+          housing_allowance?: number
+          transport_allowance?: number
+          other_allowance?: number
+          currency?: string
+          note?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_compensation_tenant_id_created_by_fkey"
+            columns: ["tenant_id","created_by"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["tenant_id","id"]
+          },
+          {
+            foreignKeyName: "employee_compensation_tenant_id_employee_id_fkey"
+            columns: ["tenant_id","employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["tenant_id","id"]
+          },
+          {
+            foreignKeyName: "employee_compensation_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_shifts: {
         Row: {
           id: string
@@ -819,6 +889,8 @@ export type Database = {
           published_at: string | null
           created_at: string
           updated_at: string
+          calibrated_from: number | null
+          calibrated_by: string | null
         }
         Insert: {
           id?: string
@@ -832,6 +904,8 @@ export type Database = {
           published_at?: string | null
           created_at?: string
           updated_at?: string
+          calibrated_from?: number | null
+          calibrated_by?: string | null
         }
         Update: {
           id?: string
@@ -845,8 +919,17 @@ export type Database = {
           published_at?: string | null
           created_at?: string
           updated_at?: string
+          calibrated_from?: number | null
+          calibrated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "evaluation_results_calibrated_by_fkey"
+            columns: ["tenant_id","calibrated_by"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["tenant_id","id"]
+          },
           {
             foreignKeyName: "evaluation_results_tenant_id_cycle_id_fkey"
             columns: ["tenant_id","cycle_id"]
@@ -1414,6 +1497,180 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_runs: {
+        Row: {
+          id: string
+          tenant_id: string
+          period_month: string
+          status: string
+          currency: string
+          generated_by: string | null
+          generated_at: string
+          approved_by: string | null
+          approved_at: string | null
+          published_by: string | null
+          published_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          tenant_id: string
+          period_month: string
+          status?: string
+          currency?: string
+          generated_by?: string | null
+          generated_at?: string
+          approved_by?: string | null
+          approved_at?: string | null
+          published_by?: string | null
+          published_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          tenant_id?: string
+          period_month?: string
+          status?: string
+          currency?: string
+          generated_by?: string | null
+          generated_at?: string
+          approved_by?: string | null
+          approved_at?: string | null
+          published_by?: string | null
+          published_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_runs_tenant_id_approved_by_fkey"
+            columns: ["tenant_id","approved_by"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["tenant_id","id"]
+          },
+          {
+            foreignKeyName: "payroll_runs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_runs_tenant_id_generated_by_fkey"
+            columns: ["tenant_id","generated_by"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["tenant_id","id"]
+          },
+          {
+            foreignKeyName: "payroll_runs_tenant_id_published_by_fkey"
+            columns: ["tenant_id","published_by"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["tenant_id","id"]
+          },
+        ]
+      }
+      payslips: {
+        Row: {
+          id: string
+          tenant_id: string
+          run_id: string
+          employee_id: string
+          department_id: string | null
+          currency: string
+          base_salary: number
+          allowances: number
+          gross: number
+          overtime_minutes: number
+          overtime_pay: number
+          absent_days: number
+          absence_deduction: number
+          late_minutes: number
+          late_deduction: number
+          unpaid_leave_days: number
+          unpaid_leave_deduction: number
+          adjustments: number
+          adjustment_note: string | null
+          net: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          tenant_id: string
+          run_id: string
+          employee_id: string
+          department_id?: string | null
+          currency?: string
+          base_salary?: number
+          allowances?: number
+          gross?: number
+          overtime_minutes?: number
+          overtime_pay?: number
+          absent_days?: number
+          absence_deduction?: number
+          late_minutes?: number
+          late_deduction?: number
+          unpaid_leave_days?: number
+          unpaid_leave_deduction?: number
+          adjustments?: number
+          adjustment_note?: string | null
+          net?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          tenant_id?: string
+          run_id?: string
+          employee_id?: string
+          department_id?: string | null
+          currency?: string
+          base_salary?: number
+          allowances?: number
+          gross?: number
+          overtime_minutes?: number
+          overtime_pay?: number
+          absent_days?: number
+          absence_deduction?: number
+          late_minutes?: number
+          late_deduction?: number
+          unpaid_leave_days?: number
+          unpaid_leave_deduction?: number
+          adjustments?: number
+          adjustment_note?: string | null
+          net?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payslips_tenant_id_employee_id_fkey"
+            columns: ["tenant_id","employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["tenant_id","id"]
+          },
+          {
+            foreignKeyName: "payslips_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payslips_tenant_id_run_id_fkey"
+            columns: ["tenant_id","run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["tenant_id","id"]
           },
         ]
       }
@@ -2471,6 +2728,10 @@ export type Database = {
       }
     }
     Functions: {
+      adjust_payslip:
+        { Args: { p_payslip: string | null; p_amount: number | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["payslips"]["Row"] }
+      advance_evaluation_cycle:
+        { Args: { p_cycle: string | null }; Returns: Database["public"]["Enums"]["cycle_stage"] }
       approve_device_change:
         { Args: { p_device: string | null; p_approve: boolean | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["devices"]["Row"] }
       attendance_check:
@@ -2485,6 +2746,8 @@ export type Database = {
         { Args: never; Returns: string }
       bind_device:
         { Args: { p_device_hash: string | null; p_platform: string | null; p_model?: string | null; p_os_version?: string | null; p_app_version?: string | null }; Returns: Json }
+      calibrate_result:
+        { Args: { p_cycle: string | null; p_employee: string | null; p_final_total: number | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["evaluation_results"]["Row"] }
       cancel_leave_request:
         { Args: { p_request: string | null }; Returns: Database["public"]["Tables"]["leave_requests"]["Row"] }
       decide_attendance_exception:
@@ -2493,6 +2756,14 @@ export type Database = {
         { Args: { p_request: string | null; p_approve: boolean | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["leave_requests"]["Row"] }
       decide_regularization:
         { Args: { p_request: string | null; p_approve: boolean | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["regularization_requests"]["Row"] }
+      decide_timesheets:
+        { Args: { p_entries: string[] | null; p_approve: boolean | null; p_note?: string | null }; Returns: Json }
+      evaluation_cycle_people:
+        { Args: { p_cycle: string | null }; Returns: ({ employee_id: string | null; full_name_ar: string | null; full_name_en: string | null; department_ar: string | null; department_en: string | null; manager_name_ar: string | null; manager_name_en: string | null; self_total: number | null; manager_total: number | null; final_total: number | null; calibrated_from: number | null; band: string | null; published: boolean | null })[] }
+      evaluation_cycle_progress:
+        { Args: { p_cycle: string | null }; Returns: Json }
+      generate_payroll_run:
+        { Args: { p_month: string | null }; Returns: Json }
       has_any_role:
         { Args: { roles: string[] | null }; Returns: boolean }
       has_role:
@@ -2515,8 +2786,32 @@ export type Database = {
         { Args: never; Returns: boolean }
       leave_request_preview:
         { Args: { p_type: string | null; p_start: string | null; p_end: string | null; p_half_day?: boolean | null }; Returns: Json }
+      open_evaluation_cycle:
+        { Args: { p_type: Database["public"]["Enums"]["cycle_type"] | null; p_period_start: string | null; p_period_end: string | null; p_name?: string | null; p_deadlines?: Json | null; p_project?: string | null }; Returns: Json }
+      payroll_department_totals:
+        { Args: { p_month: string | null }; Returns: ({ department_id: string | null; name_ar: string | null; name_en: string | null; employees: number | null; gross: number | null; overtime_pay: number | null; deductions: number | null; adjustments: number | null; net: number | null; run_status: string | null; currency: string | null })[] }
       pending_approvals:
         { Args: never; Returns: Json }
+      project_summary:
+        { Args: { p_month?: string | null }; Returns: ({ id: string | null; name: string | null; client_name: string | null; status: string | null; start_date: string | null; end_date: string | null; hours_budget: number | null; manager_id: string | null; manager_name_ar: string | null; manager_name_en: string | null; members: number | null; logged_hours: number | null; approved_hours: number | null; submitted_hours: number | null; month_hours: number | null; health: string | null })[] }
+      publish_evaluation_cycle:
+        { Args: { p_cycle: string | null }; Returns: number }
+      remind_evaluators:
+        { Args: { p_cycle: string | null; p_manager?: string | null }; Returns: number }
+      report_evaluation_distribution:
+        { Args: { p_cycle?: string | null; p_department?: string | null; p_work_type?: Database["public"]["Enums"]["work_type"] | null }; Returns: ({ cycle_id: string | null; cycle_name: string | null; cycle_type: Database["public"]["Enums"]["cycle_type"] | null; period_start: string | null; employee_id: string | null; employee_no: string | null; full_name_ar: string | null; full_name_en: string | null; department_ar: string | null; department_en: string | null; final_total: number | null; band: string | null; breakdown: Json | null; published: boolean | null })[] }
+      report_lateness_absence:
+        { Args: { p_month: string | null; p_department?: string | null; p_work_type?: Database["public"]["Enums"]["work_type"] | null }; Returns: ({ employee_id: string | null; employee_no: string | null; full_name_ar: string | null; full_name_en: string | null; department_id: string | null; department_ar: string | null; department_en: string | null; work_type: Database["public"]["Enums"]["work_type"] | null; late_days: number | null; late_minutes: number | null; absent_days: number | null; early_leave_minutes: number | null; late_by_dow: number[] | null })[] }
+      report_leave_balances:
+        { Args: { p_month: string | null; p_department?: string | null; p_work_type?: Database["public"]["Enums"]["work_type"] | null }; Returns: ({ employee_id: string | null; employee_no: string | null; full_name_ar: string | null; full_name_en: string | null; department_ar: string | null; department_en: string | null; leave_type_ar: string | null; leave_type_en: string | null; entitled: number | null; carried: number | null; adjusted: number | null; used: number | null; pending: number | null; available: number | null })[] }
+      report_monthly_attendance:
+        { Args: { p_month: string | null; p_department?: string | null; p_work_type?: Database["public"]["Enums"]["work_type"] | null }; Returns: ({ employee_id: string | null; employee_no: string | null; full_name_ar: string | null; full_name_en: string | null; department_ar: string | null; department_en: string | null; work_type: Database["public"]["Enums"]["work_type"] | null; scheduled_days: number | null; present_days: number | null; late_days: number | null; absent_days: number | null; leave_days: number | null; remote_days: number | null; field_days: number | null; worked_hours: number | null; overtime_hours: number | null })[] }
+      report_overtime:
+        { Args: { p_month: string | null; p_department?: string | null; p_work_type?: Database["public"]["Enums"]["work_type"] | null }; Returns: ({ employee_id: string | null; employee_no: string | null; full_name_ar: string | null; full_name_en: string | null; department_ar: string | null; department_en: string | null; work_type: Database["public"]["Enums"]["work_type"] | null; overtime_days: number | null; overtime_hours: number | null; worked_hours: number | null })[] }
+      report_project_hours:
+        { Args: { p_month: string | null; p_department?: string | null; p_work_type?: Database["public"]["Enums"]["work_type"] | null }; Returns: ({ project_id: string | null; project_name: string | null; client_name: string | null; project_status: string | null; hours_budget: number | null; employee_id: string | null; full_name_ar: string | null; full_name_en: string | null; department_ar: string | null; department_en: string | null; approved_hours: number | null; pending_hours: number | null; month_hours: number | null; total_logged_hours: number | null })[] }
+      report_turnover:
+        { Args: { p_month: string | null; p_department?: string | null; p_work_type?: Database["public"]["Enums"]["work_type"] | null }; Returns: ({ period_month: string | null; headcount_start: number | null; joined: number | null; left_count: number | null; headcount_end: number | null; turnover_pct: number | null })[] }
       reset_device_binding:
         { Args: { p_employee: string | null }; Returns: number }
       sa_change_plan:
@@ -2533,16 +2828,22 @@ export type Database = {
         { Args: { p_tenant: string | null }; Returns: Json }
       server_time:
         { Args: never; Returns: string }
+      set_payroll_run_status:
+        { Args: { p_run: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["payroll_runs"]["Row"] }
       set_updated_at:
         { Args: never; Returns: unknown }
       storage_employee:
         { Args: { p_name: string | null }; Returns: string }
       storage_tenant:
         { Args: { p_name: string | null }; Returns: string }
+      submit_evaluation:
+        { Args: { p_evaluation: string | null; p_scores: Json | null; p_notes?: string | null; p_development_plan?: string | null }; Returns: Json }
       submit_leave_request:
         { Args: { p_type: string | null; p_start: string | null; p_end: string | null; p_half_day?: boolean | null; p_half_day_part?: string | null; p_reason?: string | null; p_attachment_path?: string | null }; Returns: Database["public"]["Tables"]["leave_requests"]["Row"] }
       submit_regularization:
         { Args: { p_work_date: string | null; p_requested_in: string | null; p_requested_out: string | null; p_reason: string | null }; Returns: Database["public"]["Tables"]["regularization_requests"]["Row"] }
+      submit_timesheet_week:
+        { Args: { p_week_start: string | null }; Returns: number }
       support_read:
         { Args: { p_tenant: string | null; p_scope: string | null; p_limit?: number | null }; Returns: Json }
       team_today:
@@ -2553,6 +2854,8 @@ export type Database = {
         { Args: { p_branch?: string | null; p_department?: string | null }; Returns: Json }
       tenant_trend:
         { Args: { p_days?: number | null; p_branch?: string | null; p_department?: string | null }; Returns: Json }
+      utilization_by_department:
+        { Args: { p_month: string | null }; Returns: ({ department_id: string | null; name_ar: string | null; name_en: string | null; employees: number | null; attendance_hours: number | null; project_hours: number | null; utilization_pct: number | null })[] }
       web_days_by_employee:
         { Args: { p_from: string | null; p_to: string | null }; Returns: ({ employee_id: string | null; web_days: number | null })[] }
     }

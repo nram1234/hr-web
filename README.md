@@ -1,6 +1,9 @@
 # web — HR SaaS web app (React)
 
-React + TypeScript (Vite) app for the HR dashboard (`/hr`), the Super Admin panel (`/sa`) and the employee portal with web check-in (`/me`). Spec: `PROMPT.md`. Backend: Supabase, defined in the separate `hrapp` repo (`hrapp/supabase/`, contract `hrapp/docs/BACKEND_API.md`).
+React + TypeScript (Vite) app for the HR dashboard (`/hr`), the Super Admin panel (`/sa`) and the employee portal with web check-in (`/me`). Spec: `PROMPT.md`.
+
+**Pages.** `/hr`: overview, employees, attendance, leaves, projects & timesheet review, evaluations (cycles, calibration, publish), reports (7 + salaries, Excel/PDF), payroll (runs, payslips, base pay), settings. `/me`: check-in, my attendance, leaves, timesheet, my evaluation (self + rate my team + results), payslips, notifications.
+**Who sees salaries:** HR / company admin see and edit everything. Executives see department totals only, read-only. Employees see their own pay and their own payslips from published runs. Managers and project managers see none. RLS enforces all of this on the server. Backend: Supabase, defined in the separate `hrapp` repo (`hrapp/supabase/`, contract `hrapp/docs/BACKEND_API.md`).
 
 ## Run
 

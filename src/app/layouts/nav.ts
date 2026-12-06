@@ -11,6 +11,7 @@ import {
   Users,
   Bell,
   ListChecks,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -30,6 +31,7 @@ export const HR_NAV: NavItem[] = [
   { to: '/hr/projects', key: 'navProjects', icon: Briefcase },
   { to: '/hr/evaluations', key: 'navEvaluations', icon: Star },
   { to: '/hr/reports', key: 'navReports', icon: BarChart3 },
+  { to: '/hr/payroll', key: 'navSalaries', icon: Wallet },
   { to: '/hr/settings', key: 'navSettings', icon: SlidersHorizontal },
 ]
 
@@ -42,5 +44,8 @@ export const ME_NAV: NavItem[] = [
   { to: '/me', key: 'webNavCheckIn', icon: Clock, end: true },
   { to: '/me/attendance', key: 'webNavMyLog', icon: ListChecks },
   { to: '/me/leaves', key: 'navLeaves', icon: CalendarDays },
+  { to: '/me/timesheet', key: 'meNavTimesheet', icon: Briefcase },
+  { to: '/me/evaluation', key: 'meNavEvaluation', icon: Star },
+  { to: '/me/payslips', key: 'meNavPayslips', icon: Wallet },
   { to: '/me/notifications', key: 'webNavNotifications', icon: Bell, badge: 'notifications' },
 ]

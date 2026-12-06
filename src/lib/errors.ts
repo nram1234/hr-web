@@ -73,6 +73,24 @@ const MESSAGE_RULES: {
   { match: 'idempotency_key required', key: 'errInvalidRequest' },
   { match: 'channel must be mobile or web', key: 'errInvalidRequest' },
   { match: 'audit_log is append-only', key: 'errNotAllowed' },
+  // Step 7 · projects, evaluations, salaries
+  { match: 'note_required', key: 'errNoteRequired' },
+  { match: 'cycle_exists', key: 'errCycleExists' },
+  { match: 'invalid_period', key: 'errEndBeforeStart' },
+  { match: 'project_not_found', key: 'errInvalidRequest' },
+  { match: 'not_found', key: 'errNotFound' },
+  { match: 'invalid_stage', key: 'errInvalidStage' },
+  { match: 'already_submitted', key: 'errAlreadySubmitted' },
+  { match: 'stage_closed', key: 'errStageClosed' },
+  { match: 'invalid_scores', key: 'errInvalidScores' },
+  { match: 'scores_incomplete', key: 'errScoresIncomplete' },
+  { match: 'not_in_cycle', key: 'errInvalidRequest' },
+  { match: 'invalid_total', key: 'errInvalidTotal' },
+  { match: 'run_locked', key: 'errRunLocked' },
+  { match: 'invalid_amount', key: 'errInvalidAmount' },
+  { match: 'invalid_month', key: 'errInvalidRequest' },
+  { match: 'empty_run', key: 'errEmptyRun' },
+  { match: 'invalid_status', key: 'errInvalidStage' },
 ]
 
 const SQLSTATE_KEYS: Record<string, string> = {
