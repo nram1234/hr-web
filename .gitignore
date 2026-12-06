@@ -1,0 +1,22 @@
+# secrets — never commit (Vercel holds the production values)
+.env
+.env.*
+!.env.example
+
+# build / test output
+node_modules/
+dist/
+coverage/
+.vite/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# local helpers / OS / IDE
+.live.mjs
+.shot.mjs
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/launch.json
+.vercel

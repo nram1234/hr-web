@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
+import path from 'node:path'
+import { hrappDir } from '../scripts/hrapp.mjs'
 import { apiAs, EMPLOYEE, HR, login, password } from './helpers'
 
 test.skip(!password, 'E2E_PASSWORD not set')
@@ -30,8 +32,10 @@ test('HR live attendance: feed, map, tabs in the URL (real backend, read only)',
  */
 test('Realtime: a web check-in appears in the open feed with the "ويب" badge', async ({ page }) => {
   test.skip(process.env.E2E_LIVE_WRITE !== '1', 'set E2E_LIVE_WRITE=1 to run the write probe')
+  const hrapp = hrappDir()
+  test.skip(!hrapp, 'needs hrapp next to this repo (or HRAPP_DIR) for the cleanup DB script')
   const db = (q: string) =>
-    execFileSync('node', ['../hrapp/supabase/scripts/db.mjs', 'sql', q], { encoding: 'utf8', cwd: process.cwd() })
+    execFileSync('node', [path.join(hrapp!, 'supabase/scripts/db.mjs'), 'sql', q], { encoding: 'utf8' })
   await login(page, ...HR)
   await page.goto('/hr/attendance')
   const feed = page.getByRole('region', { name: 'آخر التسجيلات' })

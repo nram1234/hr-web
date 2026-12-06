@@ -10,11 +10,15 @@ import {
   toAppError,
 } from './errors'
 import { resources } from '@/app/i18n'
+import { hrappDir } from '../../scripts/hrapp.mjs'
 
-const repo = path.resolve(import.meta.dirname, '../../..')
-const api = fs.readFileSync(path.join(repo, 'hrapp/docs/BACKEND_API.md'), 'utf8')
+// Contract checks against the backend repo (hrapp). Skipped — with a notice — when hrapp isn't next to this repo.
+const hrapp = hrappDir()
+const api = hrapp ? fs.readFileSync(path.join(hrapp, 'docs/BACKEND_API.md'), 'utf8') : ''
+const contract = hrapp ? test : test.skip
+if (!hrapp) console.warn('errors.test: hrapp not found (set HRAPP_DIR) — backend contract checks skipped')
 
-test('every reject_reason documented in BACKEND_API is mapped', () => {
+contract('every reject_reason documented in BACKEND_API is mapped', () => {
   const line = api.match(/`reject_reason` values: ([^\n]+)/)?.[1] ?? ''
   const documented = line
     .replace(/[`.]/g, '')
@@ -26,15 +30,15 @@ test('every reject_reason documented in BACKEND_API is mapped', () => {
   for (const r of documented) expect(rejectReasonKey(r)).not.toBe('rejectUnknown')
 })
 
-test('every leave preview error documented in BACKEND_API is mapped', () => {
+contract('every leave preview error documented in BACKEND_API is mapped', () => {
   const line = api.match(/`errors`: `([^\n]+)`\./)?.[1] ?? ''
   const documented = line.split(',').map((s: string) => s.trim())
   for (const e of documented) expect(LEAVE_ERRORS).toContain(e as (typeof LEAVE_ERRORS)[number])
   expect(leaveErrorKey('attachment_required')).toBe('leaveErrAttachmentRequired')
 })
 
-test('every message raised by a migration maps to specific copy', () => {
-  const dir = path.join(repo, 'hrapp/supabase/migrations')
+contract('every message raised by a migration maps to specific copy', () => {
+  const dir = path.join(hrapp!, 'supabase/migrations')
   const raised = new Set<string>()
   for (const f of fs.readdirSync(dir)) {
     for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/raise exception '([^']+)'/g)) {
