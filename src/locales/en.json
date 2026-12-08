@@ -179,6 +179,7 @@
   "webLeaveRejected": "Rejected",
   "webLeaveRemaining": "{{n}} days left",
   "webLeaveOf": "of {{n}} days",
+  "webLeaveAccruedOf": "of {{n}} days accrued so far",
   "webLeavePendingDays": "{{n}} reserved in requests",
   "webLeaveDaysWord": "days",
   "webLeaveRequestTitle": "Leave request",

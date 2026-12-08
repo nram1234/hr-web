@@ -420,7 +420,7 @@
   "settingsLeaveHrApproval": "Needs HR after the manager",
   "settingsLeaveLawNote": "These values are company policy — review them with HR/legal against the labour law.",
   "settingsLeaveMaxPerRequest": "Max days per request",
-  "settingsLeaveMonthly": "Monthly accrual",
+  "settingsLeaveDaily": "Accrues daily",
   "settingsLeavePaid": "Paid",
   "settingsLeavePerYear": "Days per year",
   "settingsLeaveServiceTiers": "By years of service",

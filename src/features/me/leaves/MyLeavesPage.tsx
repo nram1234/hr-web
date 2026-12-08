@@ -181,7 +181,7 @@ function AnnualCard({ type, bal }: { type: LeaveType; bal: Balance }) {
           {t('webLeaveRemaining', { n: formatNumber(Number(bal.available), lang) })}
         </b>
         <span className="text-sidebar-muted text-[13px]">
-          {t('webLeaveOf', { n: formatNumber(total, lang) })}
+          {t(type.accrual?.daily ? 'webLeaveAccruedOf' : 'webLeaveOf', { n: formatNumber(total, lang) })}
           {Number(bal.pending) > 0 && (
             <> · {t('webLeavePendingDays', { n: formatNumber(Number(bal.pending), lang) })}</>
           )}
@@ -202,7 +202,7 @@ function BalanceTile({ type, bal }: { type: LeaveType; bal: Balance }) {
       <span>
         <b className="num font-display text-xl">{formatNumber(Number(bal.available), lang)}</b>{' '}
         <span className="text-tx3 text-xs">
-          {total > 0 ? t('webLeaveOf', { n: formatNumber(total, lang) }) : t('webLeaveDaysWord')}
+          {total > 0 ? t(type.accrual?.daily ? 'webLeaveAccruedOf' : 'webLeaveOf', { n: formatNumber(total, lang) }) : t('webLeaveDaysWord')}
         </span>
       </span>
       {total > 0 && (

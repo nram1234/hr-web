@@ -180,6 +180,7 @@
   "webLeaveRejected": "مرفوضة",
   "webLeaveRemaining": "متبقي لك {{n}} يوم",
   "webLeaveOf": "من {{n}} يوم",
+  "webLeaveAccruedOf": "من {{n}} يوم مستحقة حتى اليوم",
   "webLeavePendingDays": "{{n}} محجوز في طلبات",
   "webLeaveDaysWord": "أيام",
   "webLeaveRequestTitle": "طلب إجازة",

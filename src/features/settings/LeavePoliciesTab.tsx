@@ -74,7 +74,7 @@ export function LeavePoliciesTab({ readOnly }: { readOnly: boolean }) {
           <span className="flex flex-wrap gap-1">
             {!x.paid && <StatusChip tone="holiday" label={t('webUnpaid')} size="sm" />}
             {x.requires_attachment && <StatusChip tone="leave" label={t('settingsLeaveAttachment')} size="sm" />}
-            {x.accrual.monthly && <StatusChip tone="brand" label={t('settingsLeaveMonthly')} size="sm" />}
+            {x.accrual.daily && <StatusChip tone="brand" label={t('settingsLeaveDaily')} size="sm" />}
             {x.accrual.by_service_years.length > 0 && (
               <StatusChip tone="brand" label={t('settingsLeaveServiceTiers')} size="sm" />
             )}
@@ -199,9 +199,9 @@ function LeaveTypeDialog({ type, codes, onClose }: { type: LeaveTypeDraft; codes
                 />
               </Field>
               <SwitchRow
-                label={t('settingsLeaveMonthly')}
-                checked={x.accrual.monthly}
-                onChange={(v) => setAcc({ monthly: v })}
+                label={t('settingsLeaveDaily')}
+                checked={x.accrual.daily}
+                onChange={(v) => setAcc({ daily: v })}
               />
             </div>
             <fieldset className="flex flex-col gap-2">

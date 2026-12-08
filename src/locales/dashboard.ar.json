@@ -420,7 +420,7 @@
   "settingsLeaveHrApproval": "محتاجة موافقة HR بعد المدير",
   "settingsLeaveLawNote": "القيم دي سياسة الشركة — راجعها مع HR/القانوني حسب قانون العمل.",
   "settingsLeaveMaxPerRequest": "أقصى أيام في الطلب",
-  "settingsLeaveMonthly": "استحقاق شهري",
+  "settingsLeaveDaily": "استحقاق يومي",
   "settingsLeavePaid": "مدفوعة",
   "settingsLeavePerYear": "أيام في السنة",
   "settingsLeaveServiceTiers": "حسب سنوات الخدمة",

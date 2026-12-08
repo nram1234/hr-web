@@ -13,6 +13,8 @@ export interface LeaveType {
   allows_half_day: boolean
   max_days_per_request: number | null
   sort_order: number
+  /** {per_year, by_service_years, daily} — only `daily` is read here */
+  accrual?: { daily?: boolean } | null
 }
 export interface Balance {
   leave_type_id: string
@@ -80,7 +82,7 @@ export function useMyLeaves(today: string) {
         supabase
           .from('leave_types')
           .select(
-            'id, code, name_ar, name_en, tracks_balance, requires_attachment, allows_half_day, max_days_per_request, sort_order',
+            'id, code, name_ar, name_en, tracks_balance, requires_attachment, allows_half_day, max_days_per_request, sort_order, accrual',
           )
           .eq('active', true)
           .order('sort_order'),

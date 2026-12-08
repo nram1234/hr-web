@@ -72,7 +72,7 @@ function RequestsCard({ queue }: { queue: Queue }) {
   // Only HR-stage requests can be picked; drop stale ids after a refetch.
   const selectable = new Set((q?.requests ?? []).filter((r) => r.status === 'pending_hr').map((r) => r.id))
   const selected = Object.keys(selection).filter((id) => selection[id] && selectable.has(id))
-  const n1 = (v: number) => formatNumber(v, lang, { maximumFractionDigits: 1 })
+  const n1 = (v: number) => formatNumber(v, lang, { maximumFractionDigits: 2 })
   const arrow = lang === 'ar' ? '←' : '→'
   const dates = (r: QueueRequest) =>
     r.start_date === r.end_date

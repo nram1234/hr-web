@@ -114,7 +114,8 @@ export interface Tier {
 }
 export interface Accrual {
   per_year: number
-  monthly: boolean
+  /** earns per_year pro rata, day by day from Jan 1 / the hire date (else the full year on Jan 1) */
+  daily: boolean
   by_service_years: Tier[]
 }
 export interface LeaveTypeDraft {
@@ -141,7 +142,7 @@ export function parseAccrual(j: Json | null | undefined): Accrual {
   const tiers = Array.isArray(o.by_service_years) ? (o.by_service_years as Record<string, unknown>[]) : []
   return {
     per_year: typeof o.per_year === 'number' ? o.per_year : 0,
-    monthly: o.monthly === true,
+    daily: o.daily === true || (o.daily === undefined && o.monthly === true),
     by_service_years: tiers
       .map((t) => ({ years: Number(t.years), days: Number(t.days) }))
       .filter((t) => Number.isFinite(t.years) && Number.isFinite(t.days)),
@@ -159,7 +160,7 @@ export const newLeaveType = (sort: number): LeaveTypeDraft => ({
   requires_hr_approval: true,
   counts_weekends: false,
   allows_half_day: true,
-  accrual: { per_year: 0, monthly: false, by_service_years: [] },
+  accrual: { per_year: 0, daily: false, by_service_years: [] },
   carry_over_max: null,
   expires_after_months: null,
   max_days_per_request: null,
@@ -199,7 +200,7 @@ export function leaveTypePayload(t: LeaveTypeDraft) {
     allows_half_day: t.allows_half_day,
     accrual: {
       per_year: t.tracks_balance ? t.accrual.per_year : 0,
-      monthly: t.tracks_balance && t.accrual.monthly,
+      daily: t.tracks_balance && t.accrual.daily,
       by_service_years: t.tracks_balance ? [...t.accrual.by_service_years].sort((a, b) => a.years - b.years) : [],
     } as unknown as Json,
     carry_over_max: t.tracks_balance ? t.carry_over_max : null,

@@ -101,11 +101,16 @@ const preview = (over = {}) => ({
   ...over,
 })
 
-function setup() {
+function setup(
+  over: { types?: unknown[]; balances?: unknown[] } = {},
+) {
   const f = createFakeSupabase()
   fake.current = f
-  f.table('leave_types', { data: types, error: null })
-  f.table('leave_balances', { data: [B('annual', 21, 14, 3), B('casual', 6, 4), B('sick', 15, 13)], error: null })
+  f.table('leave_types', { data: over.types ?? types, error: null })
+  f.table('leave_balances', {
+    data: over.balances ?? [B('annual', 21, 14, 3), B('casual', 6, 4), B('sick', 15, 13)],
+    error: null,
+  })
   f.table('leave_requests', { data: requests, error: null })
   f.table('holidays', {
     data: [{ date: '2027-01-07', name_ar: 'عيد الميلاد المجيد', name_en: 'Coptic Christmas' }],
@@ -146,6 +151,16 @@ test('ar: annual hero, balances, requests with status words, cancel pending', as
   const dlg = await screen.findByRole('alertdialog').catch(() => screen.findByRole('dialog'))
   await userEvent.click(within(dlg).getByRole('button', { name: 'إلغاء الطلب' }))
   await waitFor(() => expect(rpcCalls(f, 'cancel_leave_request')).toEqual([{ p_request: 'r1' }]))
+})
+
+test('daily accrual: fractional balance kept and shown as accrued so far', async () => {
+  setup({
+    types: [T('annual', 'annual', 'سنوية', 'Annual', { accrual: { daily: true } }), types[1]],
+    balances: [{ ...B('annual', 19.68, 10.47), used: 9.21 }, B('casual', 6, 4)],
+  })
+  expect(await screen.findByText('متبقي لك 10.47 يوم')).toBeInTheDocument()
+  expect(screen.getAllByText('من 19.68 يوم مستحقة حتى اليوم', { exact: false }).length).toBeGreaterThan(0)
+  expect(screen.getAllByText('من 6 يوم', { exact: false }).length).toBeGreaterThan(0)
 })
 
 test('new request: live preview mapping (days, balance after, team conflict, path) and submit payload', async () => {

@@ -42,7 +42,7 @@ export function BalancesTab({ thisYear }: { thisYear: number }) {
     () => new Map((types.data ?? []).map((x) => [x.id, pick(lang, x.name_ar, x.name_en)])),
     [types.data, lang],
   )
-  const n1 = (v: number | null) => (v == null ? '—' : formatNumber(v, lang, { maximumFractionDigits: 1 }))
+  const n1 = (v: number | null) => (v == null ? '—' : formatNumber(v, lang, { maximumFractionDigits: 2 }))
   const name = (id: string) => {
     const p = q.data?.people.get(id)
     return pick(lang, p?.full_name_ar, p?.full_name_en) || '—'

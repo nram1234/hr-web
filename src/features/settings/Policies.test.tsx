@@ -74,7 +74,7 @@ const TYPES = [
     requires_hr_approval: true,
     counts_weekends: false,
     allows_half_day: true,
-    accrual: { per_year: 21, monthly: true, by_service_years: [{ years: 10, days: 30 }] },
+    accrual: { per_year: 21, daily: true, by_service_years: [{ years: 10, days: 30 }] },
     carry_over_max: 7,
     expires_after_months: 3,
     max_days_per_request: null,
@@ -142,16 +142,16 @@ test('shift helpers: night detection, validation, payload (flexible clears times
 test('leave policy helpers: accrual parsing, code rules, tiers, payload', () => {
   expect(parseAccrual({ per_year: 21, by_service_years: [{ years: 10, days: 30 }] })).toEqual({
     per_year: 21,
-    monthly: false,
+    daily: false,
     by_service_years: [{ years: 10, days: 30 }],
   })
-  expect(parseAccrual(null)).toEqual({ per_year: 0, monthly: false, by_service_years: [] })
+  expect(parseAccrual(null)).toEqual({ per_year: 0, daily: false, by_service_years: [] })
   const d = { ...newLeaveType(6), name_ar: 'دراسية' }
   expect(leaveTypeErrors({ ...d, code: 'Bad Code' }, []).code).toBe('webLeaveCodeInvalid')
   expect(leaveTypeErrors({ ...d, code: 'annual' }, ['annual']).code).toBe('webLeaveCodeTaken')
   const tiers = {
     per_year: 21,
-    monthly: false,
+    daily: false,
     by_service_years: [
       { years: 10, days: 30 },
       { years: 10, days: 25 },
@@ -162,10 +162,10 @@ test('leave policy helpers: accrual parsing, code rules, tiers, payload', () => 
   const p = leaveTypePayload({
     ...d,
     tracks_balance: false,
-    accrual: { per_year: 21, monthly: true, by_service_years: [{ years: 5, days: 25 }] },
+    accrual: { per_year: 21, daily: true, by_service_years: [{ years: 5, days: 25 }] },
     carry_over_max: 5,
   })
-  expect(p.accrual).toEqual({ per_year: 0, monthly: false, by_service_years: [] })
+  expect(p.accrual).toEqual({ per_year: 0, daily: false, by_service_years: [] })
   expect(p.carry_over_max).toBeNull()
 })
 
@@ -232,7 +232,7 @@ test('leave policies tab: law note, rows with path + rules → edit tiers / carr
   const annual = (await within(table).findByText('سنوية')).closest('tr')!
   expect(within(annual).getByText('21')).toBeInTheDocument()
   expect(within(annual).getByText('الموظف ← المدير ← الـ HR')).toBeInTheDocument()
-  expect(within(annual).getByText('استحقاق شهري')).toBeInTheDocument()
+  expect(within(annual).getByText('استحقاق يومي')).toBeInTheDocument()
   expect(within(annual).getByText('حسب سنوات الخدمة')).toBeInTheDocument()
   const unpaid = within(table).getByText('بدون مرتب', { selector: 'b' }).closest('tr')!
   expect(within(unpaid).getByText('الموظف ← المدير')).toBeInTheDocument()
@@ -254,7 +254,7 @@ test('leave policies tab: law note, rows with path + rules → edit tiers / carr
   expect(f.calls.find((c) => c.table === 'leave_types' && c.op === 'update')!.args[0]).toMatchObject({
     accrual: {
       per_year: 21,
-      monthly: true,
+      daily: true,
       by_service_years: [
         { years: 5, days: 25 },
         { years: 10, days: 30 },
