@@ -130,6 +130,8 @@ export interface LeaveTypeDraft {
   counts_weekends: boolean
   allows_half_day: boolean
   accrual: Accrual
+  /** who may request it (L8-3); checked by the server too */
+  allowed_gender: 'female' | 'male' | 'all'
   carry_over_max: number | null
   expires_after_months: number | null
   max_days_per_request: number | null
@@ -161,6 +163,7 @@ export const newLeaveType = (sort: number): LeaveTypeDraft => ({
   counts_weekends: false,
   allows_half_day: true,
   accrual: { per_year: 0, daily: false, by_service_years: [] },
+  allowed_gender: 'all',
   carry_over_max: null,
   expires_after_months: null,
   max_days_per_request: null,
@@ -203,6 +206,7 @@ export function leaveTypePayload(t: LeaveTypeDraft) {
       daily: t.tracks_balance && t.accrual.daily,
       by_service_years: t.tracks_balance ? [...t.accrual.by_service_years].sort((a, b) => a.years - b.years) : [],
     } as unknown as Json,
+    allowed_gender: t.allowed_gender,
     carry_over_max: t.tracks_balance ? t.carry_over_max : null,
     expires_after_months: t.tracks_balance ? t.expires_after_months : null,
     max_days_per_request: t.max_days_per_request,
@@ -218,11 +222,15 @@ export function useLeaveTypesAdmin() {
       const { data, error } = await supabase
         .from('leave_types')
         .select(
-          'id, code, name_ar, name_en, paid, tracks_balance, requires_attachment, requires_hr_approval, counts_weekends, allows_half_day, accrual, carry_over_max, expires_after_months, max_days_per_request, sort_order, active',
+          'id, code, name_ar, name_en, paid, tracks_balance, requires_attachment, requires_hr_approval, counts_weekends, allows_half_day, accrual, allowed_gender, carry_over_max, expires_after_months, max_days_per_request, sort_order, active',
         )
         .order('sort_order')
       if (error) throw error
-      return (data ?? []).map((r) => ({ ...r, accrual: parseAccrual(r.accrual) }))
+      return (data ?? []).map((r) => ({
+        ...r,
+        accrual: parseAccrual(r.accrual),
+        allowed_gender: r.allowed_gender as LeaveTypeDraft['allowed_gender'],
+      }))
     },
   })
 }

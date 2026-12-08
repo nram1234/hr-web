@@ -35,6 +35,10 @@ contract('every leave preview error documented in BACKEND_API is mapped', () => 
   const documented = line.split(',').map((s: string) => s.trim())
   for (const e of documented) expect(LEAVE_ERRORS).toContain(e as (typeof LEAVE_ERRORS)[number])
   expect(leaveErrorKey('attachment_required')).toBe('leaveErrAttachmentRequired')
+  expect(leaveErrorKey('gender_not_allowed')).toBe('leaveErrGenderNotAllowed')
+  // submit_leave_request raises the code as the message
+  expect(toAppError({ code: '22023', message: 'gender_not_allowed' }).key).toBe('leaveErrGenderNotAllowed')
+  expect(toAppError({ code: '22023', message: 'insufficient_balance' }).key).toBe('leaveErrInsufficientBalance')
 })
 
 contract('every message raised by a migration maps to specific copy', () => {

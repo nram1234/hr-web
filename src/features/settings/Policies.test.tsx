@@ -167,6 +167,8 @@ test('leave policy helpers: accrual parsing, code rules, tiers, payload', () => 
   })
   expect(p.accrual).toEqual({ per_year: 0, daily: false, by_service_years: [] })
   expect(p.carry_over_max).toBeNull()
+  expect(p.allowed_gender).toBe('all')
+  expect(leaveTypePayload({ ...d, allowed_gender: 'female' }).allowed_gender).toBe('female')
 })
 
 test('shifts tab: table (time, night chip, flexible, days, status) → add → insert', async () => {

@@ -15,6 +15,7 @@ export const IMPORT_COLUMNS = [
   ['manager', 'المدير (إيميل أو رقم وظيفي)', 'Manager (email or employee number)'],
   ['work_type', 'نوع العمل', 'Work type'],
   ['hired_at', 'تاريخ التعيين', 'Hire date'],
+  ['gender', 'النوع (أنثى / ذكر)', 'Gender (female / male)'],
 ] as const
 /** `import_employees` accepts at most 2000 rows. */
 export const MAX_ROWS = 2000

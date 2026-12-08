@@ -42,6 +42,7 @@
   "leaveErrInsufficientBalance": "الرصيد مش كفاية.",
   "leaveErrOverlapsExisting": "فيه طلب إجازة تاني في نفس الأيام.",
   "leaveErrAttachmentRequired": "النوع ده محتاج مرفق.",
+  "leaveErrGenderNotAllowed": "نوع الإجازة ده مش متاح ليك.",
   "webAuthWelcome": "أهلًا بيك",
   "webAuthIntro": "سجّل دخولك بالحساب اللي بعتته لك إدارة الموارد البشرية في شركتك.",
   "webAuthIdentifier": "البريد أو رقم الموبايل",

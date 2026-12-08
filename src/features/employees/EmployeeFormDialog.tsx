@@ -19,6 +19,7 @@ import { WORK_TYPES } from './api'
 import {
   DOW_KEYS,
   EMPLOYEE_STATUSES,
+  GENDERS,
   emptyForm,
   employeeSchema,
   useEmployeeForEdit,
@@ -188,6 +189,16 @@ function EmployeeForm({
             {WORK_TYPES.map((w) => (
               <option key={w} value={w}>
                 {t(TYPE_KEY[w]!)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={t('employeesFieldGender')} error={err('gender')}>
+          <Select {...register('gender')}>
+            <option value="">—</option>
+            {GENDERS.map((g) => (
+              <option key={g} value={g}>
+                {t(g === 'female' ? 'genderFemale' : 'genderMale')}
               </option>
             ))}
           </Select>

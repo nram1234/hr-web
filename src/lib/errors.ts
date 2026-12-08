@@ -35,6 +35,7 @@ export const LEAVE_ERRORS = [
   'insufficient_balance',
   'overlaps_existing',
   'attachment_required',
+  'gender_not_allowed',
 ] as const
 export function leaveErrorKey(code: string): string {
   return (LEAVE_ERRORS as readonly string[]).includes(code) ? `leaveErr${cap(camel(code))}` : 'errInvalidRequest'
@@ -46,6 +47,8 @@ const MESSAGE_RULES: {
   key: string
   params?: (m: RegExpMatchArray) => Record<string, string>
 }[] = [
+  // submit_leave_request raises the preview's first error code as the message
+  ...LEAVE_ERRORS.map((c) => ({ match: c, key: leaveErrorKey(c) })),
   { match: 'not allowed', key: 'errNotAllowed' },
   { match: 'not_an_employee', key: 'errNotAnEmployee' },
   { match: 'waiting for HR', key: 'errWaitingForHr' },

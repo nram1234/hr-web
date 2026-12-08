@@ -10,6 +10,8 @@ import { WORK_TYPES } from './api'
 export const DOW_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
 export type DowKey = (typeof DOW_KEYS)[number]
 export const EMPLOYEE_STATUSES = ['invited', 'active', 'suspended', 'terminated'] as const
+export const GENDERS = ['female', 'male'] as const
+export type Gender = (typeof GENDERS)[number]
 
 const optText = z
   .string()
@@ -41,6 +43,11 @@ export function employeeSchema(t: (k: string) => string) {
       work_type: z.enum(WORK_TYPES),
       hybrid_schedule: z.record(z.string(), z.enum(['office', 'remote'])),
       hired_at: optText,
+      // required on the hire form (L8-3): decides which leave types the employee can request
+      gender: z
+        .string()
+        .refine((v) => (GENDERS as readonly string[]).includes(v), t('commonRequired'))
+        .transform((v) => v as Gender),
       status: z.enum(EMPLOYEE_STATUSES),
       site_ids: z.array(z.string()),
     })
@@ -63,6 +70,7 @@ export const emptyForm = (): EmployeeFormIn => ({
   work_type: 'office',
   hybrid_schedule: {},
   hired_at: '',
+  gender: '',
   status: 'invited',
   site_ids: [],
 })
@@ -83,6 +91,7 @@ export function toPayload(v: EmployeeFormOut) {
     work_type: v.work_type,
     hybrid_schedule: v.work_type === 'hybrid' ? v.hybrid_schedule : null,
     hired_at: v.hired_at,
+    gender: v.gender,
   }
 }
 
@@ -130,7 +139,7 @@ export function useEmployeeForEdit(id: string | null) {
         supabase
           .from('employees')
           .select(
-            'full_name_ar, full_name_en, email, phone, employee_no, job_title, department_id, branch_id, manager_id, shift_id, work_type, hybrid_schedule, hired_at, status',
+            'full_name_ar, full_name_en, email, phone, employee_no, job_title, department_id, branch_id, manager_id, shift_id, work_type, hybrid_schedule, hired_at, gender, status',
           )
           .eq('id', id!)
           .single(),
@@ -153,6 +162,7 @@ export function useEmployeeForEdit(id: string | null) {
         work_type: d.work_type as EmployeeFormIn['work_type'],
         hybrid_schedule: (d.hybrid_schedule ?? {}) as Record<string, 'office' | 'remote'>,
         hired_at: d.hired_at ?? '',
+        gender: d.gender ?? '',
         status: d.status as EmployeeFormIn['status'],
         site_ids: (sites.data ?? []).map((r) => r.site_id),
       }

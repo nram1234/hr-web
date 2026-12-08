@@ -42,6 +42,7 @@
   "leaveErrInsufficientBalance": "Not enough balance.",
   "leaveErrOverlapsExisting": "Another leave request covers the same days.",
   "leaveErrAttachmentRequired": "This leave type requires an attachment.",
+  "leaveErrGenderNotAllowed": "This leave type isn’t available to you.",
   "webAuthWelcome": "Welcome",
   "webAuthIntro": "Sign in with the account your company's HR sent you.",
   "webAuthIdentifier": "Email or mobile number",

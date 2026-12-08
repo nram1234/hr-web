@@ -37,7 +37,9 @@ beforeEach(() => setLang('ar'))
 
 test('schema: name required, email or phone, email/phone format, normalisation, payload columns', () => {
   const s = employeeSchema(t)
-  const base = { ...emptyForm(), full_name_ar: 'منى خالد' }
+  const base = { ...emptyForm(), full_name_ar: 'منى خالد', gender: 'female' }
+  const noGender = s.safeParse({ ...base, gender: '', email: 'a@b.co' }).error?.issues
+  expect(noGender?.map((i) => [i.path.join('.'), i.message])).toEqual([['gender', 'commonRequired']])
   expect(s.safeParse(base).error?.issues.map((i) => i.message)).toContain('employeesEmailOrPhone')
   expect(s.safeParse({ ...base, email: 'nope' }).error?.issues[0]?.message).toBe('employeesInvalidEmail')
   expect(s.safeParse({ ...base, phone: '12' }).error?.issues[0]?.message).toBe('webEmpInvalidPhone')
@@ -48,6 +50,7 @@ test('schema: name required, email or phone, email/phone format, normalisation, 
   expect(ok).toMatchObject({ email: 'mona@x.com', phone: '+201001234567', department_id: null, full_name_en: null })
   const p = toPayload(ok)
   expect(p.hybrid_schedule).toBeNull() // office employee → no schedule
+  expect(p.gender).toBe('female')
   expect(Object.keys(p)).not.toContain('user_id')
   expect(Object.keys(p)).not.toContain('tenant_id')
 })
@@ -62,7 +65,7 @@ test('new employee: validation messages, hybrid days skip the weekend, field sit
   )
   const dlg = await screen.findByRole('dialog', { name: 'موظف جديد' })
   await userEvent.click(within(dlg).getByRole('button', { name: 'حفظ التغييرات' }))
-  expect(await within(dlg).findByText('مطلوب')).toBeInTheDocument()
+  expect(await within(dlg).findAllByText('مطلوب')).toHaveLength(2) // name + gender
   expect(within(dlg).getAllByText('لازم إيميل أو موبايل').length).toBeGreaterThan(0)
 
   await userEvent.type(within(dlg).getByLabelText('الاسم بالعربي'), 'منى خالد')
@@ -75,6 +78,9 @@ test('new employee: validation messages, hybrid days skip the weekend, field sit
   await userEvent.click(within(dlg).getByLabelText('موقع العميل'))
   await userEvent.selectOptions(within(dlg).getByLabelText('القسم'), 'd1')
   await userEvent.click(within(dlg).getByRole('button', { name: 'حفظ التغييرات' }))
+  expect(onSaved).not.toHaveBeenCalled() // gender is required on the hire form
+  await userEvent.selectOptions(within(dlg).getByLabelText('النوع'), 'female')
+  await userEvent.click(within(dlg).getByRole('button', { name: 'حفظ التغييرات' }))
   await waitFor(() => expect(onSaved).toHaveBeenCalledWith('new1'))
   const insert = f.calls.find((c) => c.table === 'employees' && c.op === 'insert')!.args[0] as Record<string, unknown>
   expect(insert).toMatchObject({
@@ -84,6 +90,7 @@ test('new employee: validation messages, hybrid days skip the weekend, field sit
     email: 'mona@niletech.test',
     work_type: 'hybrid',
     department_id: 'd1',
+    gender: 'female',
     hybrid_schedule: { sun: 'office', mon: 'remote', tue: 'office', wed: 'office', thu: 'office' },
   })
   expect(f.calls.some((c) => c.table === 'employee_sites' && c.op === 'delete')).toBe(true)
@@ -107,6 +114,7 @@ test('edit: loads the row and sites, shows status, updates by id', async () => {
     work_type: 'office',
     hybrid_schedule: null,
     hired_at: '2024-02-01',
+    gender: 'male',
     status: 'active',
   }
   const { f } = setup(<EmployeeFormDialog id="e9" onClose={() => {}} />, (f) => {
@@ -119,7 +127,7 @@ test('edit: loads the row and sites, shows status, updates by id', async () => {
   await userEvent.click(within(dlg).getByRole('button', { name: 'حفظ التغييرات' }))
   await waitFor(() => expect(f.calls.some((c) => c.table === 'employees' && c.op === 'update')).toBe(true))
   const upd = f.calls.find((c) => c.table === 'employees' && c.op === 'update')!.args[0] as Record<string, unknown>
-  expect(upd).toMatchObject({ status: 'suspended', employee_no: 'NT-9', hired_at: '2024-02-01' })
+  expect(upd).toMatchObject({ status: 'suspended', employee_no: 'NT-9', hired_at: '2024-02-01', gender: 'male' })
   expect(
     f.calls.find((c, i, a) => c.table === 'employees' && c.op === 'eq' && a[i - 1]?.op === 'update')?.args,
   ).toEqual(['id', 'e9'])

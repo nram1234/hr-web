@@ -15,6 +15,7 @@ export interface LeaveType {
   sort_order: number
   /** {per_year, by_service_years, daily} — only `daily` is read here */
   accrual?: { daily?: boolean } | null
+  allowed_gender?: 'female' | 'male' | 'all'
 }
 export interface Balance {
   leave_type_id: string
@@ -70,6 +71,12 @@ export interface Preview {
   can_submit: boolean
 }
 
+/** Leave types the employee may request (the server refuses the others too — `gender_not_allowed`).
+ * Gender not set yet → only types for everyone. */
+export function visibleTypes(types: LeaveType[], gender: string | null): LeaveType[] {
+  return types.filter((t) => !t.allowed_gender || t.allowed_gender === 'all' || t.allowed_gender === gender)
+}
+
 export function useMyLeaves(today: string) {
   const s = useSession()
   const year = Number(today.slice(0, 4))
@@ -78,11 +85,11 @@ export function useMyLeaves(today: string) {
     enabled: !!s.employeeId,
     queryFn: async (): Promise<MyLeaves> => {
       const emp = s.employeeId!
-      const [types, bal, reqs, hol] = await Promise.all([
+      const [types, bal, reqs, hol, me] = await Promise.all([
         supabase
           .from('leave_types')
           .select(
-            'id, code, name_ar, name_en, tracks_balance, requires_attachment, allows_half_day, max_days_per_request, sort_order, accrual',
+            'id, code, name_ar, name_en, tracks_balance, requires_attachment, allows_half_day, max_days_per_request, sort_order, accrual, allowed_gender',
           )
           .eq('active', true)
           .order('sort_order'),
@@ -100,10 +107,11 @@ export function useMyLeaves(today: string) {
           .order('created_at', { ascending: false })
           .limit(50),
         supabase.from('holidays').select('date, name_ar, name_en').gte('date', today).order('date').limit(12),
+        supabase.from('employees').select('gender').eq('id', emp).single(),
       ])
-      for (const r of [types, bal, reqs, hol]) if (r.error) throw r.error
+      for (const r of [types, bal, reqs, hol, me]) if (r.error) throw r.error
       return {
-        types: (types.data ?? []) as LeaveType[],
+        types: visibleTypes((types.data ?? []) as LeaveType[], me.data?.gender ?? null),
         balances: (bal.data ?? []) as Balance[],
         requests: (reqs.data ?? []) as MyRequest[],
         holidays: (hol.data ?? []) as Holiday[],

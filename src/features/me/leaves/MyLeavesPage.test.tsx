@@ -102,7 +102,7 @@ const preview = (over = {}) => ({
 })
 
 function setup(
-  over: { types?: unknown[]; balances?: unknown[] } = {},
+  over: { types?: unknown[]; balances?: unknown[]; gender?: string | null } = {},
 ) {
   const f = createFakeSupabase()
   fake.current = f
@@ -112,6 +112,7 @@ function setup(
     error: null,
   })
   f.table('leave_requests', { data: requests, error: null })
+  f.table('employees', { data: { gender: over.gender === undefined ? 'male' : over.gender }, error: null })
   f.table('holidays', {
     data: [{ date: '2027-01-07', name_ar: 'عيد الميلاد المجيد', name_en: 'Coptic Christmas' }],
     error: null,
@@ -161,6 +162,33 @@ test('daily accrual: fractional balance kept and shown as accrued so far', async
   expect(await screen.findByText('متبقي لك 10.47 يوم')).toBeInTheDocument()
   expect(screen.getAllByText('من 19.68 يوم مستحقة حتى اليوم', { exact: false }).length).toBeGreaterThan(0)
   expect(screen.getAllByText('من 6 يوم', { exact: false }).length).toBeGreaterThan(0)
+})
+
+const genderTypes = [
+  ...types,
+  T('maternity', 'maternity', 'أمومة', 'Maternity', { tracks_balance: false, allowed_gender: 'female' }),
+  T('paternity', 'paternity', 'أبوة', 'Paternity', { tracks_balance: false, allowed_gender: 'male' }),
+  T('unpaid', 'unpaid', 'بدون مرتب', 'Unpaid', { tracks_balance: false, allowed_gender: 'all' }),
+]
+const typeOptions = async () => {
+  await userEvent.click(await screen.findByRole('button', { name: /طلب جديد/ }))
+  const dlg = await screen.findByRole('dialog')
+  return within(within(dlg).getByLabelText('نوع الإجازة'))
+    .getAllByRole('option')
+    .map((o) => o.textContent?.split(' · ')[0])
+}
+
+test('gender: male sees no maternity, female sees no paternity, not set sees only types for all', async () => {
+  setup({ types: genderTypes, gender: 'male' })
+  expect(await typeOptions()).toEqual(['سنوية', 'عارضة', 'مرضية', 'أبوة', 'بدون مرتب'])
+})
+test('gender: female', async () => {
+  setup({ types: genderTypes, gender: 'female' })
+  expect(await typeOptions()).toEqual(['سنوية', 'عارضة', 'مرضية', 'أمومة', 'بدون مرتب'])
+})
+test('gender: not set yet', async () => {
+  setup({ types: genderTypes, gender: null })
+  expect(await typeOptions()).toEqual(['سنوية', 'عارضة', 'مرضية', 'بدون مرتب'])
 })
 
 test('new request: live preview mapping (days, balance after, team conflict, path) and submit payload', async () => {

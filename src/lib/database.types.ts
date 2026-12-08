@@ -664,6 +664,7 @@ export type Database = {
           created_at: string
           updated_at: string
           shift_id: string | null
+          gender: string | null
         }
         Insert: {
           id?: string
@@ -686,6 +687,7 @@ export type Database = {
           created_at?: string
           updated_at?: string
           shift_id?: string | null
+          gender?: string | null
         }
         Update: {
           id?: string
@@ -708,6 +710,7 @@ export type Database = {
           created_at?: string
           updated_at?: string
           shift_id?: string | null
+          gender?: string | null
         }
         Relationships: [
           {
@@ -1350,6 +1353,7 @@ export type Database = {
           active: boolean
           created_at: string
           updated_at: string
+          allowed_gender: string
         }
         Insert: {
           id?: string
@@ -1372,6 +1376,7 @@ export type Database = {
           active?: boolean
           created_at?: string
           updated_at?: string
+          allowed_gender?: string
         }
         Update: {
           id?: string
@@ -1394,6 +1399,7 @@ export type Database = {
           active?: boolean
           created_at?: string
           updated_at?: string
+          allowed_gender?: string
         }
         Relationships: [
           {

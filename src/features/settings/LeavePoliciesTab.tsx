@@ -12,6 +12,7 @@ import { SwitchRow } from '@/components/Switch'
 import { toast } from '@/components/Toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/Select'
 import { pick } from '@/features/session/useMe'
 import { toAppError } from '@/lib/errors'
 import { formatNumber } from '@/lib/format'
@@ -74,6 +75,13 @@ export function LeavePoliciesTab({ readOnly }: { readOnly: boolean }) {
           <span className="flex flex-wrap gap-1">
             {!x.paid && <StatusChip tone="holiday" label={t('webUnpaid')} size="sm" />}
             {x.requires_attachment && <StatusChip tone="leave" label={t('settingsLeaveAttachment')} size="sm" />}
+            {x.allowed_gender !== 'all' && (
+              <StatusChip
+                tone="brand"
+                label={t(x.allowed_gender === 'female' ? 'settingsLeaveFemaleOnly' : 'settingsLeaveMaleOnly')}
+                size="sm"
+              />
+            )}
             {x.accrual.daily && <StatusChip tone="brand" label={t('settingsLeaveDaily')} size="sm" />}
             {x.accrual.by_service_years.length > 0 && (
               <StatusChip tone="brand" label={t('settingsLeaveServiceTiers')} size="sm" />
@@ -277,6 +285,16 @@ function LeaveTypeDialog({ type, codes, onClose }: { type: LeaveTypeDraft; codes
             </div>
           </div>
         )}
+        <Field label={t('settingsLeaveAllowedGender')}>
+          <Select
+            value={x.allowed_gender}
+            onChange={(e) => set({ allowed_gender: e.target.value as LeaveTypeDraft['allowed_gender'] })}
+          >
+            <option value="all">{t('genderAll')}</option>
+            <option value="female">{t('genderFemale')}</option>
+            <option value="male">{t('genderMale')}</option>
+          </Select>
+        </Field>
         <Field label={t('settingsLeaveMaxPerRequest')}>
           <Input
             type="number"
