@@ -64,7 +64,7 @@ test('new employee: validation messages, hybrid days skip the weekend, field sit
     { data: { id: 'new1' }, error: null },
   )
   const dlg = await screen.findByRole('dialog', { name: 'موظف جديد' })
-  await userEvent.click(within(dlg).getByRole('button', { name: 'حفظ التغييرات' }))
+  await userEvent.click(await within(dlg).findByRole('button', { name: 'حفظ التغييرات' }))
   expect(await within(dlg).findAllByText('مطلوب')).toHaveLength(2) // name + gender
   expect(within(dlg).getAllByText('لازم إيميل أو موبايل').length).toBeGreaterThan(0)
 
@@ -131,6 +131,54 @@ test('edit: loads the row and sites, shows status, updates by id', async () => {
   expect(
     f.calls.find((c, i, a) => c.table === 'employees' && c.op === 'eq' && a[i - 1]?.op === 'update')?.args,
   ).toEqual(['id', 'e9'])
+})
+
+test('edit after a page refresh: options arriving late still show the saved manager / department / shift', async () => {
+  const row = {
+    full_name_ar: 'كريم مجدي',
+    full_name_en: null,
+    email: 'karim@niletech.test',
+    phone: null,
+    employee_no: null,
+    job_title: null,
+    department_id: 'd1',
+    branch_id: 'b1',
+    manager_id: 'm1',
+    shift_id: 's1',
+    work_type: 'office',
+    hybrid_schedule: null,
+    hired_at: null,
+    gender: 'male',
+    status: 'active',
+  }
+  let release!: () => void
+  const gate = new Promise<void>((r) => (release = r))
+  const { f } = setup(<EmployeeFormDialog id="e9" onClose={() => {}} />, (f) => {
+    f.table(
+      'employees',
+      { data: row, error: null },
+      { data: [{ id: 'm1', full_name_ar: 'محمد علي', full_name_en: 'Mohamed Ali' }], error: null },
+    )
+    f.table('employee_sites', { data: [], error: null })
+    // cold cache: the shift options answer after the employee row
+    const from = f.client.from.bind(f.client)
+    f.client.from = ((t: string) => {
+      const b = from(t) as unknown as { then: (res: unknown, rej?: unknown) => Promise<unknown> }
+      if (t === 'shifts') {
+        const then = b.then.bind(b)
+        b.then = (res, rej) => gate.then(() => then(res, rej))
+      }
+      return b
+    }) as unknown as typeof f.client.from
+  })
+  const dlg = await screen.findByRole('dialog', { name: 'تعديل بيانات الموظف' })
+  await waitFor(() => expect(f.calls.some((c) => c.table === 'employees' && c.op === 'eq')).toBe(true))
+  expect(within(dlg).queryByLabelText('الوردية')).toBeNull() // waits for the options instead of showing "—"
+  release()
+  expect(await within(dlg).findByLabelText('الوردية')).toHaveValue('s1')
+  expect(within(dlg).getByLabelText('المدير')).toHaveValue('m1')
+  expect(within(dlg).getByLabelText('القسم')).toHaveValue('d1')
+  expect(within(dlg).getByLabelText('الفرع')).toHaveValue('b1')
 })
 
 test('invite: function not deployed (404) → calm message; English copy', async () => {

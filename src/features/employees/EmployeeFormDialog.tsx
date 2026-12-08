@@ -54,6 +54,12 @@ export function EmployeeFormDialog({
 }) {
   const { t } = useTranslation()
   const existing = useEmployeeForEdit(id)
+  // The selects need their options before the form mounts: a native <select> whose saved value has no
+  // <option> yet shows "—", and keeps showing it when the options arrive (seen after a page refresh).
+  const org = useOrgFilters()
+  const opts = useFormOptions()
+  const loading = (id && existing.isPending) || org.isPending || opts.isPending
+  const error = (id && existing.error) || org.error || opts.error
   return (
     <Modal
       open
@@ -61,10 +67,10 @@ export function EmployeeFormDialog({
       title={t(id ? 'employeesFormTitleEdit' : 'employeesFormTitleNew')}
       wide
     >
-      {id && existing.isPending ? (
+      {error ? (
+        <Alert>{t(toAppError(error).key)}</Alert>
+      ) : loading ? (
         <LoadingBlock />
-      ) : id && existing.error ? (
-        <Alert>{t(toAppError(existing.error).key)}</Alert>
       ) : (
         <EmployeeForm id={id} initial={existing.data ?? emptyForm()} onClose={onClose} onSaved={onSaved} />
       )}
