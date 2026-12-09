@@ -12,6 +12,7 @@ import {
   Bell,
   ListChecks,
   Wallet,
+  UserRound,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -48,4 +49,5 @@ export const ME_NAV: NavItem[] = [
   { to: '/me/evaluation', key: 'meNavEvaluation', icon: Star },
   { to: '/me/payslips', key: 'meNavPayslips', icon: Wallet },
   { to: '/me/notifications', key: 'webNavNotifications', icon: Bell, badge: 'notifications' },
+  { to: '/me/account', key: 'webAccountTitle', icon: UserRound },
 ]

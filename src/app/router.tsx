@@ -61,6 +61,7 @@ export const routes: RouteObject[] = [
           { path: 'evaluation', ...page(() => import('@/features/me/work/MyEvaluationPage')) },
           { path: 'payslips', ...page(() => import('@/features/me/work/MyPayslipsPage')) },
           { path: 'notifications', ...page(() => import('@/features/me/notifications/NotificationsPage')) },
+          { path: 'account', ...page(() => import('@/features/account/AccountPage')) },
         ],
       },
       {
@@ -77,15 +78,17 @@ export const routes: RouteObject[] = [
           { path: 'reports', ...page(() => import('@/features/reports/ReportsPage')) },
           { path: 'payroll', ...page(() => import('@/features/payroll/PayrollPage')) },
           { path: 'settings', ...page(() => import('@/features/settings/SettingsPage')) },
+          { path: 'account', ...page(() => import('@/features/account/AccountPage')) },
         ],
       },
       {
         path: ROUTES.sa,
         element: <SaShell />,
         children: [
-          { index: true, ...soon('navTenants') },
-          { path: 'tenants/:id', ...soon('navTenants') },
+          { index: true, ...page(() => import('@/features/super_admin/TenantsPage')) },
+          { path: 'tenants/:id', ...page(() => import('@/features/super_admin/TenantDetailPage')) },
           { path: 'plans', ...soon('navPlans') },
+          { path: 'account', ...page(() => import('@/features/account/AccountPage')) },
         ],
       },
       { path: '*', element: null },

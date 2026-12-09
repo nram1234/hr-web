@@ -7,6 +7,8 @@ export interface Option {
   id: string
   name_ar: string
   name_en: string | null
+  /** departments only; inactive ones stay in filters (history) but not in the hire form. */
+  active?: boolean
 }
 /** Branches + departments for filters and forms (RLS: own tenant). */
 export function useOrgFilters() {
@@ -17,7 +19,7 @@ export function useOrgFilters() {
     queryFn: async () => {
       const [b, d] = await Promise.all([
         supabase.from('branches').select('id, name_ar, name_en').order('name_ar'),
-        supabase.from('departments').select('id, name_ar, name_en').order('name_ar'),
+        supabase.from('departments').select('id, name_ar, name_en, active').order('name_ar'),
       ])
       if (b.error) throw b.error
       if (d.error) throw d.error

@@ -174,7 +174,7 @@ export default function OverviewPage() {
                       {t('overviewOpenFullMap')}
                     </Link>
                   }
-                  className="flex-[2_1_520px]"
+                  className="flex-[2_1_520px] self-start"
                 >
                   {d.by_branch.length === 0 ? (
                     <p className="text-tx2 text-sm">{t('commonEmpty')}</p>
@@ -183,24 +183,31 @@ export default function OverviewPage() {
                       {d.by_branch.map((b) => (
                         <li
                           key={b.branch_id}
-                          className="border-bd grid grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_auto] items-center gap-4 border-t py-3.5"
+                          className="border-bd grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t py-3.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_auto]"
                         >
                           <span className="flex min-w-0 items-center gap-2.5">
                             <span className="bg-tint text-brand grid size-9 shrink-0 place-items-center rounded-[10px]">
                               <MapPin className="size-4.5" aria-hidden />
                             </span>
                             <span className="flex min-w-0 flex-col">
-                              <b className="truncate text-sm font-semibold">{pick(lang, b.name_ar, b.name_en)}</b>
+                              <b className="text-sm font-semibold break-words sm:truncate">
+                                {pick(lang, b.name_ar, b.name_en)}
+                              </b>
                               <span className="text-tx2 text-xs">
                                 {t('overviewOfEmployees', { n: formatNumber(b.total, lang) })}
                               </span>
                             </span>
                           </span>
-                          <span className="bg-sunken flex h-2 overflow-hidden rounded-full" aria-hidden>
+                          <span
+                            className="bg-sunken col-span-2 row-start-2 flex h-2 overflow-hidden rounded-full sm:col-span-1 sm:row-start-1"
+                            aria-hidden
+                          >
                             <span className="bg-ok" style={{ flex: b.on_site }} />
                             <span style={{ flex: Math.max(0, b.total - b.on_site) }} />
                           </span>
-                          <b className="num min-w-10 text-end text-xl">{formatNumber(b.on_site, lang)}</b>
+                          <b className="num col-start-2 row-start-1 min-w-10 text-end text-xl sm:col-start-3">
+                            {formatNumber(b.on_site, lang)}
+                          </b>
                         </li>
                       ))}
                     </ul>

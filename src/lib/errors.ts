@@ -115,6 +115,10 @@ const AUTH_KEYS: Record<string, string> = {
   refresh_token_not_found: 'errSessionExpired',
   weak_password: 'errWeakPassword',
   same_password: 'errSamePassword',
+  current_password_mismatch: 'webAccountErrWrongCurrent',
+  current_password_invalid: 'webAccountErrWrongCurrent',
+  current_password_required: 'webAccountErrWrongCurrent',
+  session_not_found: 'errSessionExpired',
 }
 
 export type AppErrorKind = 'network' | 'auth' | 'forbidden' | 'rule' | 'conflict' | 'server' | 'unknown'

@@ -86,7 +86,8 @@ export function DataTable<T>({
 
   return (
     <div className="rounded-card border-bd bg-surface flex min-w-0 flex-col border">
-      <div className="overflow-x-auto">
+      {/* relative: keeps absolutely positioned (sr-only) cells inside the scroll box, so wide tables never widen the page */}
+      <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>

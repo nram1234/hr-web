@@ -228,9 +228,17 @@ export function useInvitable(enabled: boolean) {
 export class InviteUnavailable extends Error {}
 
 /** `invite-employees` Edge Function. Not deployed yet (S-04) → InviteUnavailable, shown as a calm message. */
-export async function inviteEmployees(ids: string[]): Promise<{ invited: number; skipped: number }> {
+export function inviteEmployees(ids: string[]): Promise<{ invited: number; skipped: number }> {
+  return inviteEmployeesWith(ids)
+}
+
+/** Same, with extra body fields (`tenant_admin: true` for Super Admin onboarding). */
+export async function inviteEmployeesWith(
+  ids: string[],
+  extra: { tenant_admin?: boolean } = {},
+): Promise<{ invited: number; skipped: number }> {
   const { data, error } = await supabase.functions.invoke('invite-employees', {
-    body: { employee_ids: ids, redirect_to: `${window.location.origin}/set-password` },
+    body: { employee_ids: ids, redirect_to: `${window.location.origin}/set-password`, ...extra },
   })
   if (error) {
     const status = error instanceof FunctionsHttpError ? (error.context as Response | undefined)?.status : undefined

@@ -104,7 +104,12 @@ test('shell: title, tabs in the URL; sites list with meta, paused marker, first 
   await user.click(within(list).getByRole('button', { name: /رُكن ماركت/ }))
   expect(router.state.location.search).toBe('?site=s2')
   expect(await screen.findByRole('radio', { name: 'رفض التسجيل' })).toBeChecked()
-  expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['المواقع والدوائر', 'الورديات', 'سياسات الإجازات'])
+  expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+    'المواقع والدوائر',
+    'الأقسام',
+    'الورديات',
+    'سياسات الإجازات',
+  ])
   await user.click(screen.getByRole('tab', { name: 'الورديات' }))
   expect(router.state.location.search).toBe('?tab=shifts')
 })

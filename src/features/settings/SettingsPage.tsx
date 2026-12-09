@@ -10,6 +10,7 @@ import { SettingsPanel } from './panels'
 
 const TAB_KEY: Record<SettingsTab, string> = {
   sites: 'settingsTabSites',
+  departments: 'webSettingsTabDepartments',
   shifts: 'settingsTabShifts',
   leave_policies: 'settingsTabLeavePolicies',
 }

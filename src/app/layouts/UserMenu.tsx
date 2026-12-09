@@ -1,7 +1,7 @@
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { Check, LogOut, Languages, Clock, LayoutGrid } from 'lucide-react'
+import { Check, LogOut, Languages, Clock, LayoutGrid, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { canUseDashboard } from '@/lib/auth'
@@ -10,7 +10,7 @@ import { setPreferences, usePreferences, type ThemePref } from '@/lib/preference
 const item =
   'flex h-10 cursor-pointer items-center gap-2.5 rounded-field px-3 text-sm text-tx outline-none data-[highlighted]:bg-sunken'
 
-/** Account menu: language, theme, switch area (HR ⇄ my attendance), sign out. */
+/** Account menu: my account, language, theme, switch area (HR ⇄ my attendance), sign out. */
 export function UserMenu({ trigger, area }: { trigger: ReactNode; area: 'hr' | 'me' | 'sa' }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -30,6 +30,9 @@ export function UserMenu({ trigger, area }: { trigger: ReactNode; area: 'hr' | '
           align="end"
           className="rounded-card border-bd bg-surface z-50 min-w-56 border p-1.5 shadow-lg"
         >
+          <Menu.Item className={item} onSelect={() => navigate(`/${area}/account`)}>
+            <UserRound className="size-4" aria-hidden /> {t('webAccountTitle')}
+          </Menu.Item>
           {area === 'hr' && session?.employeeId && (
             <Menu.Item className={item} onSelect={() => navigate('/me')}>
               <Clock className="size-4" aria-hidden /> {t('webNavMyAttendance')}

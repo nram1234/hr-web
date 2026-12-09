@@ -151,11 +151,13 @@ function EmployeeForm({
         <Field label={t('employeesColDepartment')}>
           <Select {...register('department_id')}>
             <option value="">—</option>
-            {org.data?.departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {pick(lang, d.name_ar, d.name_en)}
-              </option>
-            ))}
+            {org.data?.departments
+              .filter((d) => d.active !== false || d.id === initial.department_id)
+              .map((d) => (
+                <option key={d.id} value={d.id}>
+                  {pick(lang, d.name_ar, d.name_en)}
+                </option>
+              ))}
           </Select>
         </Field>
         <Field label={t('employeesColBranch')}>
