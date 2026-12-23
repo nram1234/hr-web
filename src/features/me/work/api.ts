@@ -17,6 +17,9 @@ export interface MyProject {
   id: string
   name: string
   client_name: string | null
+  /** first and last day on the project; null = open */
+  joined_on: string | null
+  left_on: string | null
 }
 
 /** My projects (active membership overlapping the week) + my entries of the week. */
@@ -44,7 +47,7 @@ export function useMyWeek(week: string) {
         project_id: string
         joined_on: string | null
         left_on: string | null
-        project: (MyProject & { status: string }) | null
+        project: { id: string; name: string; client_name: string | null; status: string } | null
       }
       const entries = (e.data ?? []) as MyEntry[]
       const withEntries = new Set(entries.map((x) => x.project_id))
@@ -57,7 +60,7 @@ export function useMyWeek(week: string) {
                 (!r.left_on || r.left_on >= week) &&
                 ['active', 'planned', 'on_hold'].includes(r.project.status))),
         )
-        .map((r) => ({ id: r.project!.id, name: r.project!.name, client_name: r.project!.client_name }))
+        .map((r) => ({ id: r.project!.id, name: r.project!.name, client_name: r.project!.client_name, joined_on: r.joined_on, left_on: r.left_on }))
         .sort((a, b) => a.name.localeCompare(b.name))
       return { projects, entries }
     },
@@ -76,7 +79,9 @@ export function useSaveWeek(week: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (changes: CellChange[]) => {
-      for (const c of changes) {
+      // lower hours first: moving time between projects must not pass 24 h a day on the way
+      const delta = (c: CellChange) => c.minutes - (c.existing?.minutes ?? 0)
+      for (const c of [...changes].sort((a, b) => delta(a) - delta(b))) {
         if (c.existing) {
           const r =
             c.minutes === 0 && c.existing.status === 'draft'

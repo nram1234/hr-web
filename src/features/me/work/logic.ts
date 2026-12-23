@@ -1,4 +1,4 @@
-import type { MyEntry } from './api'
+import type { MyEntry, MyProject } from './api'
 
 export const cellKey = (projectId: string, date: string) => `${projectId}|${date}`
 
@@ -8,6 +8,10 @@ export function cellState(es: Pick<MyEntry, 'status'>[]): 'editable' | 'locked' 
   if (es.length > 1) return 'locked'
   return es[0]!.status === 'draft' || es[0]!.status === 'rejected' ? 'editable' : 'locked'
 }
+
+/** Hours can be logged up to today, on the days the person is on the project (the server checks the same). */
+export const canLog = (p: Pick<MyProject, 'joined_on' | 'left_on'>, date: string, today: string) =>
+  date <= today && (!p.joined_on || date >= p.joined_on) && (!p.left_on || date <= p.left_on)
 
 /** Hours typed in a cell → minutes (0..24h, quarter-hour granularity not enforced). null = invalid. */
 export function parseHours(v: string): number | null {

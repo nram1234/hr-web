@@ -16,8 +16,8 @@ import { formatDateShort, formatNumber, intlLocale, localDateKey } from '@/lib/f
 import { toAppError } from '@/lib/errors'
 import { usePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
-import { useMyWeek, useSaveWeek, useSubmitWeek, type CellChange, type MyEntry } from './api'
-import { cellKey, cellState, parseHours, weekStatus } from './logic'
+import { useMyWeek, useSaveWeek, useSubmitWeek, type CellChange, type MyEntry, type MyProject } from './api'
+import { canLog, cellKey, cellState, parseHours, weekStatus } from './logic'
 
 const STATUS_TONE: Record<string, Tone> = {
   draft: 'holiday',
@@ -27,6 +27,8 @@ const STATUS_TONE: Record<string, Tone> = {
   empty: 'holiday',
   mixed: 'brand',
 }
+
+const DAY = 24 * 60
 
 export default function MyTimesheetPage() {
   const { t } = useTranslation()
@@ -108,7 +110,7 @@ function WeekNav({ week, today, onChange }: { week: string; today: string; onCha
       <span className="num min-w-48 text-center font-semibold" aria-live="polite">
         {formatDateShort(week, lang)} – {formatDateShort(addDays(week, 6), lang)}
       </span>
-      <Button variant="outline" size="icon" aria-label={t('meTsNextWeek')} onClick={() => onChange(addDays(week, 7))}>
+      <Button variant="outline" size="icon" aria-label={t('meTsNextWeek')} disabled={week >= today} onClick={() => onChange(addDays(week, 7))}>
         <Next className="size-4" aria-hidden />
       </Button>
       {!isCurrent && (
@@ -130,7 +132,7 @@ function WeekGrid({
   week: string
   today: string
   onDirty: (dirty: boolean) => void
-  projects: { id: string; name: string; client_name: string | null }[]
+  projects: MyProject[]
   entries: MyEntry[]
 }) {
   const { t } = useTranslation()
@@ -190,6 +192,8 @@ function WeekGrid({
   const doSave = async () => {
     const c = changes()
     if (c === null) return (setError(t('meTsErrHours')), false)
+    const full = days.find((d) => dayTotal(d) > DAY && c.some((x) => x.work_date === d))
+    if (full) return (setError(t('meTsErrDay', { day: `${dayName(full)} ${formatDateShort(full, lang)}` })), false)
     setError(null)
     try {
       if (c.length) await save.mutateAsync(c)
@@ -279,7 +283,11 @@ function WeekGrid({
                       const label = t('meTsCell', { project: p.name, day: `${dayName(d)} ${formatDateShort(d, lang)}` })
                       return (
                         <td key={d} className="px-1 py-2 text-center">
-                          {st === 'editable' ? (
+                          {es.length === 0 && !canLog(p, d, today) ? (
+                            <span aria-label={label} title={t('meTsClosedDay')} className="text-tx3">
+                              –
+                            </span>
+                          ) : st === 'editable' ? (
                             <input
                               aria-label={label}
                               inputMode="decimal"
@@ -320,7 +328,7 @@ function WeekGrid({
                   {t('meTsTotal')}
                 </th>
                 {days.map((d) => (
-                  <td key={d} className="num py-2.5 text-center">
+                  <td key={d} className={cn('num py-2.5 text-center', dayTotal(d) > DAY && 'text-absent-tx font-semibold')}>
                     {formatNumber(hours(dayTotal(d)), lang)}
                   </td>
                 ))}

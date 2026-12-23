@@ -432,5 +432,10 @@
   "payReopenings": "Corrections after publishing",
   "payLockedPublished": "This payslip is published. Reopen the run to correct it.",
   "errOwnPay": "Your own pay is changed by someone else in HR or the company admin.",
-  "payViewComp": "View"
+  "payViewComp": "View",
+  "meTsErrDay": "{{day}} has more than 24 hours over all projects. Lower the hours and save again.",
+  "meTsClosedDay": "A future day, or a day you weren't on the project",
+  "errTsFuture": "You can't log hours on a future day",
+  "errTsNotMember": "You weren't on this project that day",
+  "errTsDay": "The day has more than 24 hours over all projects"
 }

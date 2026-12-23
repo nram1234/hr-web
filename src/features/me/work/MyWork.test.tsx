@@ -15,8 +15,11 @@ vi.mock('@/lib/supabase', () => ({
 import MyTimesheetPage from './MyTimesheetPage'
 import MyEvaluationPage from './MyEvaluationPage'
 import MyPayslipsPage from './MyPayslipsPage'
-import { cellState, parseHours, weekStatus } from './logic'
+import { canLog, cellState, parseHours, weekStatus } from './logic'
 import { missingScores } from './evalLogic'
+
+vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-17T10:00:00Z') }) // a Thursday
+afterAll(() => void vi.useRealTimers())
 
 const WEEK = weekStart(localDateKey(new Date(), 'Africa/Cairo'))
 const MEMBERS = [
@@ -79,7 +82,7 @@ test('timesheet: only current projects, type hours → save inserts a draft; loc
   expect(within(table).queryByText('Old')).not.toBeInTheDocument()
   expect(screen.getByText('في المراجعة')).toBeInTheDocument()
   const cells = within(table).getAllByRole('textbox')
-  expect(cells).toHaveLength(6) // 7 days minus the submitted one
+  expect(cells).toHaveLength(4) // Sunday to today (Thursday) minus the submitted one
   await user.type(cells[0]!, '7.5')
   await user.click(screen.getByRole('button', { name: 'حفظ كمسودة' }))
   await waitFor(() => expect(f.calls.some((c) => c.table === 'timesheet_entries' && c.op === 'insert')).toBe(true))
@@ -292,4 +295,41 @@ test('timesheet: unsaved hours → asks before changing week or page; staying ke
   await act(() => router.navigate('/me'))
   await answer('سيبها من غير حفظ')
   expect(await screen.findByText('home')).toBeInTheDocument()
+})
+
+test('timesheet: future days and days off the project are closed; next week is not reachable', async () => {
+  const range = { joined_on: '2026-12-14', left_on: '2026-12-16' }
+  expect(canLog(range, '2026-12-13', '2026-12-17')).toBe(false)
+  expect(canLog(range, '2026-12-16', '2026-12-17')).toBe(true)
+  expect(canLog(range, '2026-12-17', '2026-12-17')).toBe(false)
+  expect(canLog({ joined_on: null, left_on: null }, '2026-12-18', '2026-12-17')).toBe(false)
+  const f = createFakeSupabase()
+  fake.current = f
+  f.table('project_members', { data: [{ ...MEMBERS[0], ...range }], error: null })
+  f.table('timesheet_entries', { data: [], error: null })
+  renderWithProviders(<MyTimesheetPage />, { session: employeeSession, path: '/me/timesheet', routes: [{ path: '/me/timesheet', element: <MyTimesheetPage /> }] })
+  await screen.findByRole('table')
+  expect(screen.getAllByRole('textbox')).toHaveLength(3)
+  expect(screen.getByRole('button', { name: 'الأسبوع التالي' })).toBeDisabled()
+})
+
+test('timesheet: more than 24 h in a day over two projects is stopped; moving hours lowers first', async () => {
+  const user = userEvent.setup()
+  const f = createFakeSupabase()
+  fake.current = f
+  const two = { ...MEMBERS[0], project_id: 'p3', project: { id: 'p3', name: 'Zeta', client_name: null, status: 'active' } }
+  f.table('project_members', { data: [MEMBERS[0], two], error: null })
+  f.table('timesheet_entries', { data: [entry({ id: 'z', project_id: 'p3', minutes: 1200 })], error: null })
+  renderWithProviders(<MyTimesheetPage />, { session: employeeSession, path: '/me/timesheet', routes: [{ path: '/me/timesheet', element: <MyTimesheetPage /> }] })
+  await screen.findByRole('table')
+  const cells = screen.getAllByRole('textbox') // 5 days of Wasla, then 5 of Zeta
+  await user.type(cells[0]!, '8')
+  await user.click(screen.getByRole('button', { name: 'حفظ كمسودة' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('أكتر من 24 ساعة')
+  const writes = () => f.calls.filter((c) => c.table === 'timesheet_entries' && ['insert', 'update'].includes(c.op))
+  expect(writes()).toHaveLength(0)
+  await user.clear(cells[5]!)
+  await user.type(cells[5]!, '16')
+  await user.click(screen.getByRole('button', { name: 'حفظ كمسودة' }))
+  await waitFor(() => expect(writes().map((c) => c.op)).toEqual(['update', 'insert']))
 })
