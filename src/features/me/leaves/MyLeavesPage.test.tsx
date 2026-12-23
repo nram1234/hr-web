@@ -287,6 +287,34 @@ test.each([
   expect(await within(dlg).findByText(text)).toBeInTheDocument()
 })
 
+test('next year: expected balance on the start date (D24)', async () => {
+  const f = setup()
+  f.rpc('leave_request_preview', {
+    data: preview({
+      conflicts: [],
+      projected: true,
+      balance_after: 0.58,
+      start_date: '2027-01-10',
+      end_date: '2027-01-11',
+    }),
+    error: null,
+  })
+  const dlg = await openForm()
+  await fillDates(dlg, '2027-01-10', '2027-01-11')
+  expect(await within(dlg).findByText('الرصيد المتوقع بعدها', { exact: false })).toHaveTextContent('0.58')
+})
+
+test('days already booked for next year have their own message', async () => {
+  const f = setup()
+  f.rpc('leave_request_preview', {
+    data: preview({ conflicts: [], errors: ['reserved_next_year'], can_submit: false }),
+    error: null,
+  })
+  const dlg = await openForm()
+  await fillDates(dlg, '2026-12-27', '2026-12-28')
+  expect(await within(dlg).findByText(/محجوزة لإجازة السنة الجاية/)).toBeInTheDocument()
+})
+
 test('attachment: a refused file replaces nothing silently — the earlier PDF is not sent behind it', async () => {
   const f = setup()
   f.rpc('leave_request_preview', { data: preview({ conflicts: [] }), error: null })
@@ -331,4 +359,46 @@ test('a past date typed by hand is explained and never sent; today is fine', asy
   await fillDates(dlg, '2026-12-05', '2026-12-06')
   expect(within(dlg).queryByText(/التاريخ ده عدّى/)).toBeNull()
   await waitFor(() => expect(rpcCalls(f, 'leave_request_preview').at(-1)).toMatchObject({ p_start: '2026-12-05' }))
+})
+
+test('sick leave can start up to 7 days back; switching to another type refuses the same date', async () => {
+  const f = setup()
+  f.rpc('leave_request_preview', { data: preview({ conflicts: [], requires_attachment: true }), error: null })
+  const dlg = await openForm()
+  await userEvent.selectOptions(within(dlg).getByLabelText('نوع الإجازة'), 'sick')
+  expect(within(dlg).getByText('المرضي ينفع يبدأ لحد 7 أيام فاتوا.')).toBeInTheDocument()
+  await fillDates(dlg, '2026-11-28', '2026-11-29')
+  await waitFor(() =>
+    expect(rpcCalls(f, 'leave_request_preview').at(-1)).toMatchObject({ p_type: 'sick', p_start: '2026-11-28' }),
+  )
+  expect(within(dlg).queryByRole('alert')).toBeNull()
+
+  await userEvent.selectOptions(within(dlg).getByLabelText('نوع الإجازة'), 'annual')
+  expect(within(dlg).getByRole('alert')).toHaveTextContent('التاريخ ده عدّى. اختار من النهارده وطالع.')
+  expect(rpcCalls(f, 'leave_request_preview').some((c) => c.p_type === 'annual')).toBe(false)
+
+  await userEvent.selectOptions(within(dlg).getByLabelText('نوع الإجازة'), 'sick')
+  await userEvent.clear(within(dlg).getByLabelText('من'))
+  await userEvent.type(within(dlg).getByLabelText('من'), '2026-11-27')
+  expect(within(dlg).getByRole('alert')).toHaveTextContent('المرضي ينفع يبدأ لحد 7 أيام فاتوا.')
+})
+
+test('too far ahead: the server answer is explained and nothing is sent', async () => {
+  const f = setup()
+  f.rpc('leave_request_preview', {
+    data: preview({
+      conflicts: [],
+      team: null,
+      working_days: 0,
+      balance_after: null,
+      errors: ['too_far'],
+      can_submit: false,
+    }),
+    error: null,
+  })
+  const dlg = await openForm()
+  await fillDates(dlg, '2090-01-10', '2090-01-11')
+  expect(await within(dlg).findByText(/آخر يوم ينفع تطلبه هو 31 ديسمبر السنة الجاية/)).toBeInTheDocument()
+  await userEvent.click(within(dlg).getByRole('button', { name: 'ابعت الطلب' }))
+  expect(rpcCalls(f, 'submit_leave_request')).toHaveLength(0)
 })

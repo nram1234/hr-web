@@ -29,5 +29,6 @@
 | D25 | Cancelling approved leave | The employee before it starts; HR at any time. Balance and attendance days are restored. | Owner decision (23 Dec 2026). |
 | D26 | Mid-month raise | Pay is pro-rated by calendar days from the effective date. | Owner decision (23 Dec 2026). |
 | D27 | Correcting published payroll | HR reopens the run with a required, audited reason; employees are notified again on republish. | Owner decision (23 Dec 2026). |
+| D28 | Leave dates | A leave starts today or later; sick leave may start up to 7 days back. It ends by 31 December next year and covers at most 366 days per request. | Owner decision for the 7 days (23 Dec 2026); the other two limits follow D24 and QA report LV-09/10. |
 
 Change a decision only by editing this file in the same PR, with the reason.

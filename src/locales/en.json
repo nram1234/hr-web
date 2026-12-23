@@ -422,5 +422,12 @@
   "errRegOutBeforeIn": "Check-out must be after check-in.",
   "errRegTooLong": "More than 16 hours between check-in and check-out.",
   "webReceiptPendingOutBody": "Your check-out was recorded as an exception and is waiting for your manager.",
-  "webReceiptOutInPending": "Your check-in is still waiting for approval. Your hours count once it's approved."
+  "webReceiptOutInPending": "Your check-in is still waiting for approval. Your hours count once it's approved.",
+  "webLeaveBalanceAfterProjected": "Expected balance after",
+  "leaveErrReservedNextYear": "This year's remaining days are booked for your leave next year.",
+  "leaveErrDateInPast": "This date has passed. Leave starts today or later; sick leave can start up to 7 days back.",
+  "leaveErrTooFar": "That's too far ahead. The last day you can request is 31 December next year.",
+  "leaveErrTooLong": "That's too long. One request can cover a year at most.",
+  "leaveErrAttachmentNotFound": "The attachment wasn't found. Attach it again and resend.",
+  "webLeaveSickBack": "Sick leave can start up to 7 days back."
 }

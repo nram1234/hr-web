@@ -40,7 +40,7 @@ export function RequestsTab({ today, queue }: { today: string; queue: Queue }) {
   return (
     <div className="flex flex-wrap items-start gap-5">
       <div className="min-w-0 flex-[2_1_620px]">
-        <RequestsCard queue={queue} />
+        <RequestsCard queue={queue} thisYear={Number(today.slice(0, 4))} />
       </div>
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
         <LeaveCalendar thisMonth={today.slice(0, 7)} />
@@ -50,7 +50,7 @@ export function RequestsTab({ today, queue }: { today: string; queue: Queue }) {
   )
 }
 
-function RequestsCard({ queue }: { queue: Queue }) {
+function RequestsCard({ queue, thisYear }: { queue: Queue; thisYear: number }) {
   const { t } = useTranslation()
   const { lang } = usePreferences()
   const session = useSession()
@@ -149,6 +149,9 @@ function RequestsCard({ queue }: { queue: Queue }) {
       cell: ({ row }) => {
         const b = q ? balanceOf(q.balances, row.original) : undefined
         if (!b || b.available == null) return '—'
+        // A year that hasn't started has no accrued days yet: the server checked the expected balance on the start date (D24).
+        if (b.available < 0 && b.year > thisYear)
+          return <span className="text-tx2 text-xs">{t('leavesNextYearBalance')}</span>
         return (
           <span className="whitespace-nowrap">
             {n1(b.available + row.original.working_days)} {arrow} {n1(b.available)}

@@ -422,5 +422,12 @@
   "errRegOutBeforeIn": "وقت الانصراف لازم يكون بعد وقت الحضور.",
   "errRegTooLong": "المدة بين الحضور والانصراف أكتر من 16 ساعة.",
   "webReceiptPendingOutBody": "اتسجّل انصرافك كاستثناء ومستني موافقة مديرك.",
-  "webReceiptOutInPending": "حضورك لسه مستني موافقة، وساعاتك هتتحسب بعدها."
+  "webReceiptOutInPending": "حضورك لسه مستني موافقة، وساعاتك هتتحسب بعدها.",
+  "webLeaveBalanceAfterProjected": "الرصيد المتوقع بعدها",
+  "leaveErrReservedNextYear": "الأيام الباقية من السنة دي محجوزة لإجازة السنة الجاية.",
+  "leaveErrDateInPast": "التاريخ ده عدّى. الإجازة من النهارده وطالع، والمرضي لحد 7 أيام فاتوا.",
+  "leaveErrTooFar": "التاريخ بعيد أوي. آخر يوم ينفع تطلبه هو 31 ديسمبر السنة الجاية.",
+  "leaveErrTooLong": "المدة طويلة أوي. أقصى مدة للطلب الواحد سنة.",
+  "leaveErrAttachmentNotFound": "المرفق مش موجود. ارفعه تاني وابعت الطلب.",
+  "webLeaveSickBack": "المرضي ينفع يبدأ لحد 7 أيام فاتوا."
 }

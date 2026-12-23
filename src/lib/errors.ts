@@ -36,6 +36,11 @@ export const LEAVE_ERRORS = [
   'overlaps_existing',
   'attachment_required',
   'gender_not_allowed',
+  'reserved_next_year',
+  'date_in_past',
+  'too_far',
+  'too_long',
+  'attachment_not_found',
 ] as const
 export function leaveErrorKey(code: string): string {
   return (LEAVE_ERRORS as readonly string[]).includes(code) ? `leaveErr${cap(camel(code))}` : 'errInvalidRequest'

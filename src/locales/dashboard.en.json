@@ -500,5 +500,6 @@
   "workTypeOffice": "Office",
   "workTypeRemote": "Remote",
   "leavesSelectedAtManager": "· {{n}} still with their manager",
-  "leavesFinalOverManager": "{{n}} of these are still with the direct manager. Your decision is final and won't wait for theirs."
+  "leavesFinalOverManager": "{{n}} of these are still with the direct manager. Your decision is final and won't wait for theirs.",
+  "leavesNextYearBalance": "Next year's balance · checked when requested"
 }

@@ -218,6 +218,17 @@ test('bulk: every stage → approve says the manager is skipped → hr_bulk_deci
   expect([...(call.p_requests as string[])].sort()).toEqual(['q1', 'q2', 'q3'])
 })
 
+test('a next-year request shows that its balance was checked, not a negative number', async () => {
+  setup('/hr/leaves', hrSession, (f) => {
+    f.table('leave_requests', {
+      data: [{ ...REQUESTS[0]!, start_date: `${year + 1}-02-14`, end_date: `${year + 1}-02-16` }],
+      error: null,
+    })
+    f.table('leave_balances', { data: [{ ...BALANCES[0]!, year: year + 1, available: -1.5 }], error: null })
+  })
+  expect(await screen.findByText('رصيد السنة الجاية · اتراجع وقت الطلب')).toBeInTheDocument()
+})
+
 test('calendar heatmap (approved only, asked of the server) + upcoming holidays (past ones hidden)', async () => {
   const { f } = setup()
   const grid = await screen.findByRole('grid', { name: new RegExp(String(year)) })

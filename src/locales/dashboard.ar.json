@@ -500,5 +500,6 @@
   "workTypeOffice": "مكتبي",
   "workTypeRemote": "عن بعد",
   "leavesSelectedAtManager": "· {{n}} لسه عند المدير",
-  "leavesFinalOverManager": "{{n}} من المحدد لسه عند المدير المباشر. قرارك نهائي ومش هيستنى رأيه."
+  "leavesFinalOverManager": "{{n}} من المحدد لسه عند المدير المباشر. قرارك نهائي ومش هيستنى رأيه.",
+  "leavesNextYearBalance": "رصيد السنة الجاية · اتراجع وقت الطلب"
 }

@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { supabase } from '@/lib/supabase'
 import { useSession } from '@/features/auth/AuthProvider'
 import { qk } from '@/lib/queryClient'
+import { addDays } from '@/features/projects/logic'
 
 export interface LeaveType {
   id: string
@@ -66,6 +67,8 @@ export interface Preview {
   requires_attachment: boolean
   conflicts: (PersonRef & { start_date: string; end_date: string; status: string })[]
   team: { size: number; min_present: number; min_presence: number | null; ok: boolean } | null
+  /** next year on a daily-accrual type: the balance is the expected one on the start date (D24) */
+  projected?: boolean
   approval_path: (PersonRef & { step: 'employee' | 'manager' | 'hr' | 'executive' | 'none' })[]
   errors: string[]
   can_submit: boolean
@@ -126,6 +129,13 @@ export interface Draft {
   end: string
   halfDay: boolean
 }
+
+/** Sick leave is often reported after the fact; every other type starts today or later (D28, enforced by the server). */
+export const SICK_BACK_DAYS = 7
+export const earliestStart = (code: string | undefined, today: string) =>
+  code === 'sick' ? addDays(today, -SICK_BACK_DAYS) : today
+/** Balances open one year ahead, so requests end by 31 December next year. */
+export const latestEnd = (today: string) => `${Number(today.slice(0, 4)) + 1}-12-31`
 
 /** Live preview: re-runs as the draft changes; keeps the last answer on screen while loading. */
 export function useLeavePreview(d: Draft) {

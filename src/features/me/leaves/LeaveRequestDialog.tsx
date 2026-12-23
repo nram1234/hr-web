@@ -16,6 +16,8 @@ import { cn } from '@/lib/utils'
 import {
   ATTACHMENT_MAX,
   ATTACHMENT_TYPES,
+  earliestStart,
+  latestEnd,
   useLeavePreview,
   useSubmitLeave,
   type Balance,
@@ -50,7 +52,10 @@ export function LeaveRequestDialog({
   const fileRef = useRef<HTMLInputElement>(null)
   const ty = types.find((x) => x.id === type)
   const single = !!start && (!end || end === start)
-  const past = !!start && start < today
+  const sick = ty?.code === 'sick'
+  const first = earliestStart(ty?.code, today)
+  const last = latestEnd(today)
+  const past = !!start && start < first
   const effEnd = halfDay ? start : end || start
   const preview = useLeavePreview({ type, start: past ? '' : start, end: effEnd, halfDay })
   const submit = useSubmitLeave()
@@ -113,12 +118,20 @@ export function LeaveRequestDialog({
         <div className="grid grid-cols-2 gap-3">
           <Field
             label={t('webLeaveFrom')}
-            error={past ? t('webLeavePastDate') : tried && !start ? t('commonRequired') : undefined}
+            hint={sick ? t('webLeaveSickBack') : undefined}
+            error={
+              past
+                ? t(sick ? 'webLeaveSickBack' : 'webLeavePastDate')
+                : tried && !start
+                  ? t('commonRequired')
+                  : undefined
+            }
           >
             <Input
               type="date"
               dir="ltr"
-              min={today}
+              min={first}
+              max={last}
               value={start}
               onChange={(e) => {
                 setStart(e.target.value)
@@ -130,7 +143,8 @@ export function LeaveRequestDialog({
             <Input
               type="date"
               dir="ltr"
-              min={start || today}
+              min={start || first}
+              max={last}
               value={halfDay ? start : end}
               disabled={halfDay}
               onChange={(e) => setEnd(e.target.value)}
@@ -242,7 +256,8 @@ export function PreviewBox({
         </span>
         {p.tracks_balance && p.balance_after !== null && (
           <span>
-            {t('webLeaveBalanceAfter')} <b className="num">{n(p.balance_after)}</b>
+            {t(p.projected ? 'webLeaveBalanceAfterProjected' : 'webLeaveBalanceAfter')}{' '}
+            <b className="num">{n(p.balance_after)}</b>
           </span>
         )}
       </div>
