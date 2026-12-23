@@ -438,5 +438,6 @@
   "errLeaveNotApproved": "This leave is no longer approved. Refresh the page.",
   "errReasonRequired": "Enter a reason first.",
   "webHalfAbsent": "Absent half a day",
-  "webHalfLate": "Half day · {{m}} late"
+  "webHalfLate": "Half day · {{m}} late",
+  "errEndedBeforeHired": "The last day is before the hire date. If they never started, enter the day before the hire date."
 }

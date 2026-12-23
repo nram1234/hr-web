@@ -65,6 +65,7 @@ const MESSAGE_RULES: {
   { match: 'only pending requests can be cancelled', key: 'errNotPending' },
   { match: 'leave_already_started', key: 'errLeaveAlreadyStarted' },
   { match: 'leave is not approved', key: 'errLeaveNotApproved' },
+  { match: 'ended_before_hired', key: 'errEndedBeforeHired' },
   { match: 'reason_required', key: 'errReasonRequired' },
   { match: 'cannot regularize a future day', key: 'errFutureDay' },
   { match: 'regularization_too_old', key: 'errRegTooOld' },

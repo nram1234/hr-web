@@ -507,5 +507,9 @@
   "leavesCancelTitle": "Cancel {{name}}'s leave?",
   "leavesCancelBody": "{{type}} · {{dates}}. The days go back to the balance, and any past day without a check-in counts as an absence. The employee is notified with your reason.",
   "leavesCancelDone": "Leave cancelled and balance restored",
-  "leavesCancelFor": "Cancel {{name}}'s leave"
+  "leavesCancelFor": "Cancel {{name}}'s leave",
+  "employeesFieldEndedOn": "Last day of work",
+  "employeesEndedOnHint": "That month is paid up to this day.",
+  "employeesLeftFilter": "People who left",
+  "profileEndedOn": "Last day {{date}}"
 }

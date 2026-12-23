@@ -507,5 +507,9 @@
   "leavesCancelTitle": "تلغي إجازة {{name}}؟",
   "leavesCancelBody": "{{type}} · {{dates}}. الأيام هترجع للرصيد، وأي يوم فات من غير حضور هيتحسب غياب. الموظف هيوصله إشعار بالسبب.",
   "leavesCancelDone": "الإجازة اتلغت والرصيد رجع",
-  "leavesCancelFor": "إلغاء إجازة {{name}}"
+  "leavesCancelFor": "إلغاء إجازة {{name}}",
+  "employeesFieldEndedOn": "آخر يوم شغل",
+  "employeesEndedOnHint": "مرتب الشهر ده هيتحسب لحد اليوم ده.",
+  "employeesLeftFilter": "اللي سابوا الشغل",
+  "profileEndedOn": "آخر يوم شغل {{date}}"
 }

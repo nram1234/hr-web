@@ -7,13 +7,15 @@ export const WORK_TYPES = ['office', 'remote', 'field', 'hybrid'] as const
 export type WorkType = (typeof WORK_TYPES)[number]
 export const SORTABLE = ['full_name_ar', 'full_name_en', 'work_type', 'employee_no', 'hired_at'] as const
 
-/** URL state of the employees table (?q=&type=&dept=&branch=&device=pending&page=&size=&sort=&desc=1). */
+/** URL state of the employees table (?q=&type=&dept=&branch=&device=pending&left=1&page=&size=&sort=&desc=1). */
 export interface EmployeeQuery {
   q: string
   type: WorkType | null
   dept: string | null
   branch: string | null
   devicePending: boolean
+  /** people who left instead of the current ones */
+  left: boolean
   page: number
   size: number
   sort: string
@@ -30,6 +32,7 @@ export function parseQuery(p: URLSearchParams): EmployeeQuery {
     dept: p.get('dept'),
     branch: p.get('branch'),
     devicePending: p.get('device') === 'pending',
+    left: p.get('left') === '1',
     page: Math.max(0, Number(p.get('page')) || 0),
     size: [25, 50, 100].includes(size) ? size : 25,
     sort: (SORTABLE as readonly string[]).includes(sort) ? sort : 'full_name_ar',
@@ -44,6 +47,7 @@ export function toParams(q: EmployeeQuery): URLSearchParams {
   if (q.dept) p.set('dept', q.dept)
   if (q.branch) p.set('branch', q.branch)
   if (q.devicePending) p.set('device', 'pending')
+  if (q.left) p.set('left', '1')
   if (q.page) p.set('page', String(q.page))
   if (q.size !== 25) p.set('size', String(q.size))
   if (q.sort !== 'full_name_ar') p.set('sort', q.sort)
@@ -69,6 +73,7 @@ export interface EmployeeRow {
   job_title: string | null
   work_type: WorkType
   status: string
+  ended_on: string | null
   avatar_path: string | null
   department: { name_ar: string; name_en: string | null } | null
   manager: { full_name_ar: string; full_name_en: string | null } | null
@@ -80,7 +85,7 @@ export interface EmployeeRow {
 }
 
 const COLUMNS =
-  'id, employee_no, full_name_ar, full_name_en, email, phone, job_title, work_type, status, avatar_path, manager_id, ' +
+  'id, employee_no, full_name_ar, full_name_en, email, phone, job_title, work_type, status, ended_on, avatar_path, manager_id, ' +
   'department:departments!employees_tenant_id_department_id_fkey(name_ar, name_en), ' +
   'shift:shifts!employees_shift_fk(name_ar, name_en, start_time, end_time, flexible)'
 
@@ -97,7 +102,8 @@ export function useEmployees(query: EmployeeQuery, today: string) {
         pendingIds = (pend.data ?? []).map((r) => r.employee_id)
         if (pendingIds.length === 0) return { rows: [], total: 0 }
       }
-      let q = supabase.from('employees').select(COLUMNS, { count: 'exact' }).neq('status', 'terminated')
+      const base0 = supabase.from('employees').select(COLUMNS, { count: 'exact' })
+      let q = query.left ? base0.eq('status', 'terminated') : base0.neq('status', 'terminated')
       const term = sanitizeSearch(query.q)
       if (term)
         q = q.or(

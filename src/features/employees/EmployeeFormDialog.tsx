@@ -11,8 +11,9 @@ import { Alert } from '@/components/Alert'
 import { LoadingBlock } from '@/components/States'
 import { toast } from '@/components/Toast'
 import { useOrgFilters } from '@/features/org/useOrg'
-import { pick, useMe } from '@/features/session/useMe'
+import { pick, useMe, useTenantTimezone } from '@/features/session/useMe'
 import { toAppError } from '@/lib/errors'
+import { localDateKey } from '@/lib/format'
 import { usePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
 import { WORK_TYPES } from './api'
@@ -102,6 +103,8 @@ function EmployeeForm({
   })
   const { register, control, formState, handleSubmit, setValue } = form
   const workType = useWatch({ control, name: 'work_type' })
+  const status = useWatch({ control, name: 'status' })
+  const today = localDateKey(new Date(), useTenantTimezone())
   const err = (k: keyof EmployeeFormIn) => formState.errors[k]?.message as string | undefined
 
   // A new hybrid employee starts with every working day in the office.
@@ -216,13 +219,24 @@ function EmployeeForm({
         </Field>
         {id && (
           <Field label={t('employeesFieldStatus')}>
-            <Select {...register('status')}>
+            <Select
+              {...register('status', {
+                onChange: (e: { target: { value: string } }) => {
+                  if (e.target.value === 'terminated' && !form.getValues('ended_on')) setValue('ended_on', today)
+                },
+              })}
+            >
               {EMPLOYEE_STATUSES.map((s) => (
                 <option key={s} value={s}>
                   {t(STATUS_KEY[s]!)}
                 </option>
               ))}
             </Select>
+          </Field>
+        )}
+        {id && status === 'terminated' && (
+          <Field label={t('employeesFieldEndedOn')} error={err('ended_on')} hint={t('employeesEndedOnHint')}>
+            <Input {...register('ended_on')} type="date" dir="ltr" />
           </Field>
         )}
       </div>

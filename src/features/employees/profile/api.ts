@@ -15,6 +15,7 @@ export interface ProfileEmployee {
   work_type: string
   hybrid_schedule: Record<string, 'office' | 'remote'> | null
   hired_at: string | null
+  ended_on: string | null
   status: string
   department: { name_ar: string; name_en: string | null } | null
   manager: { id: string; full_name_ar: string; full_name_en: string | null } | null
@@ -84,7 +85,7 @@ export interface Profile {
 }
 
 const EMP =
-  'id, user_id, employee_no, full_name_ar, full_name_en, email, phone, job_title, work_type, hybrid_schedule, hired_at, status, manager_id, ' +
+  'id, user_id, employee_no, full_name_ar, full_name_en, email, phone, job_title, work_type, hybrid_schedule, hired_at, ended_on, status, manager_id, ' +
   'department:departments!employees_tenant_id_department_id_fkey(name_ar, name_en), ' +
   'shift:shifts!employees_shift_fk(name_ar, name_en, start_time, end_time, flexible)'
 

@@ -438,5 +438,6 @@
   "errLeaveNotApproved": "الإجازة دي ما بقتش متوافق عليها. حدّث الصفحة.",
   "errReasonRequired": "اكتب السبب الأول.",
   "webHalfAbsent": "غياب نص يوم",
-  "webHalfLate": "نص يوم · متأخر {{m}}"
+  "webHalfLate": "نص يوم · متأخر {{m}}",
+  "errEndedBeforeHired": "آخر يوم شغل قبل تاريخ التعيين. لو ما بدأش الشغل، اكتب اليوم اللي قبل التعيين."
 }

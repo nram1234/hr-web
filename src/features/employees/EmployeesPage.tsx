@@ -10,7 +10,7 @@ import { StatusChip } from '@/components/StatusChip'
 import { EmptyState } from '@/components/States'
 import { useOrgFilters } from '@/features/org/useOrg'
 import { initials, pick, useTenantTimezone } from '@/features/session/useMe'
-import { formatNumber, localDateKey } from '@/lib/format'
+import { formatDateShort, formatNumber, localDateKey } from '@/lib/format'
 import { ROUTES, isReadOnly } from '@/lib/auth'
 import { useSession } from '@/features/auth/AuthProvider'
 import { Button } from '@/components/ui/button'
@@ -121,6 +121,11 @@ export default function EmployeesPage() {
         cell: ({ row: { original: e } }) =>
           e.status === 'invited' ? (
             <StatusChip status="invited" size="sm" />
+          ) : e.status === 'terminated' ? (
+            <span className="flex flex-col gap-0.5">
+              <StatusChip tone="holiday" label={t('employeesStatusTerminated')} size="sm" />
+              {e.ended_on && <span className="text-tx3 text-xs">{formatDateShort(e.ended_on, lang)}</span>}
+            </span>
           ) : (
             <StatusChip status={e.today} size="sm" />
           ),
@@ -245,6 +250,17 @@ export default function EmployeesPage() {
           )}
         >
           {t('employeesDevicePending')}
+        </button>
+        <button
+          type="button"
+          aria-pressed={query.left}
+          onClick={() => update({ left: !query.left })}
+          className={cn(
+            'rounded-control border-bd h-10.5 border px-3.5 text-sm',
+            query.left ? 'bg-tint text-brand border-transparent font-semibold' : 'bg-surface text-tx2',
+          )}
+        >
+          {t('employeesLeftFilter')}
         </button>
       </FilterBar>
       <DataTable

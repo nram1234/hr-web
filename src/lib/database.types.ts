@@ -668,6 +668,7 @@ export type Database = {
           updated_at: string
           shift_id: string | null
           gender: string | null
+          ended_on: string | null
         }
         Insert: {
           id?: string
@@ -691,6 +692,7 @@ export type Database = {
           updated_at?: string
           shift_id?: string | null
           gender?: string | null
+          ended_on?: string | null
         }
         Update: {
           id?: string
@@ -714,6 +716,7 @@ export type Database = {
           updated_at?: string
           shift_id?: string | null
           gender?: string | null
+          ended_on?: string | null
         }
         Relationships: [
           {

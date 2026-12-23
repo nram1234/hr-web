@@ -4,6 +4,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js'
 import { createFakeSupabase, type FakeSupabase } from '@/test/fakeSupabase'
 import { renderWithProviders, hrSession, setLang } from '@/test/utils'
 import { qk } from '@/lib/queryClient'
+import { localDateKey } from '@/lib/format'
 
 const fake = vi.hoisted(() => ({ current: null as FakeSupabase | null }))
 vi.mock('@/lib/supabase', () => ({
@@ -207,4 +208,34 @@ test('mobile typed with Arabic digits is accepted and stored with Western digits
   const v = { ...emptyForm(), full_name_ar: 'منى خالد', gender: 'female', phone: '٠١٠١٢٣٤٥٦٧٨' }
   expect(s.parse(v).phone).toBe('01012345678')
   expect(s.safeParse({ ...v, phone: '٠١٠أ' }).success).toBe(false)
+})
+
+test('terminated: asks for the last day (today by default), not before the hire date; cleared when back', async () => {
+  const s = employeeSchema(t)
+  const base = { ...emptyForm(), full_name_ar: 'منى خالد', gender: 'female', email: 'a@b.co', hired_at: '2026-03-01' }
+  const issue = (ended_on: string) => s.safeParse({ ...base, status: 'terminated', ended_on }).error?.issues[0]?.message
+  expect(issue('')).toBe('commonRequired')
+  expect(issue('2026-02-01')).toBe('errEndedBeforeHired')
+  expect(issue('2026-02-28')).toBeUndefined() // never started
+  expect(s.safeParse({ ...base, status: 'active', ended_on: '' }).success).toBe(true)
+
+  const row = { ...toPayload(s.parse(base)), work_type: 'office', status: 'active', ended_on: null }
+  const { f } = setup(<EmployeeFormDialog id="e9" onClose={() => {}} />, (f) => {
+    f.table('employees', { data: row, error: null }, { data: [], error: null }, { data: null, error: null })
+    f.table('employee_sites', { data: [], error: null })
+  })
+  const dlg = await screen.findByRole('dialog', { name: 'تعديل بيانات الموظف' })
+  const status = await within(dlg).findByLabelText('الحالة')
+  expect(within(dlg).queryByLabelText('آخر يوم شغل')).toBeNull()
+  await userEvent.selectOptions(status, 'terminated')
+  const day = within(dlg).getByLabelText('آخر يوم شغل')
+  expect(day).toHaveValue(localDateKey(new Date(), 'Africa/Cairo'))
+  await userEvent.clear(day)
+  await userEvent.type(day, '2026-12-10')
+  await userEvent.click(within(dlg).getByRole('button', { name: 'حفظ التغييرات' }))
+  await waitFor(() => expect(f.calls.some((c) => c.table === 'employees' && c.op === 'update')).toBe(true))
+  expect(f.calls.find((c) => c.table === 'employees' && c.op === 'update')!.args[0]).toMatchObject({
+    status: 'terminated',
+    ended_on: '2026-12-10',
+  })
 })

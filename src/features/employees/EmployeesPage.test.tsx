@@ -160,6 +160,21 @@ test('device pending filter loads pending ids first', async () => {
   expect(screen.getByRole('button', { name: 'طلب تغيير معلّق' })).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('people who left: own filter, end date in the list', async () => {
+  const { f } = setup('/hr/employees?left=1')
+  f.table('employees', {
+    data: [E('e7', 'هالة فؤاد', 'Hala F', { status: 'terminated', ended_on: '2026-12-10' })],
+    error: null,
+    count: 1,
+  })
+  expect(await screen.findByText('انتهى التعاقد')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'اللي سابوا الشغل' })).toHaveAttribute('aria-pressed', 'true')
+  expect(empCalls(f).some((c) => c.op === 'eq' && c.args[0] === 'status' && c.args[1] === 'terminated')).toBe(true)
+  await userEvent.click(screen.getByRole('button', { name: 'اللي سابوا الشغل' }))
+  await waitFor(() => expect(empCalls(f).at(-1)).toBeDefined())
+  expect(empCalls(f).some((c) => c.op === 'neq' && c.args[1] === 'terminated')).toBe(true)
+})
+
 test('row click opens the profile; en copy', async () => {
   setLang('en')
   const { router } = setup()

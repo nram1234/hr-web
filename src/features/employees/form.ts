@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { useSession } from '@/features/auth/AuthProvider'
 import { toLatinDigits } from '@/lib/digits'
 import { qk } from '@/lib/queryClient'
+import { addDays } from '@/features/projects/logic'
 import { WORK_TYPES } from './api'
 
 /** `hybrid_schedule` keys = Postgres dow 0..6. */
@@ -45,6 +46,8 @@ export function employeeSchema(t: (k: string) => string) {
       work_type: z.enum(WORK_TYPES),
       hybrid_schedule: z.record(z.string(), z.enum(['office', 'remote'])),
       hired_at: optText,
+      /** last day of work, only with status `terminated`; pays the last month up to it */
+      ended_on: optText,
       // required on the hire form (L8-3): decides which leave types the employee can request
       gender: z
         .string()
@@ -54,6 +57,11 @@ export function employeeSchema(t: (k: string) => string) {
       site_ids: z.array(z.string()),
     })
     .refine((v) => v.email || v.phone, { path: ['email'], message: t('employeesEmailOrPhone') })
+    .refine((v) => v.status !== 'terminated' || v.ended_on, { path: ['ended_on'], message: t('commonRequired') })
+    .refine((v) => v.status !== 'terminated' || !v.ended_on || !v.hired_at || v.ended_on >= addDays(v.hired_at, -1), {
+      path: ['ended_on'],
+      message: t('errEndedBeforeHired'),
+    })
 }
 export type EmployeeFormIn = z.input<ReturnType<typeof employeeSchema>>
 export type EmployeeFormOut = z.output<ReturnType<typeof employeeSchema>>
@@ -72,6 +80,7 @@ export const emptyForm = (): EmployeeFormIn => ({
   work_type: 'office',
   hybrid_schedule: {},
   hired_at: '',
+  ended_on: '',
   gender: '',
   status: 'invited',
   site_ids: [],
@@ -141,7 +150,7 @@ export function useEmployeeForEdit(id: string | null) {
         supabase
           .from('employees')
           .select(
-            'full_name_ar, full_name_en, email, phone, employee_no, job_title, department_id, branch_id, manager_id, shift_id, work_type, hybrid_schedule, hired_at, gender, status',
+            'full_name_ar, full_name_en, email, phone, employee_no, job_title, department_id, branch_id, manager_id, shift_id, work_type, hybrid_schedule, hired_at, ended_on, gender, status',
           )
           .eq('id', id!)
           .single(),
@@ -164,6 +173,7 @@ export function useEmployeeForEdit(id: string | null) {
         work_type: d.work_type as EmployeeFormIn['work_type'],
         hybrid_schedule: (d.hybrid_schedule ?? {}) as Record<string, 'office' | 'remote'>,
         hired_at: d.hired_at ?? '',
+        ended_on: d.ended_on ?? '',
         gender: d.gender ?? '',
         status: d.status as EmployeeFormIn['status'],
         site_ids: (sites.data ?? []).map((r) => r.site_id),
@@ -189,7 +199,7 @@ export function useSaveEmployee() {
       } else {
         const { error } = await supabase
           .from('employees')
-          .update({ ...toPayload(v), status: v.status })
+          .update({ ...toPayload(v), status: v.status, ended_on: v.status === 'terminated' ? v.ended_on : null })
           .eq('id', empId)
         if (error) throw error
       }

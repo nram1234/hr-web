@@ -154,6 +154,7 @@ function ProfileHeader({ p, tz, actions }: { p: Profile; tz: string; actions: Re
       : t(TYPE_KEY[e.work_type] ?? e.work_type),
     e.shift && shiftLabel(e.shift, lang),
     e.hired_at && t('profileHiredSince', { date: formatDateLong(e.hired_at, lang) }),
+    e.ended_on && t('profileEndedOn', { date: formatDateLong(e.ended_on, lang) }),
   ].filter(Boolean) as string[]
   return (
     <section className="rounded-card-lg border-bd bg-surface flex flex-wrap items-center gap-5 border p-5">
@@ -166,7 +167,11 @@ function ProfileHeader({ p, tz, actions }: { p: Profile; tz: string; actions: Re
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-2xl font-semibold">{name}</h1>
-          <StatusChip status={todayStatus} />
+          {e.status === 'terminated' ? (
+            <StatusChip tone="holiday" label={t('employeesStatusTerminated')} />
+          ) : (
+            <StatusChip status={todayStatus} />
+          )}
           {firstIn && todayStatus !== 'invited' && <span className="num text-tx2 text-sm">{firstIn}</span>}
         </div>
         <div className="text-tx2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
