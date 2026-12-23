@@ -1512,6 +1512,71 @@ export type Database = {
           },
         ]
       }
+      payroll_run_reopenings: {
+        Row: {
+          id: string
+          tenant_id: string
+          run_id: string
+          reason: string
+          reopened_by: string | null
+          reopened_at: string
+          published_by: string | null
+          published_at: string | null
+          payslips: Json
+        }
+        Insert: {
+          id?: string
+          tenant_id: string
+          run_id: string
+          reason: string
+          reopened_by?: string | null
+          reopened_at?: string
+          published_by?: string | null
+          published_at?: string | null
+          payslips: Json
+        }
+        Update: {
+          id?: string
+          tenant_id?: string
+          run_id?: string
+          reason?: string
+          reopened_by?: string | null
+          reopened_at?: string
+          published_by?: string | null
+          published_at?: string | null
+          payslips?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_run_reopenings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_run_reopenings_tenant_id_published_by_fkey"
+            columns: ["tenant_id","published_by"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["tenant_id","id"]
+          },
+          {
+            foreignKeyName: "payroll_run_reopenings_tenant_id_reopened_by_fkey"
+            columns: ["tenant_id","reopened_by"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["tenant_id","id"]
+          },
+          {
+            foreignKeyName: "payroll_run_reopenings_tenant_id_run_id_fkey"
+            columns: ["tenant_id","run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["tenant_id","id"]
+          },
+        ]
+      }
       payroll_runs: {
         Row: {
           id: string
@@ -2851,7 +2916,7 @@ export type Database = {
       server_time:
         { Args: never; Returns: string }
       set_payroll_run_status:
-        { Args: { p_run: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["payroll_runs"]["Row"] }
+        { Args: { p_run: string | null; p_status: string | null; p_reason?: string | null }; Returns: Database["public"]["Tables"]["payroll_runs"]["Row"] }
       set_updated_at:
         { Args: never; Returns: unknown }
       storage_employee:

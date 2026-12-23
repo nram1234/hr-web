@@ -14,6 +14,7 @@ export function ConfirmDialog({
   confirmLabel,
   danger,
   note = 'none',
+  noteLabel,
   onConfirm,
 }: {
   open: boolean
@@ -23,6 +24,7 @@ export function ConfirmDialog({
   confirmLabel?: string
   danger?: boolean
   note?: NoteMode
+  noteLabel?: string
   onConfirm: (note: string) => Promise<unknown> | unknown
 }) {
   const { t } = useTranslation()
@@ -57,7 +59,7 @@ export function ConfirmDialog({
           )}
           {note !== 'none' && (
             <label className="text-tx2 flex flex-col gap-1.5 text-[13px] font-medium">
-              {t('commonNote')} {note === 'optional' ? `(${t('commonOptional')})` : ''}
+              {noteLabel ?? t('commonNote')} {note === 'optional' ? `(${t('commonOptional')})` : ''}
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}

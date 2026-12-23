@@ -316,3 +316,40 @@ test('generating a month that has not started: the reason is shown', async () =>
   await waitFor(() => expect(error).toHaveBeenCalledWith('مينفعش تولّد مرتبات شهر لسه مجاش'))
   error.mockRestore()
 })
+
+test('published run: reopening needs a reason and sends it; nothing else is offered', async () => {
+  const user = userEvent.setup()
+  const { f } = setup(undefined, hrSession, (f) => {
+    f.table('payroll_runs', { data: { ...RUN, status: 'published' }, error: null })
+    f.rpc('set_payroll_run_status', { data: {}, error: null })
+  })
+  await user.click(await screen.findByRole('button', { name: 'إعادة فتح للتصحيح' }))
+  expect(screen.queryByRole('button', { name: 'إعادة الحساب' })).not.toBeInTheDocument()
+  const dialog = await screen.findByRole('dialog', { name: 'إعادة فتح المسير' })
+  expect(within(dialog).getByText(/هتختفي من عند الموظفين/)).toBeInTheDocument()
+  const confirm = within(dialog).getByRole('button', { name: 'تأكيد' })
+  expect(confirm).toBeDisabled()
+  await user.type(within(dialog).getByLabelText(/السبب/), '   ')
+  expect(confirm).toBeDisabled()
+  await user.type(within(dialog).getByLabelText(/السبب/), 'غلطة في الإضافي')
+  await user.click(confirm)
+  await waitFor(() =>
+    expect(f.calls.find((c) => c.rpc === 'set_payroll_run_status')?.args[0]).toEqual({
+      p_run: 'r1',
+      p_status: 'draft',
+      p_reason: 'غلطة في الإضافي',
+    }),
+  )
+})
+
+test('corrections after publishing: reason, date and who reopened', async () => {
+  setup(undefined, hrSession, (f) =>
+    f.table('payroll_run_reopenings', {
+      data: [{ id: 'o1', reason: 'إضافي ناقص', reopened_by: 'e2', reopened_at: '2026-12-10T09:00:00Z' }],
+      error: null,
+    }),
+  )
+  const list = await screen.findByRole('list', { name: 'التصحيحات بعد النشر' })
+  expect(within(list).getByText('إضافي ناقص')).toBeInTheDocument()
+  expect(within(list).getByText(/سارة محمود/)).toBeInTheDocument()
+})

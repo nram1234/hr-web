@@ -179,7 +179,7 @@
   "payCompTitle": "Base pay",
   "payConfirmBody_approved": "{{n}} payslips · net {{net}}. After approval nothing changes unless you reopen it.",
   "payConfirmBody_draft": "The run goes back to draft so you can recalculate or adjust.",
-  "payConfirmBody_published": "Each employee sees their payslip and is notified. This can't be undone.",
+  "payConfirmBody_published": "Each employee sees their payslip and is notified. If there is a mistake later, you can reopen the run with a written reason.",
   "payConfirm_approved": "Approve the run",
   "payConfirm_draft": "Reopen the run",
   "payConfirm_published": "Publish payslips",
@@ -426,5 +426,9 @@
   "paySaveNegative": "Save anyway",
   "payEffectiveHint": "The new pay counts from this day; earlier days keep the old pay",
   "errFutureMonth": "You can't generate payroll for a month that hasn't started",
-  "errCurrencyMidMonth": "A new currency has to start on the first day of a month"
+  "errCurrencyMidMonth": "A new currency has to start on the first day of a month",
+  "payConfirmBody_reopen": "Employees won't see these payslips until you publish again, and then they are notified again. The reason is recorded and only HR sees it.",
+  "payReopenPublished": "Reopen to correct",
+  "payReopenings": "Corrections after publishing",
+  "payLockedPublished": "This payslip is published. Reopen the run to correct it."
 }

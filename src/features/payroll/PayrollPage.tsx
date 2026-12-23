@@ -19,7 +19,7 @@ import { useOrgFilters } from '@/features/org/useOrg'
 import { pick, useTenantTimezone } from '@/features/session/useMe'
 import { isHr } from '@/lib/auth'
 import { toAppError } from '@/lib/errors'
-import { formatMonth, formatNumber, localDateKey, monthParam } from '@/lib/format'
+import { formatDateShort, formatMonth, formatNumber, localDateKey, monthParam } from '@/lib/format'
 import { usePreferences } from '@/lib/preferences'
 import { downloadXlsx } from '@/lib/xlsx'
 import { useDepartmentTotals, usePayrollActions, usePayrollRun, type DeptTotal, type Payslip, type Run } from './api'
@@ -91,19 +91,26 @@ function RunTab({ month }: { month: string }) {
   const q = usePayrollRun(month)
   const dir = useDirectory()
   const org = useOrgFilters()
+  const tz = useTenantTimezone()
   const { generate, setStatus } = usePayrollActions()
   const [confirm, setConfirm] = useState<'approved' | 'draft' | 'published' | null>(null)
   const [open, setOpen] = useState<Payslip | null>(null)
   const [missing, setMissing] = useState<number | null>(null)
   const former = useFormerPeople(
-    dir.data ? (q.data?.payslips ?? []).map((p) => p.employee_id).filter((id) => !dir.data.byId.has(id)) : [],
+    dir.data
+      ? [
+          ...(q.data?.payslips ?? []).map((p) => p.employee_id),
+          ...(q.data?.reopenings ?? []).flatMap((o) => o.reopened_by ?? []),
+        ].filter((id) => !dir.data.byId.has(id))
+      : [],
   )
 
   if (q.isPending) return <LoadingBlock rows={6} />
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />
-  const { run, payslips } = q.data
+  const { run, payslips, reopenings } = q.data
   const sums = totalsByCurrency(payslips)
   const mixed = sums.length > 1
+  const reopening = run?.status === 'published' && confirm === 'draft' // D27: needs a reason
   const name = (id: string) => {
     const p = dir.data?.byId.get(id) ?? former.data?.get(id)
     return pick(lang, p?.full_name_ar, p?.full_name_en) || '—'
@@ -127,9 +134,9 @@ function RunTab({ month }: { month: string }) {
       toast.error(t(toAppError(e).key))
     }
   }
-  const doStatus = async (status: 'approved' | 'draft' | 'published') => {
+  const doStatus = async (status: 'approved' | 'draft' | 'published', reason: string) => {
     try {
-      await setStatus.mutateAsync({ run: run!.id, status })
+      await setStatus.mutateAsync({ run: run!.id, status, reason })
       toast.success(t(`payDone_${status}`))
     } catch (e) {
       toast.error(t(toAppError(e).key))
@@ -203,6 +210,11 @@ function RunTab({ month }: { month: string }) {
             <Button onClick={() => setConfirm('published')}>{t('payPublish')}</Button>
           </>
         )}
+        {run?.status === 'published' && (
+          <Button variant="outline" onClick={() => setConfirm('draft')}>
+            {t('payReopenPublished')}
+          </Button>
+        )}
         {payslips.length > 0 && (
           <Button variant="outline" onClick={exportExcel}>
             <Download aria-hidden />
@@ -214,6 +226,21 @@ function RunTab({ month }: { month: string }) {
         <p role="status" className="rounded-card bg-late-bg text-late-tx p-3 text-sm">
           {t('payMissingComp', { n: missing })}
         </p>
+      )}
+      {reopenings.length > 0 && (
+        <Card title={t('payReopenings')}>
+          <ul className="divide-bd divide-y text-sm" aria-label={t('payReopenings')}>
+            {reopenings.map((o) => (
+              <li key={o.id} className="flex flex-col gap-0.5 py-2.5">
+                <span className="break-words">{o.reason}</span>
+                <span className="text-tx3 text-xs">
+                  {formatDateShort(o.reopened_at, lang, tz)}
+                  {o.reopened_by && ` · ${name(o.reopened_by)}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
       {sums.length === 0 && <Kpis sum={NO_TOTALS} currency={run?.currency ?? 'EGP'} />}
       {sums.map((s) => (
@@ -275,11 +302,13 @@ function RunTab({ month }: { month: string }) {
           open
           onOpenChange={(v) => !v && setConfirm(null)}
           title={t(`payConfirm_${confirm}`)}
-          body={t(`payConfirmBody_${confirm}`, {
+          body={t(reopening ? 'payConfirmBody_reopen' : `payConfirmBody_${confirm}`, {
             n: payslips.length,
             net: sums.map((s) => `${money(s.net, lang)} ${s.currency}`).join(' + '),
           })}
-          onConfirm={() => doStatus(confirm)}
+          note={reopening ? 'required' : 'none'}
+          noteLabel={t('commonReason')}
+          onConfirm={(reason) => doStatus(confirm, reason)}
         />
       )}
     </>
@@ -382,7 +411,7 @@ function PayslipDialog({ run, p, name, onClose }: { run: Run; p: Payslip; name: 
           </div>
         </form>
       ) : (
-        <p className="text-tx3 text-xs">{t('payLockedHint')}</p>
+        <p className="text-tx3 text-xs">{t(run.status === 'published' ? 'payLockedPublished' : 'payLockedHint')}</p>
       )}
     </Modal>
   )

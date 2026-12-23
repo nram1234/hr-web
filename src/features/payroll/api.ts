@@ -12,6 +12,13 @@ export interface Run {
   approved_at: string | null
   published_at: string | null
 }
+/** A published run that HR reopened to correct it (HR only). */
+export interface Reopening {
+  id: string
+  reason: string
+  reopened_by: string | null
+  reopened_at: string
+}
 export interface Payslip {
   id: string
   run_id: string
@@ -92,7 +99,7 @@ export function usePayrollRun(month: string) {
   const s = useSession()
   return useQuery({
     queryKey: qk(s.tenantId ?? '', 'payroll-run', month),
-    queryFn: async (): Promise<{ run: Run | null; payslips: Payslip[] }> => {
+    queryFn: async (): Promise<{ run: Run | null; payslips: Payslip[]; reopenings: Reopening[] }> => {
       const r = await supabase
         .from('payroll_runs')
         .select('id, period_month, status, currency, generated_at, approved_at, published_at')
@@ -100,10 +107,22 @@ export function usePayrollRun(month: string) {
         .maybeSingle()
       if (r.error) throw r.error
       const run = (r.data as Run | null) ?? null
-      if (!run) return { run: null, payslips: [] }
-      const p = await supabase.from('payslips').select(PAYSLIP_COLS).eq('run_id', run.id)
+      if (!run) return { run: null, payslips: [], reopenings: [] }
+      const [p, o] = await Promise.all([
+        supabase.from('payslips').select(PAYSLIP_COLS).eq('run_id', run.id),
+        supabase
+          .from('payroll_run_reopenings')
+          .select('id, reason, reopened_by, reopened_at')
+          .eq('run_id', run.id)
+          .order('reopened_at', { ascending: false }),
+      ])
       if (p.error) throw p.error
-      return { run, payslips: ((p.data ?? []) as Payslip[]).map(numeric) }
+      if (o.error) throw o.error
+      return {
+        run,
+        payslips: ((p.data ?? []) as Payslip[]).map(numeric),
+        reopenings: (o.data ?? []) as Reopening[],
+      }
     },
   })
 }
@@ -160,8 +179,12 @@ export function usePayrollActions() {
     ...opt,
   })
   const setStatus = useMutation({
-    mutationFn: async ({ run, status }: { run: string; status: 'draft' | 'approved' | 'published' }) => {
-      const { error } = await supabase.rpc('set_payroll_run_status', { p_run: run, p_status: status })
+    mutationFn: async (v: { run: string; status: 'draft' | 'approved' | 'published'; reason?: string }) => {
+      const { error } = await supabase.rpc('set_payroll_run_status', {
+        p_run: v.run,
+        p_status: v.status,
+        p_reason: v.reason || undefined,
+      })
       if (error) throw error
     },
     ...opt,
