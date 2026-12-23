@@ -177,7 +177,7 @@
   "payColUnpaid": "Unpaid leave",
   "payCompDialog": "{{name}}'s pay",
   "payCompTitle": "Base pay",
-  "payConfirmBody_approved": "{{n}} payslips · net {{net}} {{cur}}. After approval nothing changes unless you reopen it.",
+  "payConfirmBody_approved": "{{n}} payslips · net {{net}}. After approval nothing changes unless you reopen it.",
   "payConfirmBody_draft": "The run goes back to draft so you can recalculate or adjust.",
   "payConfirmBody_published": "Each employee sees their payslip and is notified. This can't be undone.",
   "payConfirm_approved": "Approve the run",
@@ -423,5 +423,8 @@
   "meTsUnsavedLeave": "Leave without saving",
   "payNetAfter": "Net after the adjustment:",
   "payNegativeNet": "The net will be negative. Check the amount; if it's intended, save again.",
-  "paySaveNegative": "Save anyway"
+  "paySaveNegative": "Save anyway",
+  "payEffectiveHint": "The new pay counts from this day; earlier days keep the old pay",
+  "errFutureMonth": "You can't generate payroll for a month that hasn't started",
+  "errCurrencyMidMonth": "A new currency has to start on the first day of a month"
 }

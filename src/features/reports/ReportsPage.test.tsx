@@ -170,3 +170,19 @@ test('page: switching to salaries hides the work-type filter and shows the empty
   expect(screen.queryByLabelText('نوع العمل')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'تصدير Excel' })).toBeDisabled()
 })
+
+test('salary report: currencies are never added together', () => {
+  setLang('ar')
+  const row = (name_ar: string, net: number, currency: string) => ({ name_ar, name_en: null, net, currency })
+  const def = REPORTS.salaries
+  const one = [row('الموبايل', 30000, 'EGP'), row('التصميم', 10000, 'EGP')]
+  expect(def.chart(one, t, 'ar').rows[0]).toEqual({ label: 'الموبايل', values: [30000], text: '30,000' })
+  const two = [...one, row('الموبايل', 1000, 'USD')]
+  expect(def.chart(two, t, 'ar').rows).toEqual([
+    { label: 'الموبايل · USD', values: [100], text: '1,000 USD · 100%' },
+    { label: 'الموبايل · EGP', values: [75], text: '30,000 EGP · 75%' },
+    { label: 'التصميم · EGP', values: [25], text: '10,000 EGP · 25%' },
+  ])
+  expect(def.insight(two, t, 'ar')).toMatch(/40,000 EGP.*75%.*1,000 USD.*100%/)
+  expect(excelRows(def, two, t, 'ar')[3]!.at(-1)).toBe('USD')
+})

@@ -66,6 +66,13 @@ function groupBy<T>(rows: Row[], label: (r: Row) => string, init: () => T, add: 
   return m
 }
 
+const curOf = (r: Row) => String(r.currency ?? 'EGP')
+const netByCurrency = (rows: Row[]) => {
+  const m = new Map<string, number>()
+  for (const r of rows) m.set(curOf(r), (m.get(curOf(r)) ?? 0) + n(r.net))
+  return m
+}
+
 /** Sunday-first weekday name. */
 export function weekdayName(dow: number, lang: Lang): string {
   return new Intl.DateTimeFormat(intlLocale(lang), { weekday: 'long', timeZone: 'UTC' }).format(
@@ -401,29 +408,44 @@ export const REPORTS: Record<ReportKey, ReportDef> = {
       { key: 'deductions', labelKey: 'repColDeductions', kind: 'money' },
       { key: 'adjustments', labelKey: 'repColAdjustments', kind: 'money' },
       { key: 'net', labelKey: 'repColNet', kind: 'money' },
+      { key: 'currency', labelKey: 'payFieldCurrency' },
     ],
-    chart: (rows, t, lang) => ({
-      titleKey: 'repChartSalaries',
-      series: [{ labelKey: 'repSeriesNet', tone: 'brand' }],
-      rows: rows
-        .map((r) => ({
-          label: deptOf({ department_ar: r.name_ar, department_en: r.name_en }, lang, t),
-          values: [n(r.net)],
-          text: formatNumber(Math.round(n(r.net)), lang),
-        }))
-        .sort((a, b) => b.values[0]! - a.values[0]!),
-    }),
-    insight: (rows, t, lang) => {
-      const total = rows.reduce((s, r) => s + n(r.net), 0)
-      if (!rows.length || !total) return null
-      const top = [...rows].sort((a, b) => n(b.net) - n(a.net))[0]!
-      return t('repInsightSalaries', {
-        total: formatNumber(Math.round(total), lang),
-        cur: String(top.currency ?? 'EGP'),
-        dept: deptOf({ department_ar: top.name_ar, department_en: top.name_en }, lang, t),
-        pct: formatNumber(Math.round((n(top.net) * 100) / total), lang),
-      })
+    chart: (rows, t, lang) => {
+      const nets = netByCurrency(rows)
+      const mixed = nets.size > 1
+      return {
+        titleKey: 'repChartSalaries',
+        series: [{ labelKey: 'repSeriesNet', tone: 'brand' }],
+        rows: rows
+          .map((r) => {
+            const dept = deptOf({ department_ar: r.name_ar, department_en: r.name_en }, lang, t)
+            const net = formatNumber(Math.round(n(r.net)), lang)
+            if (!mixed) return { label: dept, values: [n(r.net)], text: net }
+            // different currencies can't share a scale: the bar is the share of that currency's total
+            const total = nets.get(curOf(r)) ?? 0
+            const pct = total > 0 ? Math.max(0, Math.round((n(r.net) * 100) / total)) : 0
+            return {
+              label: `${dept} · ${curOf(r)}`,
+              values: [pct],
+              text: `${net} ${curOf(r)} · ${formatNumber(pct, lang)}%`,
+            }
+          })
+          .sort((a, b) => b.values[0]! - a.values[0]!),
+      }
     },
+    insight: (rows, t, lang) =>
+      [...netByCurrency(rows)]
+        .filter(([, total]) => total)
+        .map(([cur, total]) => {
+          const top = rows.filter((r) => curOf(r) === cur).sort((a, b) => n(b.net) - n(a.net))[0]!
+          return t('repInsightSalaries', {
+            total: formatNumber(Math.round(total), lang),
+            cur,
+            dept: deptOf({ department_ar: top.name_ar, department_en: top.name_en }, lang, t),
+            pct: formatNumber(Math.round((n(top.net) * 100) / total), lang),
+          })
+        })
+        .join(' ') || null,
   },
 }
 

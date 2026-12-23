@@ -106,6 +106,8 @@ const MESSAGE_RULES: {
   { match: 'run_locked', key: 'errRunLocked' },
   { match: 'invalid_amount', key: 'errInvalidAmount' },
   { match: 'invalid_month', key: 'errInvalidRequest' },
+  { match: 'future_month', key: 'errFutureMonth' },
+  { match: 'currency_mid_month', key: 'errCurrencyMidMonth' },
   { match: 'empty_run', key: 'errEmptyRun' },
   { match: 'invalid_status', key: 'errInvalidStage' },
 ]

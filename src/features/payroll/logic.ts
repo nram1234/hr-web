@@ -24,7 +24,7 @@ export interface Totals {
   adjustments: number
   net: number
 }
-export function totals(ps: Payslip[]): Totals {
+function totals(ps: Payslip[]): Totals {
   const r2 = (v: number) => Math.round(v * 100) / 100
   return {
     people: ps.length,
@@ -35,6 +35,19 @@ export function totals(ps: Payslip[]): Totals {
     net: r2(ps.reduce((s, p) => s + p.net, 0)),
   }
 }
+
+/** Group by currency, the most used one first. Amounts in different currencies are never added up. */
+export function byCurrency<T extends { currency: string }>(rows: T[], count: (r: T) => number = () => 1) {
+  const m = new Map<string, T[]>()
+  for (const r of rows) m.set(r.currency, [...(m.get(r.currency) ?? []), r])
+  const size = (rs: T[]) => rs.reduce((s, r) => s + count(r), 0)
+  return [...m]
+    .map(([currency, rows]) => ({ currency, rows }))
+    .sort((a, b) => size(b.rows) - size(a.rows) || a.currency.localeCompare(b.currency))
+}
+
+export const totalsByCurrency = (ps: Payslip[]) =>
+  byCurrency(ps).map(({ currency, rows }) => ({ currency, ...totals(rows) }))
 
 /** Latest compensation in effect on `date` per employee (history ordered newest first or not). */
 export function currentCompensation(rows: Compensation[], date: string): Map<string, Compensation> {

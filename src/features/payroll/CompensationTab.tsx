@@ -202,7 +202,7 @@ function CompensationDialog({
       <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4" noValidate>
         <h3 className="font-display text-base font-semibold">{t('payNewRecord')}</h3>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={t('payFieldEffective')}>
+          <Field label={t('payFieldEffective')} hint={t('payEffectiveHint')}>
             <Input type="date" value={f.effective_from} onChange={(e) => set('effective_from')(e.target.value)} />
           </Field>
           <Field label={t('payColBase')}>

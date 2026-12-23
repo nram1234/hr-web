@@ -24,7 +24,7 @@ import { usePreferences } from '@/lib/preferences'
 import { downloadXlsx } from '@/lib/xlsx'
 import { useDepartmentTotals, usePayrollActions, usePayrollRun, type DeptTotal, type Payslip, type Run } from './api'
 import { CompensationTab } from './CompensationTab'
-import { deductionsOf, MAX_AMOUNT, money, RUN_STATUS, totals } from './logic'
+import { byCurrency, deductionsOf, MAX_AMOUNT, money, RUN_STATUS, totalsByCurrency } from './logic'
 import { PayslipView } from './PayslipView'
 
 type Tab = 'run' | 'departments' | 'compensation'
@@ -102,8 +102,8 @@ function RunTab({ month }: { month: string }) {
   if (q.isPending) return <LoadingBlock rows={6} />
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />
   const { run, payslips } = q.data
-  const sum = totals(payslips)
-  const cur = run?.currency ?? payslips[0]?.currency ?? 'EGP'
+  const sums = totalsByCurrency(payslips)
+  const mixed = sums.length > 1
   const name = (id: string) => {
     const p = dir.data?.byId.get(id) ?? former.data?.get(id)
     return pick(lang, p?.full_name_ar, p?.full_name_en) || '—'
@@ -155,6 +155,7 @@ function RunTab({ month }: { month: string }) {
               t('repColAdjustments'),
               t('commonNote'),
               t('repColNet'),
+              t('payFieldCurrency'),
             ],
             ...rows.map((p) => [
               name(p.employee_id),
@@ -169,6 +170,7 @@ function RunTab({ month }: { month: string }) {
               p.adjustments,
               p.adjustment_note ?? '',
               p.net,
+              p.currency,
             ]),
           ],
         },
@@ -213,7 +215,10 @@ function RunTab({ month }: { month: string }) {
           {t('payMissingComp', { n: missing })}
         </p>
       )}
-      <Kpis sum={sum} currency={cur} />
+      {sums.length === 0 && <Kpis sum={NO_TOTALS} currency={run?.currency ?? 'EGP'} />}
+      {sums.map((s) => (
+        <Kpis key={s.currency} sum={s} currency={s.currency} />
+      ))}
       <Card title={t('payRunTitle', { month: formatMonth(month, lang) })}>
         {!run ? (
           <EmptyState title={t('payNoRun')} body={t('payNoRunBody')} />
@@ -253,7 +258,10 @@ function RunTab({ month }: { month: string }) {
                     <td className="num py-2.5">
                       {p.adjustments ? `${p.adjustments > 0 ? '+' : '−'}${money(Math.abs(p.adjustments), lang)}` : '—'}
                     </td>
-                    <td className="num py-2.5 font-semibold">{money(p.net, lang)}</td>
+                    <td className="num py-2.5 font-semibold">
+                      {money(p.net, lang)}
+                      {mixed && ` ${p.currency}`}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -267,13 +275,18 @@ function RunTab({ month }: { month: string }) {
           open
           onOpenChange={(v) => !v && setConfirm(null)}
           title={t(`payConfirm_${confirm}`)}
-          body={t(`payConfirmBody_${confirm}`, { n: payslips.length, net: money(sum.net, lang), cur })}
+          body={t(`payConfirmBody_${confirm}`, {
+            n: payslips.length,
+            net: sums.map((s) => `${money(s.net, lang)} ${s.currency}`).join(' + '),
+          })}
           onConfirm={() => doStatus(confirm)}
         />
       )}
     </>
   )
 }
+
+const NO_TOTALS = { people: 0, gross: 0, overtime: 0, deductions: 0, net: 0 }
 
 function Kpis({
   sum,
@@ -382,20 +395,29 @@ function DepartmentsTab({ month }: { month: string }) {
   if (q.isPending) return <LoadingBlock rows={5} />
   if (q.error) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />
   const rows = q.data ?? []
-  const sum = rows.reduce(
-    (s, r: DeptTotal) => ({
-      people: s.people + r.employees,
-      gross: s.gross + r.gross,
-      overtime: s.overtime + r.overtime_pay,
-      deductions: s.deductions + r.deductions,
-      net: s.net + r.net,
-    }),
-    { people: 0, gross: 0, overtime: 0, deductions: 0, net: 0 },
-  )
-  const cur = rows[0]?.currency ?? 'EGP'
+  const sums = byCurrency(rows, (r) => r.employees).map(({ currency, rows }) => ({
+    currency,
+    ...rows.reduce(
+      (s, r: DeptTotal) => ({
+        people: s.people + r.employees,
+        gross: s.gross + r.gross,
+        overtime: s.overtime + r.overtime_pay,
+        deductions: s.deductions + r.deductions,
+        net: s.net + r.net,
+      }),
+      NO_TOTALS,
+    ),
+  }))
+  const mixed = sums.length > 1
+  const share = (r: DeptTotal) => {
+    const net = sums.find((s) => s.currency === r.currency)?.net
+    return net ? `${formatNumber(Math.round((r.net * 100) / net), lang)}%` : '—'
+  }
   return (
     <>
-      {rows.length > 0 && <Kpis sum={sum} currency={cur} />}
+      {sums.map((s) => (
+        <Kpis key={s.currency} sum={s} currency={s.currency} />
+      ))}
       <Card
         title={t('payDeptTitle')}
         actions={
@@ -426,15 +448,19 @@ function DepartmentsTab({ month }: { month: string }) {
               </thead>
               <tbody className="divide-bd divide-y">
                 {rows.map((r) => (
-                  <tr key={r.department_id ?? 'none'}>
+                  <tr key={`${r.department_id ?? 'none'} ${r.currency}`}>
                     <td className="py-2.5 font-semibold">{pick(lang, r.name_ar, r.name_en) || t('repNoDepartment')}</td>
                     <td className="num py-2.5">{formatNumber(r.employees, lang)}</td>
                     <td className="num py-2.5">{money(r.gross, lang)}</td>
                     <td className="num py-2.5">{money(r.overtime_pay, lang)}</td>
                     <td className="num py-2.5">{money(r.deductions, lang)}</td>
-                    <td className="num py-2.5 font-semibold">{money(r.net, lang)}</td>
+                    <td className="num py-2.5 font-semibold">
+                      {money(r.net, lang)}
+                      {mixed && ` ${r.currency}`}
+                    </td>
                     <td className="num text-tx2 py-2.5">
-                      {sum.net ? `${formatNumber(Math.round((r.net * 100) / sum.net), lang)}%` : '—'}
+                      {share(r)}
+                      {mixed && ` ${r.currency}`}
                     </td>
                   </tr>
                 ))}

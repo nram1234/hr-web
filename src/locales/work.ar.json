@@ -177,7 +177,7 @@
   "payColUnpaid": "إجازة بدون أجر",
   "payCompDialog": "راتب {{name}}",
   "payCompTitle": "الرواتب الأساسية",
-  "payConfirmBody_approved": "{{n}} قسيمة · صافي {{net}} {{cur}}. بعد الاعتماد مش هينفع تعدّل غير لو فتحته تاني.",
+  "payConfirmBody_approved": "{{n}} قسيمة · صافي {{net}}. بعد الاعتماد مش هينفع تعدّل غير لو فتحته تاني.",
   "payConfirmBody_draft": "المسير هيرجع مسودة وتقدر تعيد الحساب أو تعدّل.",
   "payConfirmBody_published": "كل موظف هيشوف قسيمته ويوصله إشعار. مش هينفع ترجع بعد النشر.",
   "payConfirm_approved": "اعتماد المسير",
@@ -423,5 +423,8 @@
   "meTsUnsavedLeave": "سيبها من غير حفظ",
   "payNetAfter": "الصافي بعد التسوية:",
   "payNegativeNet": "الصافي هيبقى بالسالب. راجع المبلغ، ولو مقصود احفظ تاني.",
-  "paySaveNegative": "احفظ رغم إنه بالسالب"
+  "paySaveNegative": "احفظ رغم إنه بالسالب",
+  "payEffectiveHint": "الراتب الجديد بيتحسب من اليوم ده، والأيام اللي قبله بالراتب القديم",
+  "errFutureMonth": "مينفعش تولّد مرتبات شهر لسه مجاش",
+  "errCurrencyMidMonth": "تغيير العملة لازم يبدأ من أول يوم في الشهر"
 }

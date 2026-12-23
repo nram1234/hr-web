@@ -10,8 +10,9 @@ vi.mock('@/lib/supabase', () => ({
     return fake.current!.client
   },
 }))
+import { toast } from '@/components/Toast'
 import PayrollPage from './PayrollPage'
-import { currentCompensation, deductionsOf, totals } from './logic'
+import { currentCompensation, deductionsOf, totalsByCurrency } from './logic'
 import type { Compensation, Payslip } from './api'
 
 const execSession: AppSession = { ...hrSession, userId: 'u-x', employeeId: 'e-x', roles: ['employee', 'executive'] }
@@ -124,7 +125,7 @@ beforeEach(() => setLang('ar'))
 test('logic: deductions, totals, compensation in effect on a date', () => {
   expect(deductionsOf(slip({}))).toBe(1071.88)
   expect(
-    totals([
+    totalsByCurrency([
       slip({}),
       slip({
         id: 's2',
@@ -137,14 +138,17 @@ test('logic: deductions, totals, compensation in effect on a date', () => {
         adjustments: 500,
       }),
     ]),
-  ).toEqual({
-    people: 2,
-    gross: 16500,
-    overtime: 131.25,
-    deductions: 1071.88,
-    adjustments: 500,
-    net: 16059.37,
-  })
+  ).toEqual([
+    {
+      currency: 'EGP',
+      people: 2,
+      gross: 16500,
+      overtime: 131.25,
+      deductions: 1071.88,
+      adjustments: 500,
+      net: 16059.37,
+    },
+  ])
   const m = currentCompensation(
     [
       comp({}),
@@ -260,4 +264,55 @@ test('a payslip of someone who left shows their name', async () => {
   })
   expect(await screen.findByRole('button', { name: 'كريم فؤاد' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'أحمد سمير' })).toBeInTheDocument()
+})
+
+test('two currencies: KPIs, payslips and the approval text keep them apart', async () => {
+  const user = userEvent.setup()
+  setup(undefined, hrSession, (f) =>
+    f.table('payslips', {
+      data: [
+        slip({ id: 's9', employee_id: 'e2', currency: 'USD', gross: 1000, net: 900 }),
+        slip({}),
+        slip({ id: 's3', employee_id: 'e3', net: 440.63 }),
+      ],
+      error: null,
+    }),
+  )
+  await screen.findByRole('table', { name: /قسائم/ })
+  expect(screen.getByText('2 موظف · EGP')).toBeInTheDocument()
+  expect(screen.getByText('1 موظف · USD')).toBeInTheDocument()
+  expect(screen.getByText('900 USD')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'اعتماد المسير' }))
+  expect(await screen.findByText(/3 قسيمة · صافي 10,000 EGP \+ 900 USD/)).toBeInTheDocument()
+})
+
+test('department totals: one row per currency, share within its currency', async () => {
+  const row = { department_id: 'd1', name_ar: 'الموبايل', name_en: 'Mobile', overtime_pay: 0, deductions: 0 }
+  const base = { ...row, adjustments: 0, run_status: 'approved' }
+  setup('/hr/payroll?month=2026-11&tab=departments', hrSession, (f) =>
+    f.rpc('payroll_department_totals', {
+      data: [
+        { ...base, employees: 3, gross: 30000, net: 30000, currency: 'EGP' },
+        { ...base, department_id: 'd2', name_ar: 'التصميم', employees: 1, gross: 10000, net: 10000, currency: 'EGP' },
+        { ...base, employees: 1, gross: 1000, net: 1000, currency: 'USD' },
+      ],
+      error: null,
+    }),
+  )
+  const table = await screen.findByRole('table', { name: 'الإجمالي حسب القسم' })
+  expect(within(table).getAllByText('الموبايل')).toHaveLength(2)
+  expect(within(table).getByText('75% EGP')).toBeInTheDocument()
+  expect(within(table).getByText('100% USD')).toBeInTheDocument()
+  expect(screen.getByText('4 موظف · EGP')).toBeInTheDocument()
+})
+
+test('generating a month that has not started: the reason is shown', async () => {
+  const user = userEvent.setup()
+  setup(undefined, hrSession, (f) =>
+    f.rpc('generate_payroll_run', { data: null, error: { code: '22023', message: 'future_month' } }),
+  )
+  const error = vi.spyOn(toast, 'error').mockImplementation(() => 0)
+  await user.click(await screen.findByRole('button', { name: 'إعادة الحساب' }))
+  await waitFor(() => expect(error).toHaveBeenCalledWith('مينفعش تولّد مرتبات شهر لسه مجاش'))
+  error.mockRestore()
 })
