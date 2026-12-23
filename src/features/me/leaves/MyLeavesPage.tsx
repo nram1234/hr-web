@@ -202,7 +202,9 @@ function BalanceTile({ type, bal }: { type: LeaveType; bal: Balance }) {
       <span>
         <b className="num font-display text-xl">{formatNumber(Number(bal.available), lang)}</b>{' '}
         <span className="text-tx3 text-xs">
-          {total > 0 ? t(type.accrual?.daily ? 'webLeaveAccruedOf' : 'webLeaveOf', { n: formatNumber(total, lang) }) : t('webLeaveDaysWord')}
+          {total > 0
+            ? t(type.accrual?.daily ? 'webLeaveAccruedOf' : 'webLeaveOf', { n: formatNumber(total, lang) })
+            : t('webLeaveDaysWord')}
         </span>
       </span>
       {total > 0 && (

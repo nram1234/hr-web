@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { PageHeader, Card } from '@/components/PageHeader'
@@ -15,11 +15,29 @@ import { MonthSwitcher } from '@/components/MonthSwitcher'
 import { Alert } from '@/components/Alert'
 import { toast } from '@/components/Toast'
 import { useMe } from '@/features/session/useMe'
-import { formatDateLong, formatMonth, formatTimeParts, localDateKey, zonedTimeInput, zonedToIso } from '@/lib/format'
+import {
+  formatDateLong,
+  formatMonth,
+  formatNumber,
+  formatTimeParts,
+  localDateKey,
+  zonedTimeInput,
+  zonedToIso,
+} from '@/lib/format'
 import { toAppError } from '@/lib/errors'
 import { usePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
-import { monthRange, summarize, useMyMonth, useSubmitRegularization, type MonthDay } from './api'
+import {
+  isNextDay,
+  monthRange,
+  REG_MAX_DAYS,
+  shiftDate,
+  summarize,
+  tooLong,
+  useMyMonth,
+  useSubmitRegularization,
+  type MonthDay,
+} from './api'
 
 export default function MyAttendancePage() {
   const { t } = useTranslation()
@@ -30,6 +48,7 @@ export default function MyAttendancePage() {
   const [month, setMonth] = useState(thisMonth)
   const q = useMyMonth(month)
   const [reg, setReg] = useState<MonthDay | null>(null)
+  const oldest = shiftDate(localDateKey(new Date(), tz), -REG_MAX_DAYS)
   const hm = (min: number) => {
     const m = Math.max(0, Math.round(min))
     return `${t('commonHoursShort', { n: Math.floor(m / 60) })} ${t('commonMinutesShort', { n: m % 60 })}`
@@ -107,6 +126,10 @@ export default function MyAttendancePage() {
                             />
                             {pending ? (
                               <StatusChip tone="late" size="sm" label={t('webRegPending')} />
+                            ) : (d.needs_regularization || missingOut) && d.work_date < oldest ? (
+                              <span className="text-tx3 text-xs">
+                                {t('webRegExpired', { n: formatNumber(REG_MAX_DAYS, lang) })}
+                              </span>
                             ) : d.needs_regularization || missingOut ? (
                               <Button size="sm" variant="outline" onClick={() => setReg(d)}>
                                 {t('webRegRequest')}
@@ -217,6 +240,7 @@ function RegularizationDialog({ day, tz, onClose }: { day: MonthDay; tz: string;
   const schema = z
     .object({ inTime: z.string(), outTime: z.string(), reason: z.string().trim().min(3, t('commonRequired')) })
     .refine((v) => v.inTime || v.outTime, { path: ['outTime'], message: t('webRegNeedTime') })
+    .refine((v) => !tooLong(v.inTime, v.outTime), { path: ['outTime'], message: t('errRegTooLong') })
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -225,13 +249,20 @@ function RegularizationDialog({ day, tz, onClose }: { day: MonthDay; tz: string;
       reason: '',
     },
   })
+  const [inTime, outTime] = useWatch({ control: form.control, name: ['inTime', 'outTime'] })
   const onSubmit = form.handleSubmit(async (v) => {
-    await submit.mutateAsync({
-      workDate: day.work_date,
-      requestedIn: v.inTime ? zonedToIso(day.work_date, v.inTime, tz) : null,
-      requestedOut: v.outTime ? zonedToIso(day.work_date, v.outTime, tz) : null,
-      reason: v.reason,
-    })
+    try {
+      await submit.mutateAsync({
+        workDate: day.work_date,
+        requestedIn: v.inTime ? zonedToIso(day.work_date, v.inTime, tz) : null,
+        requestedOut: v.outTime
+          ? zonedToIso(isNextDay(v.inTime, v.outTime) ? shiftDate(day.work_date, 1) : day.work_date, v.outTime, tz)
+          : null,
+        reason: v.reason,
+      })
+    } catch {
+      return // shown above the form (submit.error)
+    }
     toast.success(t('webRegSent'))
     onClose()
   })
@@ -244,7 +275,11 @@ function RegularizationDialog({ day, tz, onClose }: { day: MonthDay; tz: string;
           <Field label={t('webRegIn')}>
             <Input type="time" dir="ltr" {...form.register('inTime')} />
           </Field>
-          <Field label={t('webRegOut')} error={form.formState.errors.outTime?.message}>
+          <Field
+            label={t('webRegOut')}
+            hint={isNextDay(inTime, outTime) ? t('webRegNextDay') : undefined}
+            error={form.formState.errors.outTime?.message}
+          >
             <Input type="time" dir="ltr" {...form.register('outTime')} />
           </Field>
         </div>

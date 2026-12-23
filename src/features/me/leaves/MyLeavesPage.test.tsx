@@ -101,9 +101,7 @@ const preview = (over = {}) => ({
   ...over,
 })
 
-function setup(
-  over: { types?: unknown[]; balances?: unknown[]; gender?: string | null } = {},
-) {
+function setup(over: { types?: unknown[]; balances?: unknown[]; gender?: string | null } = {}) {
   const f = createFakeSupabase()
   fake.current = f
   f.table('leave_types', { data: over.types ?? types, error: null })
@@ -273,6 +271,21 @@ const openForm = async () => {
   await userEvent.click(await screen.findByRole('button', { name: /طلب جديد/ }))
   return screen.findByRole('dialog')
 }
+
+test.each([
+  ['executive', 'مسار الموافقة: إنت ← الإدارة العليا'],
+  ['none', 'مسار الموافقة: إنت ← مفيش حد غيرك يقدر يوافق، لازم يتضاف HR أو إدارة عليا'],
+])('approval path of the only HR person: %s', async (step, text) => {
+  const f = setup()
+  f.rpc('leave_request_preview', {
+    data: preview({ conflicts: [], approval_path: [{ step: 'employee' }, { step }] }),
+    error: null,
+  })
+  await userEvent.click(await screen.findByRole('button', { name: /طلب جديد/ }))
+  const dlg = await screen.findByRole('dialog')
+  await fillDates(dlg, '2026-12-24', '2026-12-24')
+  expect(await within(dlg).findByText(text)).toBeInTheDocument()
+})
 
 test('attachment: a refused file replaces nothing silently — the earlier PDF is not sent behind it', async () => {
   const f = setup()

@@ -13,7 +13,7 @@ vi.mock('@/lib/supabase', () => ({
   },
 }))
 import MyAttendancePage from './MyAttendancePage'
-import { summarize } from './api'
+import { isNextDay, shiftDate, summarize, tooLong } from './api'
 
 const month = localDateKey(new Date(), 'Africa/Cairo').slice(0, 7)
 const d1 = `${month}-01`
@@ -59,10 +59,10 @@ const days = [
   },
 ]
 
-function setup() {
+function setup(rows: unknown[] = days) {
   const f = createFakeSupabase()
   fake.current = f
-  f.table('attendance_days', { data: days, error: null })
+  f.table('attendance_days', { data: rows, error: null })
   f.table('attendance_events', { data: [{ work_date: d1 }], error: null })
   f.table('regularization_requests', { data: [], error: null })
   f.table('holidays', { data: [], error: null })
@@ -102,6 +102,71 @@ test('ar: summary, day rows with web badge, correction request payload in tenant
     p_requested_out: `${d2}T15:00:00.000Z`,
     p_reason: 'نسيت أسجّل الانصراف',
   })
+})
+
+test('limits: next morning, 16 hours', () => {
+  expect(shiftDate('2026-12-31', 1)).toBe('2027-01-01')
+  expect(shiftDate('2026-03-01', -1)).toBe('2026-02-28')
+  expect([isNextDay('22:00', '06:00'), isNextDay('09:00', '17:00'), isNextDay('', '06:00')]).toEqual([
+    true,
+    false,
+    false,
+  ])
+  expect([
+    tooLong('06:00', '22:00'),
+    tooLong('06:00', '22:01'),
+    tooLong('22:00', '06:00'),
+    tooLong('09:00', '08:00'),
+  ]).toEqual([false, true, false, true])
+})
+
+const missedOut = (date: string, first_in: string) => ({
+  work_date: date,
+  status: 'present',
+  first_in,
+  last_out: null,
+  worked_minutes: 0,
+  late_minutes: 0,
+  needs_regularization: true,
+})
+
+test('night shift: a check-out before the check-in time is sent as the next morning; over 16 hours is stopped', async () => {
+  const f = setup([missedOut('2026-12-10', '2026-12-10T20:00:00Z')]) // 22:00 in Cairo
+  f.rpc('submit_regularization', { data: null, error: { code: '22023', message: 'regularization_wrong_day' } })
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-23T10:00:00Z') })
+  try {
+    await userEvent.click(await screen.findByRole('button', { name: 'طلب تصحيح' }))
+    const dlg = await screen.findByRole('dialog')
+    const out = within(dlg).getByLabelText('وقت الانصراف')
+    await userEvent.type(within(dlg).getByLabelText('السبب'), 'نسيت أسجّل')
+    await userEvent.type(out, '21:00')
+    await userEvent.click(within(dlg).getByRole('button', { name: 'ابعت الطلب' }))
+    expect(await within(dlg).findByText(/أكتر من 16 ساعة/)).toBeInTheDocument()
+    expect(f.calls.some((c) => c.rpc === 'submit_regularization')).toBe(false)
+    await userEvent.clear(out)
+    await userEvent.type(out, '06:00')
+    expect(await within(dlg).findByText('صباح اليوم اللي بعده')).toBeInTheDocument()
+    await userEvent.click(within(dlg).getByRole('button', { name: 'ابعت الطلب' }))
+    expect(await within(dlg).findByText(/مش تبع اليوم ده/)).toBeInTheDocument()
+    expect(f.calls.find((c) => c.rpc === 'submit_regularization')!.args[0]).toMatchObject({
+      p_work_date: '2026-12-10',
+      p_requested_in: '2026-12-10T20:00:00.000Z',
+      p_requested_out: '2026-12-11T04:00:00.000Z',
+    })
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('a day older than 31 days says so instead of offering a correction', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-23T10:00:00Z') })
+  try {
+    setup([missedOut('2026-11-22', '2026-11-22T07:00:00Z'), missedOut('2026-11-21', '2026-11-21T07:00:00Z')])
+    expect(await screen.findAllByRole('button', { name: 'طلب تصحيح' })).toHaveLength(1)
+    expect(screen.getAllByText('فات ميعاد التصحيح (31 يوم)')).toHaveLength(1)
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 test('en: title, next month disabled on the current month', async () => {

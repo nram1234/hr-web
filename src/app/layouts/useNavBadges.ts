@@ -24,8 +24,8 @@ export function useNavBadges() {
       ])
       if (emp.error) throw emp.error
       if (pending.error) throw pending.error
-      const p = (pending.data ?? {}) as { leaves?: number | null; leaves_waiting_hr?: number | null }
-      return { employees: emp.count ?? 0, leaves: (p.leaves ?? 0) + (p.leaves_waiting_hr ?? 0) }
+      const p = (pending.data ?? {}) as { leaves?: number | null } // already includes the ones waiting for HR
+      return { employees: emp.count ?? 0, leaves: p.leaves ?? 0 }
     },
   })
 }

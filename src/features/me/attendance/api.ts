@@ -68,6 +68,26 @@ export function useMyMonth(month: string) {
   })
 }
 
+/** D23 limits. The server checks them all; here they only save a round trip. */
+export const REG_MAX_DAYS = 31
+const REG_MAX_HOURS = 16
+
+/** yyyy-mm-dd + n days. */
+export function shiftDate(date: string, n: number): string {
+  const d = new Date(`${date}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+/** A check-out at or before the check-in is the next morning (night shift). */
+export const isNextDay = (inTime: string, outTime: string) => !!inTime && !!outTime && outTime <= inTime
+
+export function tooLong(inTime: string, outTime: string): boolean {
+  if (!inTime || !outTime) return false
+  const min = (v: string) => Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5))
+  return min(outTime) - min(inTime) + (isNextDay(inTime, outTime) ? 1440 : 0) > REG_MAX_HOURS * 60
+}
+
 export function useSubmitRegularization() {
   const qc = useQueryClient()
   const s = useSession()

@@ -85,20 +85,24 @@ export function conflictsFor(r: QueueRequest, dept: string | null | undefined, c
   )
 }
 
-/** Pending queue (manager + HR stage) with balances of the request's year, overlaps and people on leave today. */
+/** Pending queue (manager + HR stage), which of them this person may decide (server rule), with balances of the request's year, overlaps and people on leave today. */
 export function useLeaveQueue(today: string) {
   const s = useSession()
   return useQuery({
     queryKey: qk(s.tenantId ?? '', 'leave-queue', today),
     queryFn: async () => {
-      const req = await supabase
-        .from('leave_requests')
-        .select(
-          'id, employee_id, leave_type_id, start_date, end_date, half_day, working_days, reason, attachment_path, status, created_at',
-        )
-        .in('status', ['pending_manager', 'pending_hr'])
-        .order('created_at')
+      const [req, mine] = await Promise.all([
+        supabase
+          .from('leave_requests')
+          .select(
+            'id, employee_id, leave_type_id, start_date, end_date, half_day, working_days, reason, attachment_path, status, created_at',
+          )
+          .in('status', ['pending_manager', 'pending_hr'])
+          .order('created_at'),
+        supabase.rpc('decidable_leave_requests'),
+      ])
       if (req.error) throw req.error
+      if (mine.error) throw mine.error
       const requests = (req.data ?? []) as QueueRequest[]
       const from = [today, ...requests.map((r) => r.start_date)].sort()[0]!
       const to = [today, ...requests.map((r) => r.end_date)].sort().at(-1)!
@@ -128,7 +132,7 @@ export function useLeaveQueue(today: string) {
           .filter((c) => c.status === 'approved' && c.start_date <= today && c.end_date >= today)
           .map((c) => c.employee_id),
       ).size
-      return { requests, calendar, people, balances, onLeaveToday }
+      return { requests, decidable: new Set(mine.data ?? []), calendar, people, balances, onLeaveToday }
     },
   })
 }
@@ -158,7 +162,7 @@ export interface BulkResult {
   skipped: string[]
 }
 
-/** HR stage only: the server skips anything that isn't pending_hr. */
+/** The server decides what the caller may decide (any stage, never their own) and skips the rest. */
 export function useBulkDecide() {
   const s = useSession()
   const qc = useQueryClient()

@@ -162,6 +162,27 @@ test('checked in → the button becomes check out with a worked counter', async 
   expect(screen.getByText('شغّال من')).toBeInTheDocument()
 })
 
+test('check-out while the out-of-zone check-in waits → recorded, hours count after the approval', async () => {
+  const { f } = setup({ events: [{ kind: 'in', result: 'pending_exception', server_time: '2026-12-06T06:30:00Z' }] })
+  f.rpc(
+    'attendance_check',
+    receipt({
+      kind: 'out',
+      day: { status: 'pending', first_in: null, last_out: '2026-12-06T06:42:00Z', worked_minutes: 0, late_minutes: 0 },
+    }),
+  )
+  await userEvent.click(await screen.findByRole('button', { name: 'سجّل انصرافك' }))
+  expect(await screen.findByText('حضورك لسه مستني موافقة، وساعاتك هتتحسب بعدها.')).toBeInTheDocument()
+  expect(checkInCalls(f)[0]).toMatchObject({ p_kind: 'out' })
+})
+
+test('out-of-zone check-out: the message is about the check-out', async () => {
+  const { f } = setup({ events: [{ kind: 'in', result: 'accepted', server_time: '2026-12-06T06:30:00Z' }] })
+  f.rpc('attendance_check', receipt({ kind: 'out', result: 'pending_exception', distance_m: 640 }))
+  await userEvent.click(await screen.findByRole('button', { name: 'سجّل انصرافك' }))
+  expect(await screen.findByText('اتسجّل انصرافك كاستثناء ومستني موافقة مديرك.')).toBeInTheDocument()
+})
+
 test('permission denied → per-browser help, nothing sent', async () => {
   const { f } = setup({ geo: { code: 1 } })
   await userEvent.click(await screen.findByRole('button', { name: 'سجّل حضورك' }))

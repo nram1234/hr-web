@@ -262,12 +262,16 @@ function CheckInPanel({ ctx, now, tz }: { ctx: CheckInContext; now: Date; tz: st
           >
             {where}
             {dist}
+            {/* checked out while the out-of-zone check-in still waits for a decision */}
+            {r.kind === 'out' && r.day && !r.day.first_in && (
+              <span className="block">{t('webReceiptOutInPending')}</span>
+            )}
           </LocationBox>
         )
       if (r.result === 'pending_exception')
         return (
           <LocationBox tone="late" title={t('webReceiptPending')}>
-            {t('webReceiptPendingBody')}
+            {t(r.kind === 'in' ? 'webReceiptPendingBody' : 'webReceiptPendingOutBody')}
           </LocationBox>
         )
       const reason = r.reject_reason ?? ''

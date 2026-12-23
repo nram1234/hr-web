@@ -192,7 +192,7 @@
   "leavesBalanceEntitled": "المستحق",
   "leavesBalancePending": "معلّق",
   "leavesBalanceUsed": "المستخدم",
-  "leavesBulkDone": "اتخذ قرار في {{done}} طلب، واتساب {{skipped}}",
+  "leavesBulkDone": "اتاخد قرار في {{done}} طلب، و{{skipped}} ما اتغيّرش",
   "leavesCalendar": "تقويم {{month}}",
   "leavesCalendarLegend": "عدد اللي في إجازة",
   "leavesColBalance": "الرصيد",
@@ -210,7 +210,6 @@
   "leavesOnLeaveCount": "{{n}} في إجازة",
   "leavesRejectSelected": "رفض المحدد",
   "leavesSelected": "{{n}} متحددين",
-  "leavesSelectedHint": "· وافق عليهم المدير المباشر",
   "leavesSubtitle": "{{pending}} طلب مستني · {{today}} في إجازة النهارده",
   "leavesTabBalances": "الأرصدة",
   "leavesTabHolidays": "العطلات",
@@ -489,7 +488,7 @@
   "statusNotYet": "لسه مسجّلش",
   "statusOnTime": "في الموعد",
   "statusOutOfZone": "خارج الدائرة",
-  "statusPendingHr": "بعد المدير · مستني HR",
+  "statusPendingHr": "مستني HR",
   "statusPendingManager": "عند المدير",
   "statusPresent": "حاضر",
   "statusRejected": "مرفوض",
@@ -499,5 +498,7 @@
   "workTypeField": "ميداني",
   "workTypeHybrid": "هجين",
   "workTypeOffice": "مكتبي",
-  "workTypeRemote": "عن بعد"
+  "workTypeRemote": "عن بعد",
+  "leavesSelectedAtManager": "· {{n}} لسه عند المدير",
+  "leavesFinalOverManager": "{{n}} من المحدد لسه عند المدير المباشر. قرارك نهائي ومش هيستنى رأيه."
 }

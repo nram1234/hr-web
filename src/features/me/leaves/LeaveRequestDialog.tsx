@@ -23,6 +23,8 @@ import {
   type Preview,
 } from './api'
 
+const PATH_END = { hr: 'webLeavePathHr', executive: 'webLeavePathExecutive', none: 'webLeavePathNone' } as const
+
 export function LeaveRequestDialog({
   types,
   balances,
@@ -192,7 +194,7 @@ export function LeaveRequestDialog({
                   ? t('webLeavePathYou')
                   : s.step === 'manager'
                     ? t('webLeavePathManager', { name: pick(lang, s.full_name_ar ?? '', s.full_name_en) })
-                    : t('webLeavePathHr'),
+                    : t(PATH_END[s.step]),
               )
               .join(lang === 'ar' ? ' ← ' : ' → ')}
           </p>

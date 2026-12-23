@@ -310,7 +310,7 @@
   "webSitePicker": "الموقع",
   "webSelectAll": "تحديد الكل",
   "webSelect": "تحديد",
-  "webLeaveStageHr": "بعد المدير · مستني HR",
+  "webLeaveStageHr": "مستني HR",
   "webLeaveStageManager": "عند المدير",
   "commonSaved": "اتحفظ",
   "commonDeleted": "اتمسح",
@@ -411,5 +411,16 @@
   "webCheckInFailed": "مقدرناش نتأكد إن تسجيلك وصل",
   "webCheckInFailedBody": "دوس الزرار تاني. لو التسجيل الأول وصل، مش هيتسجّل مرتين.",
   "webEmpNotFound": "الموظف ده مش موجود",
-  "webEmpNotFoundBody": "اللينك غلط، أو الموظف مش في شركتك."
+  "webEmpNotFoundBody": "اللينك غلط، أو الموظف مش في شركتك.",
+  "webLeavePathExecutive": "الإدارة العليا",
+  "webLeavePathNone": "مفيش حد غيرك يقدر يوافق، لازم يتضاف HR أو إدارة عليا",
+  "webRegNextDay": "صباح اليوم اللي بعده",
+  "webRegExpired": "فات ميعاد التصحيح ({{n}} يوم)",
+  "errRegTooOld": "التصحيح متاح لآخر 31 يوم بس.",
+  "errRegFutureTime": "الوقت ده لسه ما جاش.",
+  "errRegWrongDay": "الوقت ده مش تبع اليوم ده ولا ورديته.",
+  "errRegOutBeforeIn": "وقت الانصراف لازم يكون بعد وقت الحضور.",
+  "errRegTooLong": "المدة بين الحضور والانصراف أكتر من 16 ساعة.",
+  "webReceiptPendingOutBody": "اتسجّل انصرافك كاستثناء ومستني موافقة مديرك.",
+  "webReceiptOutInPending": "حضورك لسه مستني موافقة، وساعاتك هتتحسب بعدها."
 }

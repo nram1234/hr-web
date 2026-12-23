@@ -66,7 +66,7 @@ export interface Preview {
   requires_attachment: boolean
   conflicts: (PersonRef & { start_date: string; end_date: string; status: string })[]
   team: { size: number; min_present: number; min_presence: number | null; ok: boolean } | null
-  approval_path: (PersonRef & { step: 'employee' | 'manager' | 'hr' })[]
+  approval_path: (PersonRef & { step: 'employee' | 'manager' | 'hr' | 'executive' | 'none' })[]
   errors: string[]
   can_submit: boolean
 }

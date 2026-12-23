@@ -2756,6 +2756,12 @@ export type Database = {
         { Args: { p_cycle: string | null; p_employee: string | null; p_final_total: number | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["evaluation_results"]["Row"] }
       cancel_leave_request:
         { Args: { p_request: string | null }; Returns: Database["public"]["Tables"]["leave_requests"]["Row"] }
+      decidable_exceptions:
+        { Args: never; Returns: string[] }
+      decidable_leave_requests:
+        { Args: never; Returns: string[] }
+      decidable_regularizations:
+        { Args: never; Returns: string[] }
       decide_attendance_exception:
         { Args: { p_event: string | null; p_approve: boolean | null; p_note?: string | null }; Returns: Json }
       decide_leave_request:

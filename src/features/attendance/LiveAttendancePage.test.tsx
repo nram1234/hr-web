@@ -223,6 +223,7 @@ test('regularizations: approve with optional note, reject needs a note → decid
       ],
       error: null,
     })
+    f.rpc('decidable_regularizations', { data: ['r1'], error: null })
     f.rpc('decide_regularization', { data: {}, error: null })
   })
   expect(await screen.findByText(/نسيت أسجل/)).toBeInTheDocument()
@@ -261,6 +262,7 @@ test('exceptions: out-of-zone web check-in → approve → decide_attendance_exc
       ],
       error: null,
     })
+    f.rpc('decidable_exceptions', { data: ['x1'], error: null })
     f.rpc('decide_attendance_exception', { data: {}, error: null })
   })
   expect(await screen.findByText(/عند العميل/)).toBeInTheDocument()
@@ -289,7 +291,7 @@ test('English: LTR copy and names', async () => {
   expect(screen.getByRole('tab', { name: /Live/ })).toHaveAttribute('aria-selected', 'true')
 })
 
-test('exceptions: a read-only executive sees the list without decisions, except for direct reports', async () => {
+test('exceptions: buttons only on what the server lets this person decide (not their own — D22)', async () => {
   const f = createFakeSupabase()
   fake.current = f
   const x = (id: string, employee_id: string) => ({
@@ -305,11 +307,12 @@ test('exceptions: a read-only executive sees the list without decisions, except 
   f.table('site_list', { data: SITES, error: null })
   f.table('attendance_events', { data: [x('x1', 'e2'), x('x2', 'e3')], error: null })
   f.table('employee_directory', {
-    data: PEOPLE.map((p) => ({ ...p, manager_id: p.id === 'e3' ? 'e-x' : 'm9' })),
+    data: PEOPLE,
     error: null,
   })
+  f.rpc('decidable_exceptions', { data: ['x2'], error: null })
   renderWithProviders(<LiveAttendancePage />, {
-    session: { ...hrSession, employeeId: 'e-x', roles: ['employee', 'executive'] },
+    session: { ...hrSession, employeeId: 'e2' },
     path: '/hr/attendance?tab=exceptions',
     routes: [{ path: '/hr/attendance', element: <LiveAttendancePage /> }],
   })

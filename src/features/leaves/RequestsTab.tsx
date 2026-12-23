@@ -54,7 +54,6 @@ function RequestsCard({ queue }: { queue: Queue }) {
   const { t } = useTranslation()
   const { lang } = usePreferences()
   const session = useSession()
-  const readOnly = isReadOnly(session)
   const types = useLeaveTypes()
   const org = useOrgFilters()
   const bulk = useBulkDecide()
@@ -69,9 +68,12 @@ function RequestsCard({ queue }: { queue: Queue }) {
     [org.data, lang],
   )
   const q = queue.data
-  // Only HR-stage requests can be picked; drop stale ids after a refetch.
-  const selectable = new Set((q?.requests ?? []).filter((r) => r.status === 'pending_hr').map((r) => r.id))
-  const selected = Object.keys(selection).filter((id) => selection[id] && selectable.has(id))
+  // The server says which requests this person may decide (never their own); drop stale ids after a refetch.
+  const canDecide = (r: QueueRequest) => q?.decidable.has(r.id) ?? false
+  const selected = (q?.requests ?? []).filter((r) => selection[r.id] && canDecide(r))
+  const atManager = selected.filter((r) => r.status === 'pending_manager').length
+  // An executive only gets the checkboxes when a request needs them (HR's own leave, no other HR).
+  const readOnly = isReadOnly(session) && !q?.decidable.size
   const n1 = (v: number) => formatNumber(v, lang, { maximumFractionDigits: 2 })
   const arrow = lang === 'ar' ? '←' : '→'
   const dates = (r: QueueRequest) =>
@@ -192,7 +194,7 @@ function RequestsCard({ queue }: { queue: Queue }) {
 
   const run = async (approve: boolean, note: string) => {
     try {
-      const r = await bulk.mutateAsync({ ids: selected, approve, note })
+      const r = await bulk.mutateAsync({ ids: selected.map((r) => r.id), approve, note })
       setSelection({})
       toast.success(
         t('leavesBulkDone', {
@@ -211,7 +213,9 @@ function RequestsCard({ queue }: { queue: Queue }) {
         <div className="border-bd flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5">
           <span className="text-sm" aria-live="polite">
             <b className="font-semibold">{t('leavesSelected', { n: formatNumber(selected.length, lang) })}</b>{' '}
-            <span className="text-tx2">{t('leavesSelectedHint')}</span>
+            {atManager > 0 && (
+              <span className="text-tx2">{t('leavesSelectedAtManager', { n: formatNumber(atManager, lang) })}</span>
+            )}
           </span>
           <span className="flex gap-2">
             <Button variant="outline" size="sm" disabled={!selected.length} onClick={() => setOpen('reject')}>
@@ -236,7 +240,7 @@ function RequestsCard({ queue }: { queue: Queue }) {
                 rowId={(r) => r.id}
                 selection={readOnly ? undefined : selection}
                 onSelectionChange={readOnly ? undefined : setSelection}
-                canSelect={(r) => r.status === 'pending_hr'}
+                canSelect={canDecide}
               />
             )
           }
@@ -246,7 +250,12 @@ function RequestsCard({ queue }: { queue: Queue }) {
         open={open !== null}
         onOpenChange={(o) => !o && setOpen(null)}
         title={t(open === 'reject' ? 'leavesRejectSelected' : 'leavesApproveSelected')}
-        body={t('leavesSelected', { n: formatNumber(selected.length, lang) })}
+        body={
+          <>
+            <p>{t('leavesSelected', { n: formatNumber(selected.length, lang) })}</p>
+            {atManager > 0 && <p>{t('leavesFinalOverManager', { n: formatNumber(atManager, lang) })}</p>}
+          </>
+        }
         confirmLabel={t(open === 'reject' ? 'commonReject' : 'commonApprove')}
         note={open === 'reject' ? 'required' : 'optional'}
         danger={open === 'reject'}

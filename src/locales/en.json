@@ -310,7 +310,7 @@
   "webSitePicker": "Site",
   "webSelectAll": "Select all",
   "webSelect": "Select",
-  "webLeaveStageHr": "Manager approved · awaiting HR",
+  "webLeaveStageHr": "Waiting for HR",
   "webLeaveStageManager": "With the manager",
   "commonSaved": "Saved",
   "commonDeleted": "Deleted",
@@ -411,5 +411,16 @@
   "webCheckInFailed": "We couldn't confirm your check",
   "webCheckInFailedBody": "Press the button again. If the first one arrived, it won't be recorded twice.",
   "webEmpNotFound": "Employee not found",
-  "webEmpNotFoundBody": "The link is wrong, or this person isn't in your company."
+  "webEmpNotFoundBody": "The link is wrong, or this person isn't in your company.",
+  "webLeavePathExecutive": "Executive management",
+  "webLeavePathNone": "nobody else can approve; another HR person or an executive has to be added",
+  "webRegNextDay": "The next morning",
+  "webRegExpired": "Too late to correct ({{n}} days)",
+  "errRegTooOld": "Corrections are only possible for the last 31 days.",
+  "errRegFutureTime": "That time hasn't come yet.",
+  "errRegWrongDay": "That time doesn't belong to this day or its shift.",
+  "errRegOutBeforeIn": "Check-out must be after check-in.",
+  "errRegTooLong": "More than 16 hours between check-in and check-out.",
+  "webReceiptPendingOutBody": "Your check-out was recorded as an exception and is waiting for your manager.",
+  "webReceiptOutInPending": "Your check-in is still waiting for approval. Your hours count once it's approved."
 }

@@ -326,7 +326,7 @@ function PendingCard({ p }: { p: Pending }) {
   const { t } = useTranslation()
   const { lang } = usePreferences()
   const rows = [
-    { key: 'overviewPendingLeaves', n: (p.leaves ?? 0) + (p.leaves_waiting_hr ?? 0), to: `${ROUTES.hr}/leaves` },
+    { key: 'overviewPendingLeaves', n: p.leaves ?? 0, to: `${ROUTES.hr}/leaves` },
     {
       key: 'overviewPendingRegularizations',
       n: p.regularizations ?? 0,

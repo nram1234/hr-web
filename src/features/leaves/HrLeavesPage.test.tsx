@@ -144,6 +144,7 @@ function setup(path = '/hr/leaves', session = hrSession, before?: (f: FakeSupaba
     ],
     error: null,
   })
+  f.rpc('decidable_leave_requests', { data: ['q1', 'q2', 'q3'], error: null })
   before?.(f)
   const r = renderWithProviders(<HrLeavesPage />, {
     session,
@@ -170,33 +171,36 @@ test('helpers: same-department conflicts, people on leave per day', () => {
   expect([counts.get(d(1)), counts.get(d(3)), counts.get(d(4)), counts.get(d(5))]).toEqual([1, 2, 1, 0])
 })
 
-test('requests: subtitle, rows with type · days, balance after, path, conflict note; manager-stage rows not selectable', async () => {
-  setup()
+test('requests: subtitle, rows with type · days, balance after, path, conflict note; only rows the server allows are selectable', async () => {
+  // Hoda's request is the signed-in HR person's own
+  setup('/hr/leaves', hrSession, (f) => f.rpc('decidable_leave_requests', { data: ['q1', 'q3'], error: null }))
   expect(await screen.findByText('3 طلب مستني · 1 في إجازة النهارده')).toBeInTheDocument()
   const table = await screen.findByRole('table', { name: 'الطلبات' })
   const ahmed = within(table).getByText('أحمد سمير').closest('tr')!
   expect(within(ahmed).getByText('الموبايل')).toBeInTheDocument()
   expect(within(ahmed).getByText('سنوية · 3 يوم')).toBeInTheDocument()
   expect(within(ahmed).getByText('14 ← 11')).toBeInTheDocument()
-  expect(within(ahmed).getByText('بعد المدير · مستني HR')).toBeInTheDocument()
+  expect(within(ahmed).getByText('مستني HR')).toBeInTheDocument()
   expect(within(ahmed).getByText(/تعارض مع سارة محمود/)).toBeInTheDocument()
   const hoda = within(table).getByText('هدى نبيل').closest('tr')!
   expect(within(hoda).getByText('تقرير طبي · مرفق')).toBeInTheDocument()
   const sherif = within(table).getByText('شريف عماد').closest('tr')!
   expect(within(sherif).getByText('عند المدير')).toBeInTheDocument()
-  expect(within(sherif).getByRole('checkbox')).toBeDisabled()
+  expect(within(sherif).getByRole('checkbox')).toBeEnabled()
+  expect(within(hoda).getByRole('checkbox')).toBeDisabled()
   expect(within(ahmed).getByRole('checkbox')).toBeEnabled()
 })
 
-test('bulk: select all picks HR-stage only → approve → hr_bulk_decide_leaves; reject needs a note', async () => {
+test('bulk: every stage → approve says the manager is skipped → hr_bulk_decide_leaves; reject needs a note', async () => {
   const user = userEvent.setup()
   const { f } = setup('/hr/leaves', hrSession, (f) =>
-    f.rpc('hr_bulk_decide_leaves', { data: { decided: ['q1', 'q2'], skipped: [] }, error: null }),
+    f.rpc('hr_bulk_decide_leaves', { data: { decided: ['q1', 'q2', 'q3'], skipped: [] }, error: null }),
   )
   await screen.findByRole('table', { name: 'الطلبات' })
   expect(screen.getByRole('button', { name: 'اعتماد المحدد' })).toBeDisabled()
   await user.click(screen.getByRole('checkbox', { name: 'تحديد الكل' }))
-  expect(screen.getByText('2 متحددين')).toBeInTheDocument()
+  expect(screen.getByText('3 متحددين')).toBeInTheDocument()
+  expect(screen.getByText('· 1 لسه عند المدير')).toBeInTheDocument()
   // reject: note required
   await user.click(screen.getByRole('button', { name: 'رفض' }))
   let dlg = await screen.findByRole('dialog')
@@ -206,11 +210,12 @@ test('bulk: select all picks HR-stage only → approve → hr_bulk_decide_leaves
   // approve
   await user.click(screen.getByRole('button', { name: 'اعتماد المحدد' }))
   dlg = await screen.findByRole('dialog')
+  expect(within(dlg).getByText(/1 من المحدد لسه عند المدير المباشر/)).toBeInTheDocument()
   await user.click(within(dlg).getByRole('button', { name: 'موافقة' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   const call = f.calls.find((c) => c.rpc === 'hr_bulk_decide_leaves')!.args[0] as Record<string, unknown>
   expect(call).toMatchObject({ p_approve: true, p_note: null })
-  expect([...(call.p_requests as string[])].sort()).toEqual(['q1', 'q2'])
+  expect([...(call.p_requests as string[])].sort()).toEqual(['q1', 'q2', 'q3'])
 })
 
 test('calendar heatmap (approved only, asked of the server) + upcoming holidays (past ones hidden)', async () => {
@@ -276,10 +281,29 @@ test('policies tab goes to Settings → leave policies', async () => {
 })
 
 test('read-only role: no selection, no bulk bar, no adjust', async () => {
-  setup('/hr/leaves', { ...hrSession, roles: ['employee', 'executive'] })
+  setup('/hr/leaves', { ...hrSession, roles: ['employee', 'executive'] }, (f) =>
+    f.rpc('decidable_leave_requests', { data: [], error: null }),
+  )
   await screen.findByRole('table', { name: 'الطلبات' })
   expect(screen.queryByRole('checkbox')).toBeNull()
   expect(screen.queryByRole('button', { name: 'اعتماد المحدد' })).toBeNull()
+})
+
+test('executive standing in for a sole HR person can decide only that request (D22)', async () => {
+  const user = userEvent.setup()
+  const { f } = setup('/hr/leaves', { ...hrSession, roles: ['employee', 'executive'] }, (f) => {
+    f.rpc('decidable_leave_requests', { data: ['q1'], error: null })
+    f.rpc('hr_bulk_decide_leaves', { data: { decided: ['q1'], skipped: [] }, error: null })
+  })
+  await screen.findByRole('table', { name: 'الطلبات' })
+  await user.click(screen.getByRole('checkbox', { name: 'تحديد الكل' }))
+  expect(screen.getByText('1 متحددين')).toBeInTheDocument()
+  expect(screen.queryByText(/لسه عند المدير/)).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'اعتماد المحدد' }))
+  await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'موافقة' }))
+  await waitFor(() =>
+    expect(f.calls.find((c) => c.rpc === 'hr_bulk_decide_leaves')?.args[0]).toMatchObject({ p_requests: ['q1'] }),
+  )
 })
 
 test('English', async () => {

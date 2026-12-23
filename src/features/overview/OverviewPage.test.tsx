@@ -86,7 +86,8 @@ test('real tenant_today (weekend): hero, weekend line, branches, alerts, pending
   expect(screen.getByText('إسلام فتحي غاب 3 أيام في آخر 10 أيام عمل.')).toBeInTheDocument()
   expect(screen.getByText('طلب تغيير جهاز')).toBeInTheDocument()
   const leaves = screen.getByRole('link', { name: /طلبات إجازة/ })
-  expect(leaves).toHaveTextContent(String(real.pending.leaves + (real.pending.leaves_waiting_hr ?? 0)))
+  // `leaves` already includes leaves_waiting_hr
+  expect(leaves).toHaveTextContent(new RegExp(`(^|\\D)${real.pending.leaves}(\\D|$)`))
   expect(screen.getByRole('link', { name: /أجهزة مستنية موافقة/ })).toBeInTheDocument()
   expect(await screen.findByText(/في آخر \d+ يوم عمل: متوسط/)).toBeInTheDocument()
 })

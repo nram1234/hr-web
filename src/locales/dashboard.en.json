@@ -210,7 +210,6 @@
   "leavesOnLeaveCount": "{{n}} on leave",
   "leavesRejectSelected": "Reject selected",
   "leavesSelected": "{{n}} selected",
-  "leavesSelectedHint": "· approved by their manager",
   "leavesSubtitle": "{{pending}} requests waiting · {{today}} on leave today",
   "leavesTabBalances": "Balances",
   "leavesTabHolidays": "Holidays",
@@ -489,7 +488,7 @@
   "statusNotYet": "Not checked in",
   "statusOnTime": "On time",
   "statusOutOfZone": "Out of zone",
-  "statusPendingHr": "Manager approved · awaiting HR",
+  "statusPendingHr": "Waiting for HR",
   "statusPendingManager": "With manager",
   "statusPresent": "Present",
   "statusRejected": "Rejected",
@@ -499,5 +498,7 @@
   "workTypeField": "Field",
   "workTypeHybrid": "Hybrid",
   "workTypeOffice": "Office",
-  "workTypeRemote": "Remote"
+  "workTypeRemote": "Remote",
+  "leavesSelectedAtManager": "· {{n}} still with their manager",
+  "leavesFinalOverManager": "{{n}} of these are still with the direct manager. Your decision is final and won't wait for theirs."
 }

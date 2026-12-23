@@ -9,9 +9,7 @@ import { ChannelBadge, StatusChip } from '@/components/StatusChip'
 import { EmptyState, QueryState } from '@/components/States'
 import { toast } from '@/components/Toast'
 import { Button } from '@/components/ui/button'
-import { useSession } from '@/features/auth/AuthProvider'
 import { pick } from '@/features/session/useMe'
-import { isHr } from '@/lib/auth'
 import { toAppError } from '@/lib/errors'
 import { formatDateLong, formatNumber, formatTime } from '@/lib/format'
 import { usePreferences } from '@/lib/preferences'
@@ -154,13 +152,6 @@ function DecideButtons({ onDecide, who }: { onDecide: (approve: boolean) => void
   )
 }
 
-/** Mirrors the server: HR decides for everyone, anyone else only for their direct reports (executives are read-only). */
-function useCanDecide() {
-  const s = useSession()
-  return (people: Map<string, Person>, id: string) =>
-    isHr(s) || (!!s.employeeId && people.get(id)?.manager_id === s.employeeId)
-}
-
 const personName = (people: Map<string, Person>, id: string, lang: string) => {
   const p = people.get(id)
   return pick(lang, p?.full_name_ar, p?.full_name_en) || '—'
@@ -170,13 +161,12 @@ export function RegularizationsTab({ timeZone }: { timeZone: string }) {
   const { t } = useTranslation()
   const { lang } = usePreferences()
   const q = useRegularizations()
-  const canDecide = useCanDecide()
   const [decision, setDecision] = useState<Decision>(null)
   const time = (v: string | null) => (v ? formatTime(v, lang, timeZone) : '—')
   return (
     <Card title={t('attendanceTabRegularizations')}>
       <QueryState query={q}>
-        {({ rows, people }) =>
+        {({ rows, people, decidable }) =>
           rows.length === 0 ? (
             <EmptyState title={t('attendanceNoRegularizations')} />
           ) : (
@@ -201,7 +191,7 @@ export function RegularizationsTab({ timeZone }: { timeZone: string }) {
                         {t('commonReason')}: {r.reason}
                       </span>
                     </div>
-                    {canDecide(people, r.employee_id) && (
+                    {decidable.has(r.id) && (
                       <DecideButtons who={who} onDecide={(approve) => setDecision({ id: r.id, approve, summary })} />
                     )}
                   </li>
@@ -220,13 +210,12 @@ export function ExceptionsTab({ timeZone, sites }: { timeZone: string; sites: Si
   const { t } = useTranslation()
   const { lang } = usePreferences()
   const q = useExceptions()
-  const canDecide = useCanDecide()
   const [decision, setDecision] = useState<Decision>(null)
   const siteName = useMemo(() => new Map(sites.map((s) => [s.id, pick(lang, s.name_ar, s.name_en)])), [sites, lang])
   return (
     <Card title={t('attendanceTabExceptions')}>
       <QueryState query={q}>
-        {({ rows, people }) =>
+        {({ rows, people, decidable }) =>
           rows.length === 0 ? (
             <EmptyState title={t('attendanceNoExceptions')} />
           ) : (
@@ -256,7 +245,7 @@ export function ExceptionsTab({ timeZone, sites }: { timeZone: string; sites: Si
                         </span>
                       )}
                     </div>
-                    {canDecide(people, e.employee_id) && (
+                    {decidable.has(e.id) && (
                       <DecideButtons who={who} onDecide={(approve) => setDecision({ id: e.id, approve, summary })} />
                     )}
                   </li>

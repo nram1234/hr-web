@@ -268,19 +268,24 @@ export interface RegRow {
   created_at: string
 }
 
+/** Open corrections. `decidable` = the ones this person may decide (server rule: never their own, D22). */
 export function useRegularizations() {
   const s = useSession()
   return useQuery({
     queryKey: qk(s.tenantId ?? '', 'attendance-regularizations'),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('regularization_requests')
-        .select('id, employee_id, work_date, requested_in, requested_out, reason, status, created_at')
-        .in('status', ['pending_manager', 'pending_hr'])
-        .order('created_at')
-      if (error) throw error
-      const rows = (data ?? []) as RegRow[]
-      return { rows, people: await peopleOf(rows.map((r) => r.employee_id)) }
+      const [list, mine] = await Promise.all([
+        supabase
+          .from('regularization_requests')
+          .select('id, employee_id, work_date, requested_in, requested_out, reason, status, created_at')
+          .in('status', ['pending_manager', 'pending_hr'])
+          .order('created_at'),
+        supabase.rpc('decidable_regularizations'),
+      ])
+      if (list.error) throw list.error
+      if (mine.error) throw mine.error
+      const rows = (list.data ?? []) as RegRow[]
+      return { rows, decidable: new Set(mine.data ?? []), people: await peopleOf(rows.map((r) => r.employee_id)) }
     },
   })
 }
@@ -296,19 +301,24 @@ export interface ExceptionRow {
   channel: string
 }
 
+/** Out-of-zone attempts waiting for a decision. `decidable` as above. */
 export function useExceptions() {
   const s = useSession()
   return useQuery({
     queryKey: qk(s.tenantId ?? '', 'attendance-exceptions'),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('attendance_events')
-        .select('id, employee_id, kind, server_time, distance_m, site_id, exception_reason, channel')
-        .eq('result', 'pending_exception')
-        .order('server_time')
-      if (error) throw error
-      const rows = (data ?? []) as ExceptionRow[]
-      return { rows, people: await peopleOf(rows.map((r) => r.employee_id)) }
+      const [list, mine] = await Promise.all([
+        supabase
+          .from('attendance_events')
+          .select('id, employee_id, kind, server_time, distance_m, site_id, exception_reason, channel')
+          .eq('result', 'pending_exception')
+          .order('server_time'),
+        supabase.rpc('decidable_exceptions'),
+      ])
+      if (list.error) throw list.error
+      if (mine.error) throw mine.error
+      const rows = (list.data ?? []) as ExceptionRow[]
+      return { rows, decidable: new Set(mine.data ?? []), people: await peopleOf(rows.map((r) => r.employee_id)) }
     },
   })
 }
