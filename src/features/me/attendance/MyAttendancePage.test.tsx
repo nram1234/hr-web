@@ -79,6 +79,25 @@ test('summarize counts statuses and worked minutes', () => {
   expect(summarize(days as never)).toMatchObject({ present: 1, late: 1, absent: 0, worked: 493 })
 })
 
+test('summarize: half-day leave counts as halves (worked, late, missed, still to come)', () => {
+  const d = (over: object) => ({
+    ...days[0]!,
+    status: 'half_day',
+    half_leave: true,
+    first_in: null,
+    late_minutes: 0,
+    ...over,
+  })
+  const s = summarize([
+    d({ first_in: '2026-12-01T11:00:00Z' }),
+    d({ first_in: '2026-12-01T11:00:00Z', late_minutes: 40 }),
+    d({ status: 'absent' }),
+    d({}),
+    d({ status: 'absent', half_leave: false }),
+  ] as never)
+  expect(s).toMatchObject({ present: 0.5, late: 0.5, absent: 1.5, leave: 2 })
+})
+
 test('ar: summary, day rows with web badge, correction request payload in tenant time', async () => {
   const f = setup()
   expect(await screen.findByRole('heading', { name: 'سجل الحضور' })).toBeInTheDocument()

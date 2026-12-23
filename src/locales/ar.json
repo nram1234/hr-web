@@ -436,5 +436,7 @@
   "webLeaveStartedHint": "بدأت. لو عايز تلغيها كلّم الـ HR.",
   "errLeaveAlreadyStarted": "الإجازة بدأت خلاص. كلّم الـ HR يلغيها.",
   "errLeaveNotApproved": "الإجازة دي ما بقتش متوافق عليها. حدّث الصفحة.",
-  "errReasonRequired": "اكتب السبب الأول."
+  "errReasonRequired": "اكتب السبب الأول.",
+  "webHalfAbsent": "غياب نص يوم",
+  "webHalfLate": "نص يوم · متأخر {{m}}"
 }

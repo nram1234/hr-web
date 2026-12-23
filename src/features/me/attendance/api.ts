@@ -6,6 +6,8 @@ import { qk } from '@/lib/queryClient'
 export interface MonthDay {
   work_date: string
   status: string
+  /** half of the day is an approved leave; the status covers the other half */
+  half_leave: boolean
   first_in: string | null
   last_out: string | null
   worked_minutes: number
@@ -36,7 +38,9 @@ export function useMyMonth(month: string) {
       const [days, ev, regs, hol] = await Promise.all([
         supabase
           .from('attendance_days')
-          .select('work_date, status, first_in, last_out, worked_minutes, late_minutes, needs_regularization')
+          .select(
+            'work_date, status, half_leave, first_in, last_out, worked_minutes, late_minutes, needs_regularization',
+          )
           .eq('employee_id', emp)
           .gte('work_date', from)
           .lte('work_date', to)
@@ -113,12 +117,13 @@ export function useSubmitRegularization() {
 
 /** Summary tiles for the month. */
 export function summarize(days: MonthDay[]) {
-  const count = (st: string[]) => days.filter((d) => st.includes(d.status)).length
+  const count = (is: (d: MonthDay) => boolean) => days.filter(is).reduce((s, d) => s + (d.half_leave ? 0.5 : 1), 0)
+  const half = (d: MonthDay) => d.status === 'half_day' && !!d.first_in
   return {
-    present: count(['present', 'remote', 'field']),
-    late: count(['late']),
-    absent: count(['absent']),
-    leave: count(['leave', 'half_day']),
+    present: count((d) => ['present', 'remote', 'field'].includes(d.status) || (half(d) && !d.late_minutes)),
+    late: count((d) => d.status === 'late' || (half(d) && d.late_minutes > 0)),
+    absent: count((d) => d.status === 'absent'),
+    leave: count((d) => d.status === 'leave' || d.half_leave),
     worked: days.reduce((s, d) => s + d.worked_minutes, 0),
   }
 }

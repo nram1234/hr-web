@@ -195,6 +195,9 @@ export interface MonthRow {
 interface DayLite {
   employee_id: string
   status: string
+  /** half of the day is an approved leave; the status covers the other half */
+  half_leave: boolean
+  first_in: string | null
   late_minutes: number
   worked_minutes: number
   overtime_minutes: number
@@ -218,9 +221,11 @@ export function summarizeMonth(days: DayLite[]): MonthRow[] {
       }
       rows.set(d.employee_id, r)
     }
-    if (['present', 'late', 'remote', 'field'].includes(d.status)) r.present++
-    else if (d.status === 'absent') r.absent++
-    else if (d.status === 'leave' || d.status === 'half_day') r.leave++
+    const part = d.half_leave ? 0.5 : 1
+    if (['present', 'late', 'remote', 'field'].includes(d.status) || (d.status === 'half_day' && d.first_in))
+      r.present += part
+    else if (d.status === 'absent') r.absent += part
+    if (d.status === 'leave' || d.half_leave) r.leave += part
     if (d.late_minutes > 0) r.lateDays++
     r.lateMinutes += d.late_minutes
     r.worked += d.worked_minutes
@@ -240,7 +245,7 @@ export function useMonthlyLog(month: string) {
       for (let offset = 0; ; offset += 1000) {
         const { data, error } = await supabase
           .from('attendance_days')
-          .select('employee_id, status, late_minutes, worked_minutes, overtime_minutes')
+          .select('employee_id, status, half_leave, first_in, late_minutes, worked_minutes, overtime_minutes')
           .gte('work_date', from)
           .lte('work_date', to)
           .order('work_date')

@@ -121,7 +121,11 @@ export default function MyAttendancePage() {
                               label={
                                 d.status === 'late' && d.late_minutes
                                   ? `${t('statusLate')} ${t('commonMinutesShort', { n: d.late_minutes })}`
-                                  : undefined
+                                  : d.status === 'absent' && d.half_leave
+                                    ? t('webHalfAbsent')
+                                    : d.status === 'half_day' && d.late_minutes
+                                      ? t('webHalfLate', { m: t('commonMinutesShort', { n: d.late_minutes }) })
+                                      : undefined
                               }
                             />
                             {pending ? (

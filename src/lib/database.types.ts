@@ -26,6 +26,7 @@ export type Database = {
           note: string | null
           created_at: string
           updated_at: string
+          half_leave: boolean
         }
         Insert: {
           id?: string
@@ -46,6 +47,7 @@ export type Database = {
           note?: string | null
           created_at?: string
           updated_at?: string
+          half_leave?: boolean
         }
         Update: {
           id?: string
@@ -66,6 +68,7 @@ export type Database = {
           note?: string | null
           created_at?: string
           updated_at?: string
+          half_leave?: boolean
         }
         Relationships: [
           {

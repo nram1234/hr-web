@@ -436,5 +436,7 @@
   "webLeaveStartedHint": "Started. Ask HR if it needs to be cancelled.",
   "errLeaveAlreadyStarted": "This leave has already started. Ask HR to cancel it.",
   "errLeaveNotApproved": "This leave is no longer approved. Refresh the page.",
-  "errReasonRequired": "Enter a reason first."
+  "errReasonRequired": "Enter a reason first.",
+  "webHalfAbsent": "Absent half a day",
+  "webHalfLate": "Half day · {{m}} late"
 }
