@@ -8,6 +8,7 @@ import {
   formatTime,
   formatTimeParts,
   localDateKey,
+  monthParam,
 } from './format'
 
 const ARABIC_INDIC = /[٠-٩۰-۹]/
@@ -77,4 +78,10 @@ test('tenant wall time → instant and back', () => {
   expect(zonedTimeInput('2026-12-03T06:30:00Z', 'Africa/Cairo')).toBe('08:30')
   expect(formatMonth('2026-12', 'ar')).toContain('ديسمبر')
   expect(formatMonth('2026-12', 'en')).toBe('December 2026')
+})
+
+test('monthParam: only a real month up to the maximum; anything else is the current month', () => {
+  expect(monthParam('2026-11', '2026-12')).toBe('2026-11')
+  for (const bad of [null, '', '2025-13', '2025-00', '2027-01', '0000-01', 'abc', '2026-1', '2026-11-05'])
+    expect(monthParam(bad, '2026-12'), String(bad)).toBe('2026-12')
 })

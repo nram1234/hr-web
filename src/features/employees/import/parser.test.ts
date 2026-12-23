@@ -1,5 +1,14 @@
 import ExcelJS from 'exceljs'
-import { cellText, headerKey, normaliseDate, parseWorkbook, IMPORT_COLUMNS, TEMPLATE_EXAMPLE } from './parser'
+import {
+  cellText,
+  headerKey,
+  normaliseDate,
+  parseWorkbook,
+  IMPORT_COLUMNS,
+  TEMPLATE_EXAMPLE,
+  parseImportFile,
+  UnreadableFile,
+} from './parser'
 
 function book(rows: unknown[][]) {
   const wb = new ExcelJS.Workbook()
@@ -67,4 +76,8 @@ test('English headers in another order, typed d/m/y date', () => {
   expect(parseWorkbook(wb).rows).toEqual([
     { email: 'sara@x.com', full_name_ar: 'سارة', hired_at: '2025-02-03', work_type: 'remote' },
   ])
+})
+
+test('a damaged file or one that is not really .xlsx is reported as unreadable', async () => {
+  await expect(parseImportFile(new File(['not a workbook'], 'staff.xlsx'))).rejects.toBeInstanceOf(UnreadableFile)
 })

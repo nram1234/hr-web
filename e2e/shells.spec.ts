@@ -10,7 +10,7 @@ for (const w of widths) {
     await page.setViewportSize({ width: w, height: 900 })
     await login(page, ...HR)
     await expect(page).toHaveURL(/\/hr$/)
-    if (w >= 1200) await expect(page.getByText('هالة رمضان')).toBeVisible()
+    if (w >= 1200) await expect(page.getByRole('complementary').getByText('هالة رمضان')).toBeVisible()
     const menuButton = page.getByRole('button', { name: 'القائمة الرئيسية' })
     if (w >= 1200) {
       await expect(page.getByRole('link', { name: /الموظفين/ }).first()).toBeVisible()

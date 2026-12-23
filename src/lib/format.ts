@@ -157,3 +157,8 @@ export function zonedTimeInput(d: DateInput, timeZone = DEFAULT_TIMEZONE): strin
 export function formatMonth(month: string, lang: Lang): string {
   return dtf(lang, { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${month}-15T12:00:00Z`))
 }
+
+/** `?month=` from the URL: a real yyyy-mm that isn't after `max`, else `max` (the current month). */
+export function monthParam(raw: string | null, max: string): string {
+  return raw && /^\d{4}-(0[1-9]|1[0-2])$/.test(raw) && raw >= '1970-01' && raw <= max ? raw : max
+}

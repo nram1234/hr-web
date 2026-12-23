@@ -258,3 +258,11 @@ test('a transient failure keeps the idempotency key for the retry; a definitive 
   const [a, b] = checkInCalls(f)
   expect(b!.p_idempotency_key).toBe(a!.p_idempotency_key)
 })
+
+test('an unexpected server failure says the check is unconfirmed and safe to repeat, not "couldn’t load data"', async () => {
+  const { f } = setup()
+  f.rpc('attendance_check', { data: null, error: { code: 'XX000', message: 'boom' } })
+  await userEvent.click(await screen.findByRole('button', { name: 'سجّل حضورك' }))
+  expect(await screen.findByText('مقدرناش نتأكد إن تسجيلك وصل')).toBeInTheDocument()
+  expect(screen.getByText(/مش هيتسجّل مرتين/)).toBeInTheDocument()
+})

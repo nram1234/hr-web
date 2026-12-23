@@ -417,5 +417,11 @@
   "rep_salaries": "المرتبات",
   "rep_salaries_desc": "إجمالي كل قسم · بدون تفاصيل الأفراد",
   "rep_turnover": "معدل الدوران",
-  "rep_turnover_desc": "اللي دخلوا واللي مشيوا"
+  "rep_turnover_desc": "اللي دخلوا واللي مشيوا",
+  "meTsUnsavedTitle": "فيه ساعات ما اتحفظتش",
+  "meTsUnsavedBody": "لو كمّلت، الساعات اللي كتبتها هتضيع.",
+  "meTsUnsavedLeave": "سيبها من غير حفظ",
+  "payNetAfter": "الصافي بعد التسوية:",
+  "payNegativeNet": "الصافي هيبقى بالسالب. راجع المبلغ، ولو مقصود احفظ تاني.",
+  "paySaveNegative": "احفظ رغم إنه بالسالب"
 }

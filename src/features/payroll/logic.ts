@@ -45,6 +45,9 @@ export function currentCompensation(rows: Compensation[], date: string): Map<str
   return out
 }
 
+/** numeric(12,2) in the database. */
+export const MAX_AMOUNT = 9_999_999_999.99
+
 export const money = (v: number, lang: Lang) =>
   formatNumber(v, lang, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 

@@ -6,6 +6,7 @@ import { ComingSoon } from '@/components/ComingSoon'
 import { Toaster } from '@/components/Toast'
 import { EmployeeShell } from './layouts/EmployeeShell'
 import { HrShell, SaShell } from './layouts/DashboardShell'
+import { NotFound, RouteError } from './RouteError'
 
 /** Mirrors RLS: sends each person to the area their claims allow (the database is the real boundary). */
 function Guard() {
@@ -37,9 +38,15 @@ const page = (load: Loader): Pick<RouteObject, 'lazy'> => ({
 })
 const soon = (titleKey: string): Pick<RouteObject, 'element'> => ({ element: <ComingSoon titleKey={titleKey} /> })
 
+/** Pages inside a shell: an error or an unknown address keeps the navigation on screen. */
+const inShell = (pages: RouteObject[]): RouteObject[] => [
+  { errorElement: <RouteError />, children: [...pages, { path: '*', element: <NotFound /> }] },
+]
+
 export const routes: RouteObject[] = [
   {
     element: <Guard />,
+    errorElement: <RouteError />,
     children: [
       { path: '/', element: null },
       { path: ROUTES.login, ...page(() => import('@/features/auth/pages/LoginPage')) },
@@ -53,7 +60,7 @@ export const routes: RouteObject[] = [
       {
         path: ROUTES.me,
         element: <EmployeeShell />,
-        children: [
+        children: inShell([
           { index: true, ...page(() => import('@/features/me/checkin/CheckInPage')) },
           { path: 'attendance', ...page(() => import('@/features/me/attendance/MyAttendancePage')) },
           { path: 'leaves', ...page(() => import('@/features/me/leaves/MyLeavesPage')) },
@@ -62,12 +69,12 @@ export const routes: RouteObject[] = [
           { path: 'payslips', ...page(() => import('@/features/me/work/MyPayslipsPage')) },
           { path: 'notifications', ...page(() => import('@/features/me/notifications/NotificationsPage')) },
           { path: 'account', ...page(() => import('@/features/account/AccountPage')) },
-        ],
+        ]),
       },
       {
         path: ROUTES.hr,
         element: <HrShell />,
-        children: [
+        children: inShell([
           { index: true, ...page(() => import('@/features/overview/OverviewPage')) },
           { path: 'employees', ...page(() => import('@/features/employees/EmployeesPage')) },
           { path: 'employees/:id', ...page(() => import('@/features/employees/profile/EmployeeProfilePage')) },
@@ -79,19 +86,19 @@ export const routes: RouteObject[] = [
           { path: 'payroll', ...page(() => import('@/features/payroll/PayrollPage')) },
           { path: 'settings', ...page(() => import('@/features/settings/SettingsPage')) },
           { path: 'account', ...page(() => import('@/features/account/AccountPage')) },
-        ],
+        ]),
       },
       {
         path: ROUTES.sa,
         element: <SaShell />,
-        children: [
+        children: inShell([
           { index: true, ...page(() => import('@/features/super_admin/TenantsPage')) },
           { path: 'tenants/:id', ...page(() => import('@/features/super_admin/TenantDetailPage')) },
           { path: 'plans', ...soon('navPlans') },
           { path: 'account', ...page(() => import('@/features/account/AccountPage')) },
-        ],
+        ]),
       },
-      { path: '*', element: null },
+      { path: '*', element: <NotFound /> },
     ],
   },
 ]

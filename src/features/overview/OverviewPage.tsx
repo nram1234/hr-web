@@ -61,7 +61,7 @@ export default function OverviewPage() {
       const { exportOverview } = await import('./exportExcel')
       await exportOverview(today.data, trend.data ?? [], t, lang)
     } catch {
-      toast.error(t('commonErrorBody'))
+      toast.error(t('errUnexpected'))
     } finally {
       setExporting(false)
     }

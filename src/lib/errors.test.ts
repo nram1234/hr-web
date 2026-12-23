@@ -53,7 +53,7 @@ contract('every message raised by a migration maps to specific copy', () => {
   for (const msg of raised) {
     const sample = msg.replace(/%/g, '3')
     const e = toAppError({ code: '22023', message: sample })
-    expect(e.key, msg).not.toBe('commonErrorBody')
+    expect(e.key, msg).not.toBe('errUnexpected')
   }
 })
 
@@ -89,7 +89,7 @@ test('SQLSTATE and message mapping', () => {
   })
   expect(toAppError({ code: '23505', message: 'duplicate key' }).key).toBe('errDuplicate')
   expect(toAppError({ code: 'PGRST301', message: 'JWT expired' }).key).toBe('errSessionExpired')
-  expect(toAppError({ code: 'XX000', message: 'boom' })).toMatchObject({ key: 'commonErrorBody', transient: false })
+  expect(toAppError({ code: 'XX000', message: 'boom' })).toMatchObject({ key: 'errUnexpected', transient: false })
 })
 
 test('auth errors', () => {
@@ -113,4 +113,14 @@ test('reject reason keys', () => {
   expect(rejectReasonKey('outside_zone')).toBe('rejectOutsideZone')
   expect(rejectReasonKey('offline_not_allowed_web')).toBe('rejectOfflineNotAllowedWeb')
   expect(rejectReasonKey('new_reason_from_future')).toBe('rejectUnknown')
+})
+
+test('data errors say what is wrong instead of blaming the connection', () => {
+  const key = (code: string) => toAppError({ code, message: 'x' }).key
+  expect(key('22003')).toBe('errNumberTooLarge')
+  expect(key('22008')).toBe('errInvalidDate')
+  expect(key('PGRST116')).toBe('errNotFound')
+  expect(toAppError({ status: 500, message: 'boom' }).key).toBe('errUnexpected')
+  for (const lang of ['ar', 'en'] as const)
+    expect(resources[lang].translation.errUnexpected).not.toMatch(/اتأكد من الاتصال|check your connection/i)
 })

@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useBlocker } from 'react-router'
 import { ChevronLeft, ChevronRight, Send } from 'lucide-react'
 import { Card, PageHeader } from '@/components/PageHeader'
 import { StatusChip, type Tone } from '@/components/StatusChip'
@@ -35,17 +36,62 @@ export default function MyTimesheetPage() {
   const [week, setWeek] = useState(() => weekStart(today))
   const reviewer = s.roles.includes('team_lead') || s.roles.includes('project_manager')
   const q = useMyWeek(week)
+  const [dirty, setDirty] = useState(false)
+  const leave = useLeaveGuard(dirty)
 
   return (
     <>
       <PageHeader title={t('meTsTitle')} subtitle={t('meTsSubtitle')} />
-      <WeekNav week={week} today={weekStart(today)} onChange={setWeek} />
+      <WeekNav week={week} today={weekStart(today)} onChange={(w) => leave.ask(() => setWeek(w))} />
       <QueryState query={q}>
-        {(data) => <WeekGrid key={week + JSON.stringify(data.entries)} week={week} today={today} {...data} />}
+        {(data) => (
+          <WeekGrid key={week + JSON.stringify(data.entries)} week={week} today={today} onDirty={setDirty} {...data} />
+        )}
       </QueryState>
+      {leave.dialog}
       {reviewer && <TimesheetReviewCard />}
     </>
   )
+}
+
+/** Unsaved hours: asks before changing week or page, and lets the browser ask before closing the tab. */
+function useLeaveGuard(dirty: boolean) {
+  const { t } = useTranslation()
+  const [next, setNext] = useState<(() => void) | null>(null)
+  const confirmed = useRef(false)
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname,
+  )
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+  const blocked = blocker.state === 'blocked'
+  return {
+    ask: (go: () => void) => (dirty ? setNext(() => go) : go()),
+    dialog: (
+      <ConfirmDialog
+        open={blocked || next !== null}
+        onOpenChange={(open) => {
+          if (open) return
+          if (blocked && !confirmed.current) blocker.reset()
+          confirmed.current = false
+          setNext(null)
+        }}
+        title={t('meTsUnsavedTitle')}
+        body={t('meTsUnsavedBody')}
+        confirmLabel={t('meTsUnsavedLeave')}
+        danger
+        onConfirm={() => {
+          confirmed.current = true
+          if (blocked) blocker.proceed()
+          else next?.()
+        }}
+      />
+    ),
+  }
 }
 
 function WeekNav({ week, today, onChange }: { week: string; today: string; onChange: (w: string) => void }) {
@@ -79,9 +125,11 @@ function WeekGrid({
   today,
   projects,
   entries,
+  onDirty,
 }: {
   week: string
   today: string
+  onDirty: (dirty: boolean) => void
   projects: { id: string; name: string; client_name: string | null }[]
   entries: MyEntry[]
 }) {
@@ -132,13 +180,16 @@ function WeekGrid({
   }
   const pending = changes()
   const dirty = pending === null || pending.length > 0
-  const dayTotal = (d: string) =>
-    projects.reduce((s, p) => s + (parseHours(values[cellKey(p.id, d)] ?? '') ?? 0), 0)
+  useEffect(() => {
+    onDirty(dirty)
+    return () => onDirty(false)
+  }, [dirty, onDirty])
+  const dayTotal = (d: string) => projects.reduce((s, p) => s + (parseHours(values[cellKey(p.id, d)] ?? '') ?? 0), 0)
   const weekTotal = days.reduce((s, d) => s + dayTotal(d), 0)
 
   const doSave = async () => {
     const c = changes()
-    if (c === null) return setError(t('meTsErrHours')), false
+    if (c === null) return (setError(t('meTsErrHours')), false)
     setError(null)
     try {
       if (c.length) await save.mutateAsync(c)
@@ -159,7 +210,8 @@ function WeekGrid({
     setConfirm(false)
   }
   const submittable =
-    entries.some((e) => ['draft', 'rejected'].includes(e.status) && e.minutes > 0) || (pending?.some((c) => c.minutes > 0) ?? false)
+    entries.some((e) => ['draft', 'rejected'].includes(e.status) && e.minutes > 0) ||
+    (pending?.some((c) => c.minutes > 0) ?? false)
 
   return (
     <Card
@@ -246,7 +298,9 @@ function WeekGrid({
                               title={t(`meTsStatus_${es[0]!.status}`)}
                               className={cn(
                                 'num inline-flex h-9 w-16 items-center justify-center rounded-md',
-                                es.every((e) => e.status === 'approved') ? 'bg-ok-bg text-ok-tx' : 'bg-late-bg text-late-tx',
+                                es.every((e) => e.status === 'approved')
+                                  ? 'bg-ok-bg text-ok-tx'
+                                  : 'bg-late-bg text-late-tx',
                               )}
                             >
                               {formatNumber(hours(es.reduce((s, e) => s + e.minutes, 0)), lang)}

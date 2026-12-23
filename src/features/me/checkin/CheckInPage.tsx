@@ -189,7 +189,7 @@ function CheckInPanel({ ctx, now, tz }: { ctx: CheckInContext; now: Date; tz: st
     } catch (e) {
       const err = toAppError(e)
       if (!err.transient) key.reset() // a retry of a transient failure keeps the same key (no duplicate)
-      setOutcome({ type: 'error', key: err.key })
+      setOutcome({ type: 'error', key: err.key === 'errUnexpected' ? 'webCheckInFailed' : err.key })
     } finally {
       setBusy(null)
     }
@@ -240,7 +240,11 @@ function CheckInPanel({ ctx, now, tz }: { ctx: CheckInContext; now: Date; tz: st
     if (outcome?.type === 'error') {
       return (
         <LocationBox tone={outcome.key === 'errOffline' ? 'absent' : 'late'} title={t(outcome.key)}>
-          {outcome.key === 'errOffline' ? t('webOfflineBody') : null}
+          {outcome.key === 'errOffline'
+            ? t('webOfflineBody')
+            : outcome.key === 'webCheckInFailed'
+              ? t('webCheckInFailedBody')
+              : null}
         </LocationBox>
       )
     }

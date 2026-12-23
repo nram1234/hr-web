@@ -417,5 +417,11 @@
   "rep_salaries": "Salaries",
   "rep_salaries_desc": "Totals per department · no individual pay",
   "rep_turnover": "Turnover",
-  "rep_turnover_desc": "Joiners and leavers"
+  "rep_turnover_desc": "Joiners and leavers",
+  "meTsUnsavedTitle": "You have unsaved hours",
+  "meTsUnsavedBody": "If you continue, the hours you typed will be lost.",
+  "meTsUnsavedLeave": "Leave without saving",
+  "payNetAfter": "Net after the adjustment:",
+  "payNegativeNet": "The net will be negative. Check the amount; if it's intended, save again.",
+  "paySaveNegative": "Save anyway"
 }

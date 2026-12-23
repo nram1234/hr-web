@@ -13,7 +13,15 @@ import { toAppError } from '@/lib/errors'
 import { formatNumber } from '@/lib/format'
 import { usePreferences } from '@/lib/preferences'
 import { InviteUnavailable, inviteEmployees } from '../form'
-import { IMPORT_COLUMNS, MAX_ROWS, parseImportFile, templateBlob, type ImportRow, type ParsedImport } from './parser'
+import {
+  IMPORT_COLUMNS,
+  MAX_ROWS,
+  parseImportFile,
+  templateBlob,
+  UnreadableFile,
+  type ImportRow,
+  type ParsedImport,
+} from './parser'
 
 interface DryRun {
   ok: boolean
@@ -69,7 +77,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           ? t('commonEmpty')
           : e instanceof Error && e.message === 'too_many'
             ? t('webImportTooMany', { n: MAX_ROWS })
-            : t(toAppError(e).key),
+            : e instanceof UnreadableFile
+              ? t('webImportUnreadable')
+              : t(toAppError(e).key),
       ),
   })
   const commit = useMutation({

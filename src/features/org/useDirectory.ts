@@ -13,6 +13,22 @@ export interface Person {
   status: string | null
 }
 
+/** Names of people the directory no longer lists (left / suspended), for records that still mention them. HR only (RLS). */
+export function useFormerPeople(ids: string[]) {
+  const s = useSession()
+  const key = [...new Set(ids)].sort()
+  return useQuery({
+    queryKey: qk(s.tenantId ?? '', 'former-people', key),
+    enabled: key.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('employees').select('id, full_name_ar, full_name_en').in('id', key)
+      if (error) throw error
+      return new Map((data ?? []).map((p) => [p.id, p]))
+    },
+  })
+}
+
 /** Everyone in the tenant (names, title, department, manager) for pickers and name lookups. */
 export function useDirectory() {
   const s = useSession()

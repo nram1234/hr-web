@@ -9,6 +9,7 @@ import { useSession } from '@/features/auth/AuthProvider'
 import { initials, pick, useTenantTimezone } from '@/features/session/useMe'
 import { formatDateLong, formatDateShort, formatMonth, formatNumber, formatTimeParts, localDateKey } from '@/lib/format'
 import { ROUTES, isReadOnly } from '@/lib/auth'
+import { toAppError } from '@/lib/errors'
 import { usePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
 import { REQ_STATUS } from '@/features/me/leaves/status'
@@ -53,6 +54,20 @@ export default function EmployeeProfilePage() {
   const tabs = [...BASE_TABS, ...EXTRA_TABS]
   const tab = (tabs as readonly string[]).includes(params.get('tab') ?? '') ? params.get('tab')! : 'attendance'
   const [editing, setEditing] = useState(false)
+
+  // an address with an unknown or malformed id is a wrong link, not a failure
+  if (q.error && ['PGRST116', '22P02'].includes(toAppError(q.error).code ?? ''))
+    return (
+      <EmptyState
+        title={t('webEmpNotFound')}
+        body={t('webEmpNotFoundBody')}
+        action={
+          <Link to={`${ROUTES.hr}/employees`} className="text-brand text-sm font-semibold hover:underline">
+            {t('employeesTitle')}
+          </Link>
+        }
+      />
+    )
 
   return (
     <QueryState query={q}>

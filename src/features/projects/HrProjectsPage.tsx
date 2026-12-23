@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/auth/AuthProvider'
 import { pick, useTenantTimezone } from '@/features/session/useMe'
 import { isHr, isExecutive } from '@/lib/auth'
-import { formatDateShort, formatMonth, formatNumber, localDateKey } from '@/lib/format'
+import { formatDateShort, formatMonth, formatNumber, localDateKey, monthParam } from '@/lib/format'
 import { usePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
 import { useProjectSummary, useTimesheetQueue, useUtilization, type ProjectRow } from './api'
@@ -30,8 +30,7 @@ export default function HrProjectsPage() {
   const today = localDateKey(new Date(), tz)
   const thisMonth = today.slice(0, 7)
   const [params, setParams] = useSearchParams()
-  const raw = params.get('month')
-  const month = raw && /^\d{4}-\d{2}$/.test(raw) && raw <= thisMonth ? raw : thisMonth
+  const month = monthParam(params.get('month'), thisMonth)
   const canEdit = isHr(session) || session.roles.includes('project_manager')
   const seesAll = isHr(session) || isExecutive(session)
   const summary = useProjectSummary(month)

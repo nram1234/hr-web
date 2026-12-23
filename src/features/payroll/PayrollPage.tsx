@@ -14,17 +14,17 @@ import { toast } from '@/components/Toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useSession } from '@/features/auth/AuthProvider'
-import { useDirectory } from '@/features/org/useDirectory'
+import { useDirectory, useFormerPeople } from '@/features/org/useDirectory'
 import { useOrgFilters } from '@/features/org/useOrg'
 import { pick, useTenantTimezone } from '@/features/session/useMe'
 import { isHr } from '@/lib/auth'
 import { toAppError } from '@/lib/errors'
-import { formatMonth, formatNumber, localDateKey } from '@/lib/format'
+import { formatMonth, formatNumber, localDateKey, monthParam } from '@/lib/format'
 import { usePreferences } from '@/lib/preferences'
 import { downloadXlsx } from '@/lib/xlsx'
 import { useDepartmentTotals, usePayrollActions, usePayrollRun, type DeptTotal, type Payslip, type Run } from './api'
 import { CompensationTab } from './CompensationTab'
-import { deductionsOf, money, RUN_STATUS, totals } from './logic'
+import { deductionsOf, MAX_AMOUNT, money, RUN_STATUS, totals } from './logic'
 import { PayslipView } from './PayslipView'
 
 type Tab = 'run' | 'departments' | 'compensation'
@@ -39,8 +39,7 @@ export default function PayrollPage() {
   const today = localDateKey(new Date(), tz)
   const thisMonth = today.slice(0, 7)
   const [params, setParams] = useSearchParams()
-  const raw = params.get('month')
-  const month = raw && /^\d{4}-\d{2}$/.test(raw) && raw <= thisMonth ? raw : thisMonth
+  const month = monthParam(params.get('month'), thisMonth)
   const rawTab = params.get('tab')
   const tab: Tab = hr ? (rawTab === 'departments' || rawTab === 'compensation' ? rawTab : 'run') : 'departments'
   const go = (patch: Record<string, string | null>) => {
@@ -96,6 +95,9 @@ function RunTab({ month }: { month: string }) {
   const [confirm, setConfirm] = useState<'approved' | 'draft' | 'published' | null>(null)
   const [open, setOpen] = useState<Payslip | null>(null)
   const [missing, setMissing] = useState<number | null>(null)
+  const former = useFormerPeople(
+    dir.data ? (q.data?.payslips ?? []).map((p) => p.employee_id).filter((id) => !dir.data.byId.has(id)) : [],
+  )
 
   if (q.isPending) return <LoadingBlock rows={6} />
   if (q.error || !q.data) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />
@@ -103,7 +105,7 @@ function RunTab({ month }: { month: string }) {
   const sum = totals(payslips)
   const cur = run?.currency ?? payslips[0]?.currency ?? 'EGP'
   const name = (id: string) => {
-    const p = dir.data?.byId.get(id)
+    const p = dir.data?.byId.get(id) ?? former.data?.get(id)
     return pick(lang, p?.full_name_ar, p?.full_name_en) || '—'
   }
   const dept = (id: string | null) => {
@@ -303,15 +305,22 @@ function Kpis({
 
 function PayslipDialog({ run, p, name, onClose }: { run: Run; p: Payslip; name: string; onClose: () => void }) {
   const { t } = useTranslation()
+  const { lang } = usePreferences()
   const { adjust } = usePayrollActions()
   const [amount, setAmount] = useState(p.adjustments ? String(p.adjustments) : '')
   const [note, setNote] = useState(p.adjustment_note ?? '')
   const [error, setError] = useState<string | null>(null)
+  const [accepted, setAccepted] = useState<number | null>(null) // the negative net HR was warned about
+  const v = Number(amount || 0)
+  const net = Math.round((p.net - p.adjustments + v) * 100) / 100
+  const negative = Number.isFinite(net) && net < 0
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    const v = Number(amount || 0)
     if (!Number.isFinite(v)) return setError(t('errInvalidAmount'))
     if (v !== 0 && !note.trim()) return setError(t('errNoteRequired'))
+    if (Math.abs(v) > MAX_AMOUNT) return setError(t('errNumberTooLarge'))
+    setError(null)
+    if (negative && accepted !== net) return setAccepted(net)
     try {
       await adjust.mutateAsync({ id: p.id, amount: v, note: note.trim() })
       toast.success(t('commonSaved'))
@@ -334,6 +343,17 @@ function PayslipDialog({ run, p, name, onClose }: { run: Run; p: Payslip; name: 
               <Input value={note} onChange={(e) => setNote(e.target.value)} />
             </Field>
           </div>
+          {v !== p.adjustments && Number.isFinite(net) && (
+            <p className="text-tx2 text-sm">
+              {t('payNetAfter')} <b className="num">{`${net < 0 ? '−' : ''}${money(Math.abs(net), lang)}`}</b>{' '}
+              {p.currency}
+            </p>
+          )}
+          {negative && accepted === net && (
+            <p role="alert" className="rounded-card bg-absent-bg text-absent-tx p-3 text-sm">
+              {t('payNegativeNet')}
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-absent-tx text-sm">
               {error}
@@ -344,7 +364,7 @@ function PayslipDialog({ run, p, name, onClose }: { run: Run; p: Payslip; name: 
               {t('commonCancel')}
             </Button>
             <Button type="submit" disabled={adjust.isPending}>
-              {t('commonSave')}
+              {negative && accepted === net ? t('paySaveNegative') : t('commonSave')}
             </Button>
           </div>
         </form>

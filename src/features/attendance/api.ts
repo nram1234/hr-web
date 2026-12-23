@@ -13,6 +13,7 @@ export interface Person {
   id: string
   full_name_ar: string
   full_name_en: string | null
+  manager_id?: string | null
 }
 export interface SiteRow {
   id: string
@@ -59,7 +60,7 @@ async function peopleOf(ids: string[]): Promise<Map<string, Person>> {
   if (unique.length === 0) return new Map()
   const { data, error } = await supabase
     .from('employee_directory')
-    .select('id, full_name_ar, full_name_en')
+    .select('id, full_name_ar, full_name_en, manager_id')
     .in('id', unique)
   if (error) throw error
   return new Map((data ?? []).map((p) => [p.id!, p as Person]))

@@ -58,7 +58,7 @@ export function ErrorState({ error, onRetry }: { error?: unknown; onRetry?: () =
     <StateBox
       icon={<AlertTriangle className="size-6" />}
       title={t('commonErrorTitle')}
-      body={e ? t(e.key, e.params ?? {}) : t('commonErrorBody')}
+      body={e ? t(e.key, e.params ?? {}) : t('errUnexpected')}
       action={
         onRetry && (
           <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>

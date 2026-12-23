@@ -131,7 +131,11 @@ async function fillDates(dlg: HTMLElement, from: string, to: string) {
   await userEvent.type(within(dlg).getByLabelText('إلى'), to)
 }
 
-beforeEach(() => setLang('ar'))
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-05T09:00:00Z') }) // the form refuses past dates
+  setLang('ar')
+})
+afterEach(() => vi.useRealTimers())
 
 test('attachment path is tenant/employee scoped', () => {
   const f = new File(['x'], 'Report.PDF', { type: 'application/pdf' })
@@ -263,4 +267,55 @@ test('en: copy and LTR path arrows', async () => {
   expect(screen.getByText('With your manager')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('radio', { name: 'Holidays' }))
   expect(await screen.findByText('Coptic Christmas')).toBeInTheDocument()
+})
+
+const openForm = async () => {
+  await userEvent.click(await screen.findByRole('button', { name: /طلب جديد/ }))
+  return screen.findByRole('dialog')
+}
+
+test('attachment: a refused file replaces nothing silently — the earlier PDF is not sent behind it', async () => {
+  const f = setup()
+  f.rpc('leave_request_preview', { data: preview({ conflicts: [] }), error: null })
+  f.rpc('submit_leave_request', { data: { id: 'r9' }, error: null })
+  const user = userEvent.setup({ applyAccept: false })
+  const dlg = await openForm()
+  await fillDates(dlg, '2026-12-20', '2026-12-22')
+  const input = within(dlg).getByLabelText(/مرفق/) as HTMLInputElement
+  await user.upload(input, new File(['x'], 'ok.pdf', { type: 'application/pdf' }))
+  await user.upload(input, new File(['x'], 'virus.exe', { type: 'application/x-msdownload' }))
+  expect(within(dlg).getByText('نوع الملف مش مدعوم. ارفع PDF أو صورة.')).toBeInTheDocument()
+  await within(dlg).findByText('الرصيد بعدها', { exact: false })
+  await user.click(within(dlg).getByRole('button', { name: 'ابعت الطلب' }))
+  await waitFor(() => expect(rpcCalls(f, 'submit_leave_request')).toHaveLength(1))
+  expect(rpcCalls(f, 'submit_leave_request')[0]!.p_attachment_path).toBeNull()
+  expect(f.calls.some((c) => c.op === 'upload')).toBe(false)
+})
+
+test('half day is dropped with a type that does not allow it', async () => {
+  const f = setup({ types: [types[0], T('unpaid', 'unpaid', 'بدون مرتب', 'Unpaid', { allows_half_day: false })] })
+  f.rpc('leave_request_preview', { data: preview({ conflicts: [] }), error: null })
+  const dlg = await openForm()
+  await userEvent.type(within(dlg).getByLabelText('من'), '2026-12-20')
+  await userEvent.click(within(dlg).getByLabelText('نص يوم'))
+  expect(within(dlg).getByLabelText('إلى')).toBeDisabled()
+  await userEvent.selectOptions(within(dlg).getByLabelText('نوع الإجازة'), 'unpaid')
+  expect(within(dlg).getByLabelText('إلى')).toBeEnabled()
+  await waitFor(() =>
+    expect(rpcCalls(f, 'leave_request_preview').at(-1)).toMatchObject({ p_type: 'unpaid', p_half_day: false }),
+  )
+})
+
+test('a past date typed by hand is explained and never sent; today is fine', async () => {
+  const f = setup()
+  f.rpc('leave_request_preview', { data: preview({ conflicts: [] }), error: null })
+  const dlg = await openForm()
+  await fillDates(dlg, '2026-06-08', '2026-06-09')
+  expect(within(dlg).getByText('التاريخ ده عدّى. اختار من النهارده وطالع.')).toBeInTheDocument()
+  await userEvent.click(within(dlg).getByRole('button', { name: 'ابعت الطلب' }))
+  expect(f.calls.some((c) => c.rpc)).toBe(false)
+  await userEvent.clear(within(dlg).getByLabelText('من'))
+  await fillDates(dlg, '2026-12-05', '2026-12-06')
+  expect(within(dlg).queryByText(/التاريخ ده عدّى/)).toBeNull()
+  await waitFor(() => expect(rpcCalls(f, 'leave_request_preview').at(-1)).toMatchObject({ p_start: '2026-12-05' }))
 })

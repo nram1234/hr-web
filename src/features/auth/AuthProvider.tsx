@@ -4,7 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { sessionFromToken, type AppSession } from '@/lib/auth'
 import { arrivedForPasswordSetup } from '@/lib/authLink'
-import { useIdleTimeout } from './useIdleTimeout'
+import { idleExpired, touchActivity, useIdleTimeout } from './useIdleTimeout'
 
 export type SignedOutReason = 'idle' | 'expired' | null
 
@@ -24,6 +24,7 @@ export const AuthContext = createContext<AuthContextValue | null>(null)
 
 /** Idle sign-out (default, OPEN_QUESTIONS Q32). */
 export const IDLE_MINUTES = 30
+const IDLE_MS = IDLE_MINUTES * 60_000
 
 const toApp = (s: Session | null): AppSession | null =>
   s ? sessionFromToken(s.access_token, { userId: s.user.id, email: s.user.email ?? null }) : null
@@ -37,12 +38,23 @@ export function AuthProvider({ queryClient, children }: { queryClient: QueryClie
 
   useEffect(() => {
     let alive = true
-    void supabase.auth.getSession().then(({ data }) => {
+    if (arrivedForPasswordSetup) touchActivity() // opened an invite / recovery link just now
+    // The browser was closed for longer than the idle limit: end that session before any page shows its data.
+    let stale = idleExpired(IDLE_MS)
+    void supabase.auth.getSession().then(async ({ data }) => {
+      let current = data.session
+      if (stale && current) {
+        setSignedOutReason('idle')
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
+        current = null
+      }
+      stale = false
       if (!alive) return
-      setSession(toApp(data.session))
+      setSession(toApp(current))
       setReady(true)
     })
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (stale && s) return
       if (event === 'PASSWORD_RECOVERY') setPasswordSetup(true)
       if (event === 'SIGNED_OUT') {
         queryClient.clear() // never show the previous person's data
@@ -61,13 +73,13 @@ export function AuthProvider({ queryClient, children }: { queryClient: QueryClie
   const signOut = useCallback(
     async (reason: SignedOutReason = null) => {
       setSignedOutReason(reason)
-      await supabase.auth.signOut()
+      await supabase.auth.signOut({ scope: 'local' }) // this device only; "everywhere" is on the account page
       queryClient.clear()
     },
     [queryClient],
   )
 
-  useIdleTimeout(!!session, IDLE_MINUTES * 60_000, () => void signOut('idle'))
+  useIdleTimeout(!!session, IDLE_MS, () => void signOut('idle'))
 
   const value = useMemo(
     () => ({ ready, session, passwordSetup, signedOutReason, setPasswordSetup, signingIn, setSigningIn, signOut }),

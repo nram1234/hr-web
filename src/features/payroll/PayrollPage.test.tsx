@@ -231,3 +231,33 @@ test('executive: department totals only — no tabs, no payslips or base pay que
   expect(screen.queryByRole('button', { name: /اعتماد|توليد/ })).not.toBeInTheDocument()
   expect(f.calls.some((c) => c.table === 'payslips' || c.table === 'employee_compensation')).toBe(false)
 })
+
+test('adjustment that makes the net negative: shows the result, warns, saves only on a second confirmation', async () => {
+  const user = userEvent.setup()
+  const { f } = setup(undefined, hrSession, (f) => f.rpc('adjust_payslip', { data: {}, error: null }))
+  await user.click(await screen.findByRole('button', { name: 'أحمد سمير' }))
+  const dialog = await screen.findByRole('dialog')
+  const amount = within(dialog).getByLabelText('المبلغ (+ / −)')
+  await user.type(amount, '-20000')
+  await user.type(within(dialog).getByLabelText('السبب'), 'سلفة')
+  expect(within(dialog).getByText('−10,440.63')).toBeInTheDocument()
+  const sent = () => f.calls.filter((c) => c.rpc === 'adjust_payslip')
+  await user.click(within(dialog).getByRole('button', { name: 'حفظ التغييرات' }))
+  expect(within(dialog).getByRole('alert')).toHaveTextContent('الصافي هيبقى بالسالب')
+  expect(sent()).toHaveLength(0)
+  await user.type(amount, '0') // a different amount needs its own confirmation
+  await user.click(within(dialog).getByRole('button', { name: 'حفظ التغييرات' }))
+  expect(sent()).toHaveLength(0)
+  await user.click(within(dialog).getByRole('button', { name: 'احفظ رغم إنه بالسالب' }))
+  await waitFor(() => expect(sent()).toHaveLength(1))
+  expect(sent()[0]!.args[0]).toMatchObject({ p_amount: -200000 })
+})
+
+test('a payslip of someone who left shows their name', async () => {
+  setup(undefined, hrSession, (f) => {
+    f.table('payslips', { data: [slip({}), slip({ id: 's2', employee_id: 'gone' })], error: null })
+    f.table('employees', { data: [{ id: 'gone', full_name_ar: 'كريم فؤاد', full_name_en: null }], error: null })
+  })
+  expect(await screen.findByRole('button', { name: 'كريم فؤاد' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'أحمد سمير' })).toBeInTheDocument()
+})

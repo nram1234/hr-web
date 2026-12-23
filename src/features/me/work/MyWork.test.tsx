@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createFakeSupabase, type FakeSupabase } from '@/test/fakeSupabase'
 import { employeeSession, renderWithProviders, setLang } from '@/test/utils'
@@ -246,4 +246,50 @@ test('payslips: current pay and the latest published payslip', async () => {
   expect(await screen.findByText('24,500 EGP')).toBeInTheDocument()
   expect(screen.getByText(/قسيمة نوفمبر/)).toBeInTheDocument()
   expect(screen.getAllByText('24,500').length).toBeGreaterThan(0)
+})
+
+test('timesheet: unsaved hours → asks before changing week or page; staying keeps them', async () => {
+  const user = userEvent.setup()
+  const f = createFakeSupabase()
+  fake.current = f
+  f.table('project_members', { data: MEMBERS, error: null })
+  f.table('timesheet_entries', { data: [], error: null })
+  const { router } = renderWithProviders(<></>, {
+    session: employeeSession,
+    path: '/me/timesheet',
+    routes: [
+      { path: '/me/timesheet', element: <MyTimesheetPage /> },
+      { path: '/me', element: <p>home</p> },
+    ],
+  })
+  const cell = () => screen.getAllByRole('textbox')[0]!
+  const answer = async (name: string) =>
+    user.click(within(await screen.findByRole('dialog')).getByRole('button', { name }))
+  await screen.findByRole('table')
+  await user.type(cell(), '7')
+
+  await user.click(screen.getByRole('button', { name: 'الأسبوع السابق' }))
+  await answer('إلغاء')
+  expect(cell()).toHaveValue('7')
+
+  await act(() => router.navigate('/me'))
+  await answer('إلغاء')
+  expect(router.state.location.pathname).toBe('/me/timesheet')
+  expect(cell()).toHaveValue('7')
+
+  const closing = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(closing)
+  expect(closing.defaultPrevented).toBe(true)
+
+  await user.click(screen.getByRole('button', { name: 'الأسبوع السابق' }))
+  await answer('سيبها من غير حفظ')
+  await waitFor(() => expect(cell()).toHaveValue(''))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+  await user.click(screen.getByRole('button', { name: 'الأسبوع التالي' })) // nothing unsaved → no question
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await user.type(cell(), '3')
+  await act(() => router.navigate('/me'))
+  await answer('سيبها من غير حفظ')
+  expect(await screen.findByText('home')).toBeInTheDocument()
 })

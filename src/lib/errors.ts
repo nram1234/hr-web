@@ -102,6 +102,12 @@ const SQLSTATE_KEYS: Record<string, string> = {
   '23505': 'errDuplicate',
   '23P01': 'errOverlap',
   '23514': 'errConstraint',
+  '22003': 'errNumberTooLarge',
+  '22001': 'errTextTooLong',
+  '22007': 'errInvalidDate',
+  '22008': 'errInvalidDate',
+  '22P02': 'errInvalidRequest',
+  PGRST116: 'errNotFound', // .single() found no row
   PGRST301: 'errSessionExpired', // JWT expired
   PGRST303: 'errSessionExpired',
 }
@@ -176,7 +182,7 @@ export function toAppError(e: unknown): AppError {
   const code = err.code
   if (code) {
     const byMessage = message ? matchMessage(message) : null
-    const key = byMessage?.key ?? SQLSTATE_KEYS[code] ?? 'commonErrorBody'
+    const key = byMessage?.key ?? SQLSTATE_KEYS[code] ?? 'errUnexpected'
     const kind: AppErrorKind =
       code === '42501'
         ? 'forbidden'
@@ -200,7 +206,7 @@ export function toAppError(e: unknown): AppError {
   const status = err.status
   return {
     kind: status && status >= 500 ? 'server' : 'unknown',
-    key: 'commonErrorBody',
+    key: 'errUnexpected',
     message,
     status,
     transient: !!status && (status >= 500 || status === 408),
@@ -223,7 +229,7 @@ export function allErrorKeys(): string[] {
       ...Object.values(AUTH_KEYS),
       'errOffline',
       'authErrorGeneric',
-      'commonErrorBody',
+      'errUnexpected',
     ]),
   ]
 }

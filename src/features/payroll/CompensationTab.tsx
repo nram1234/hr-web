@@ -15,7 +15,7 @@ import { toAppError } from '@/lib/errors'
 import { formatDateShort } from '@/lib/format'
 import { usePreferences } from '@/lib/preferences'
 import { useAddCompensation, useCompensation, type Compensation } from './api'
-import { allowancesOf, currentCompensation, money } from './logic'
+import { allowancesOf, currentCompensation, MAX_AMOUNT, money } from './logic'
 
 /** HR: current pay per employee (latest effective record) + history and new records. */
 export function CompensationTab({ today }: { today: string }) {
@@ -154,6 +154,7 @@ function CompensationDialog({
       Number(v || 0),
     )
     if (!f.base_salary.trim() || nums.some((v) => !Number.isFinite(v) || v < 0)) return setError(t('errInvalidAmount'))
+    if (nums.some((v) => v > MAX_AMOUNT)) return setError(t('errNumberTooLarge'))
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.effective_from)) return setError(t('errInvalidRequest'))
     if (history.some((h) => h.effective_from === f.effective_from)) return setError(t('payErrSameDate'))
     try {

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { useOrgFilters } from '@/features/org/useOrg'
 import { pick, useTenantTimezone } from '@/features/session/useMe'
 import { BAND } from '@/features/evaluations/logic'
-import { formatMonth, formatNumber, localDateKey } from '@/lib/format'
+import { formatMonth, formatNumber, localDateKey, monthParam } from '@/lib/format'
 import { usePreferences } from '@/lib/preferences'
 import { downloadXlsx } from '@/lib/xlsx'
 import { cn } from '@/lib/utils'
@@ -39,9 +39,8 @@ export default function ReportsPage() {
   const key: ReportKey = (REPORT_KEYS as readonly string[]).includes(params.get('r') ?? '')
     ? (params.get('r') as ReportKey)
     : 'attendance'
-  const rawMonth = params.get('month')
   const filters: Filters = {
-    month: rawMonth && /^\d{4}-\d{2}$/.test(rawMonth) && rawMonth <= thisMonth ? rawMonth : thisMonth,
+    month: monthParam(params.get('month'), thisMonth),
     department: params.get('dep') || null,
     workType: (WORK_TYPES as readonly string[]).includes(params.get('wt') ?? '') ? params.get('wt') : null,
   }

@@ -288,3 +288,32 @@ test('English: LTR copy and names', async () => {
   expect(await screen.findByText('Laila Ibrahim')).toBeInTheDocument()
   expect(screen.getByRole('tab', { name: /Live/ })).toHaveAttribute('aria-selected', 'true')
 })
+
+test('exceptions: a read-only executive sees the list without decisions, except for direct reports', async () => {
+  const f = createFakeSupabase()
+  fake.current = f
+  const x = (id: string, employee_id: string) => ({
+    id,
+    employee_id,
+    kind: 'in',
+    server_time: at('09:47'),
+    distance_m: 380,
+    site_id: 's1',
+    exception_reason: `سبب ${id}`,
+    channel: 'web',
+  })
+  f.table('site_list', { data: SITES, error: null })
+  f.table('attendance_events', { data: [x('x1', 'e2'), x('x2', 'e3')], error: null })
+  f.table('employee_directory', {
+    data: PEOPLE.map((p) => ({ ...p, manager_id: p.id === 'e3' ? 'e-x' : 'm9' })),
+    error: null,
+  })
+  renderWithProviders(<LiveAttendancePage />, {
+    session: { ...hrSession, employeeId: 'e-x', roles: ['employee', 'executive'] },
+    path: '/hr/attendance?tab=exceptions',
+    routes: [{ path: '/hr/attendance', element: <LiveAttendancePage /> }],
+  })
+  expect(await screen.findByText(/سبب x1/)).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'موافقة — منى خالد' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'موافقة — شريف عماد' })).toBeInTheDocument()
+})

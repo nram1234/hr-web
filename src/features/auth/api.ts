@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import { afterSignIn, credentialsFor, isSuperAdmin, sessionFromToken } from '@/lib/auth'
 import { toAppError } from '@/lib/errors'
+import { touchActivity } from './useIdleTimeout'
 
 export interface TenantBranding {
   id: string
@@ -36,6 +37,7 @@ export async function signIn(input: {
       tenant = await tenantByCode(input.companyCode)
       if (!tenant) return { ok: false, errorKey: 'authErrorCompanyNotFound' }
     }
+    touchActivity() // before the session exists, so an old idle clock can't end it at once
     const { data, error } = await supabase.auth.signInWithPassword(credentialsFor(input.identifier, input.password))
     if (error || !data.session) {
       const e = toAppError(error)
@@ -49,11 +51,11 @@ export async function signIn(input: {
       email: data.user?.email ?? null,
     })
     if (tenant && session.tenantId !== tenant.id) {
-      await supabase.auth.signOut()
+      await supabase.auth.signOut({ scope: 'local' })
       return { ok: false, errorKey: 'authErrorWrongCompany' }
     }
     if (!tenant && !isSuperAdmin(session)) {
-      await supabase.auth.signOut()
+      await supabase.auth.signOut({ scope: 'local' })
       return { ok: false, errorKey: 'webAuthErrorNotSuperAdmin' }
     }
     return { ok: true, to: afterSignIn(session, input.from ?? null) }

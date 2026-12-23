@@ -23,5 +23,11 @@
 | D19 | Web stack | Vite + React 19 + TypeScript strict, Tailwind v4 (tokens as CSS vars), shadcn/ui, TanStack Query + Table, React Router 7, React Hook Form + Zod, supabase-js with generated types, i18next (ar default + en), react-leaflet + OSM, Recharts, exceljs, Vitest + Playwright. | Owner chose Vite + React + TS. Static hosting, no Node server. |
 | D20 | Web check-in | **Every employee** can check in/out from the browser (`/me`). Verification = browser location read once on the button press + the same server rules (server time, geofence, accuracy, out-of-zone policy). Web skips device binding and mock detection (not possible in a browser), so events carry `channel = 'web'` and are badged for HR review. Tenant switch `web_check_in_enabled` (default on). | Owner decision (4 Dec 2026). |
 | D21 | Web roles | Plain employees may use the web app (employee portal). HR/admin/executive land on `/hr`, Super Admin on `/sa`. Replaces the "employee opening the dashboard gets no access" rule. | Follows D20. |
+| D22 | Self-approval | Nobody decides their own attendance exception, correction or leave. HR without a manager → another HR / company admin; if there is none → an executive. | Owner decision (23 Dec 2026), QA report. |
+| D23 | Attendance corrections | At most 31 days back and 16 hours for one day; times belong to that day (or its night shift). | Owner decision (23 Dec 2026). |
+| D24 | Leave in the next year | Daily-accrual types: carried-over days + what will have accrued by the leave's start date. No advance on the rest of the year. | Owner decision (23 Dec 2026). |
+| D25 | Cancelling approved leave | The employee before it starts; HR at any time. Balance and attendance days are restored. | Owner decision (23 Dec 2026). |
+| D26 | Mid-month raise | Pay is pro-rated by calendar days from the effective date. | Owner decision (23 Dec 2026). |
+| D27 | Correcting published payroll | HR reopens the run with a required, audited reason; employees are notified again on republish. | Owner decision (23 Dec 2026). |
 
 Change a decision only by editing this file in the same PR, with the reason.

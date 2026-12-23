@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FunctionsHttpError, FunctionsFetchError, FunctionsRelayError } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { useSession } from '@/features/auth/AuthProvider'
+import { toLatinDigits } from '@/lib/digits'
 import { qk } from '@/lib/queryClient'
 import { WORK_TYPES } from './api'
 
@@ -32,6 +33,7 @@ export function employeeSchema(t: (k: string) => string) {
       phone: z
         .string()
         .trim()
+        .transform(toLatinDigits)
         .refine((v) => !v || /^\+?[0-9 ]{8,16}$/.test(v), t('webEmpInvalidPhone'))
         .transform((v) => v.replace(/\s/g, '') || null),
       employee_no: optText,

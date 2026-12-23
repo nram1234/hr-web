@@ -48,19 +48,32 @@ export function LeaveRequestDialog({
   const fileRef = useRef<HTMLInputElement>(null)
   const ty = types.find((x) => x.id === type)
   const single = !!start && (!end || end === start)
+  const past = !!start && start < today
   const effEnd = halfDay ? start : end || start
-  const preview = useLeavePreview({ type, start, end: effEnd, halfDay })
+  const preview = useLeavePreview({ type, start: past ? '' : start, end: effEnd, halfDay })
   const submit = useSubmitLeave()
   const p = preview.data
   const needsFile = !!(ty?.requires_attachment || p?.requires_attachment)
-  const canSend = !!p && p.can_submit && !preview.isPlaceholderData && (!needsFile || !!file) && !submit.isPending
+  const canSend =
+    !past && !!p && p.can_submit && !preview.isPlaceholderData && (!needsFile || !!file) && !submit.isPending
+
+  const onType = (id: string) => {
+    setType(id)
+    if (!types.find((x) => x.id === id)?.allows_half_day) setHalfDay(false)
+  }
 
   const onFile = (f: File | undefined) => {
-    setFileError(null)
-    if (!f) return setFile(null)
-    if (!ATTACHMENT_TYPES.includes(f.type)) return setFileError(t('webLeaveFileType'))
-    if (f.size > ATTACHMENT_MAX) return setFileError(t('webLeaveFileSize'))
-    setFile(f)
+    const problem = !f
+      ? null
+      : !ATTACHMENT_TYPES.includes(f.type)
+        ? t('webLeaveFileType')
+        : f.size > ATTACHMENT_MAX
+          ? t('webLeaveFileSize')
+          : null
+    setFileError(problem)
+    // a refused file never leaves the previous one attached behind it
+    setFile(f && !problem ? f : null)
+    if (problem && fileRef.current) fileRef.current.value = ''
   }
 
   const send = async () => {
@@ -83,7 +96,7 @@ export function LeaveRequestDialog({
       >
         {submit.error ? <Alert>{t(toAppError(submit.error).key)}</Alert> : null}
         <Field label={t('webLeaveType')}>
-          <Select value={type} onChange={(e) => setType(e.target.value)}>
+          <Select value={type} onChange={(e) => onType(e.target.value)}>
             {types.map((x) => {
               const b = balances.get(x.id)
               return (
@@ -96,7 +109,10 @@ export function LeaveRequestDialog({
           </Select>
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label={t('webLeaveFrom')} error={tried && !start ? t('commonRequired') : undefined}>
+          <Field
+            label={t('webLeaveFrom')}
+            error={past ? t('webLeavePastDate') : tried && !start ? t('commonRequired') : undefined}
+          >
             <Input
               type="date"
               dir="ltr"
@@ -119,7 +135,7 @@ export function LeaveRequestDialog({
             />
           </Field>
         </div>
-        {ty?.allows_half_day && single && (
+        {ty?.allows_half_day && (single || halfDay) && (
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <label className="flex items-center gap-2">
               <input
@@ -143,7 +159,9 @@ export function LeaveRequestDialog({
             )}
           </div>
         )}
-        {start && <PreviewBox p={p} loading={preview.isFetching} error={preview.error} start={start} end={effEnd} />}
+        {start && !past && (
+          <PreviewBox p={p} loading={preview.isFetching} error={preview.error} start={start} end={effEnd} />
+        )}
         <Field label={`${t('webLeaveNoteToManager')} (${t('commonOptional')})`}>
           <textarea
             rows={2}

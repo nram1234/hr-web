@@ -1,5 +1,6 @@
 // Excel import (exceljs, loaded on demand). Mirrors Dashboard/lib/features/employees/domain/import_parser.dart.
 import type { CellValue, Workbook } from 'exceljs'
+import { toLatinDigits } from '@/lib/digits'
 
 /** key (sent to `import_employees`) ↔ Arabic / English header. */
 export const IMPORT_COLUMNS = [
@@ -28,8 +29,6 @@ export interface ParsedImport {
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0')
 const iso = (d: Date) => `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`
-const toLatinDigits = (s: string) =>
-  s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
 
 /** A cell as the string the RPC expects: dates → YYYY-MM-DD, whole numbers without ".0", rich text / formulas / links → text. */
 export function cellText(v: CellValue | undefined): string {
@@ -96,10 +95,16 @@ export function parseWorkbook(wb: Workbook): ParsedImport {
   return { rows, unknownHeaders }
 }
 
+export class UnreadableFile extends Error {}
+
 export async function parseImportFile(file: Blob): Promise<ParsedImport> {
   const { default: ExcelJS } = await import('exceljs')
   const wb = new ExcelJS.Workbook()
-  await wb.xlsx.load(await file.arrayBuffer())
+  try {
+    await wb.xlsx.load(await file.arrayBuffer())
+  } catch {
+    throw new UnreadableFile() // damaged, or not really an .xlsx
+  }
   return parseWorkbook(wb)
 }
 

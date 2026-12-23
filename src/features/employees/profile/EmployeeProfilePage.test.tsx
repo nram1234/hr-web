@@ -89,7 +89,10 @@ function setup(session: AppSession = hrSession, path = '/hr/employees/e1') {
   fake.current = f
   const mgr = { data: { id: 'm1', full_name_ar: 'محمد علي', full_name_en: 'Mohamed Ali' }, error: null }
   // employee then manager, repeated for refetches after mutations
-  f.table('employees', ...Array.from({ length: 5 }, () => [{ data: emp, error: null }, mgr]).flat(), { data: emp, error: null })
+  f.table('employees', ...Array.from({ length: 5 }, () => [{ data: emp, error: null }, mgr]).flat(), {
+    data: emp,
+    error: null,
+  })
   f.table('attendance_days', { data: days, error: null })
   f.table('attendance_events', { data: events, error: null })
   f.table('site_list', { data: [{ id: 's1', name_ar: 'المقر', name_en: 'HQ' }], error: null })
@@ -287,4 +290,16 @@ test('projects, evaluations and audit tabs', async () => {
   expect(screen.getByText(/المشاريع 90 · المؤشرات 85/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('tab', { name: 'سجل التدقيق' }))
   expect(await screen.findByText('work_type')).toBeInTheDocument()
+})
+
+test('unknown or malformed id in the address → "not found" with a way back, not a connection error', async () => {
+  for (const code of ['PGRST116', '22P02']) {
+    const f = createFakeSupabase()
+    fake.current = f
+    f.table('employees', { data: null, error: { code, message: 'x' } })
+    const r = renderWithProviders(<EmployeeProfilePage />, { session: hrSession })
+    expect(await screen.findByText('الموظف ده مش موجود')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'الموظفين' })).toHaveAttribute('href', '/hr/employees')
+    r.unmount()
+  }
 })

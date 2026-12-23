@@ -201,3 +201,10 @@ test('invite: function not deployed (404) → calm message; English copy', async
     expect.objectContaining({ body: expect.objectContaining({ employee_ids: ['e1'] }) }),
   )
 })
+
+test('mobile typed with Arabic digits is accepted and stored with Western digits', () => {
+  const s = employeeSchema(t)
+  const v = { ...emptyForm(), full_name_ar: 'منى خالد', gender: 'female', phone: '٠١٠١٢٣٤٥٦٧٨' }
+  expect(s.parse(v).phone).toBe('01012345678')
+  expect(s.safeParse({ ...v, phone: '٠١٠أ' }).success).toBe(false)
+})
