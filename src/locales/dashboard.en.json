@@ -511,5 +511,9 @@
   "employeesFieldEndedOn": "Last day of work",
   "employeesEndedOnHint": "That month is paid up to this day.",
   "employeesLeftFilter": "People who left",
-  "profileEndedOn": "Last day {{date}}"
+  "profileEndedOn": "Last day {{date}}",
+  "employeesTooLong": "longer than allowed",
+  "employeesDateRange": "The date must be between 1950 and one year from today",
+  "importErrSelfManager": "listed as their own manager",
+  "errManagerCycle": "These people would end up managing each other in a circle"
 }

@@ -23,6 +23,7 @@ import {
   GENDERS,
   emptyForm,
   employeeSchema,
+  possibleManagers,
   useEmployeeForEdit,
   useFormOptions,
   useSaveEmployee,
@@ -136,7 +137,7 @@ function EmployeeForm({
         <Field label={t('employeesFieldNameAr')} error={err('full_name_ar')}>
           <Input {...register('full_name_ar')} autoComplete="off" />
         </Field>
-        <Field label={`${t('employeesFieldNameEn')} (${t('commonOptional')})`}>
+        <Field label={`${t('employeesFieldNameEn')} (${t('commonOptional')})`} error={err('full_name_en')}>
           <Input {...register('full_name_en')} dir="ltr" autoComplete="off" />
         </Field>
         <Field label={t('employeesFieldEmail')} error={err('email')}>
@@ -145,10 +146,10 @@ function EmployeeForm({
         <Field label={t('employeesFieldPhone')} error={err('phone')} hint={t('employeesEmailOrPhone')}>
           <Input {...register('phone')} type="tel" dir="ltr" autoComplete="off" />
         </Field>
-        <Field label={`${t('employeesFieldEmployeeNo')} (${t('commonOptional')})`}>
+        <Field label={`${t('employeesFieldEmployeeNo')} (${t('commonOptional')})`} error={err('employee_no')}>
           <Input {...register('employee_no')} dir="ltr" />
         </Field>
-        <Field label={`${t('employeesFieldJobTitle')} (${t('commonOptional')})`}>
+        <Field label={`${t('employeesFieldJobTitle')} (${t('commonOptional')})`} error={err('job_title')}>
           <Input {...register('job_title')} />
         </Field>
         <Field label={t('employeesColDepartment')}>
@@ -176,13 +177,11 @@ function EmployeeForm({
         <Field label={t('employeesColManager')}>
           <Select {...register('manager_id')}>
             <option value="">—</option>
-            {opts.data?.managers
-              .filter((m) => m.id !== id)
-              .map((m) => (
-                <option key={m.id} value={m.id}>
-                  {pick(lang, m.name_ar, m.name_en)}
-                </option>
-              ))}
+            {possibleManagers(opts.data?.managers ?? [], id).map((m) => (
+              <option key={m.id} value={m.id}>
+                {pick(lang, m.name_ar, m.name_en)}
+              </option>
+            ))}
           </Select>
         </Field>
         <Field label={t('employeesColShift')}>
@@ -214,7 +213,7 @@ function EmployeeForm({
             ))}
           </Select>
         </Field>
-        <Field label={`${t('employeesFieldHiredAt')} (${t('commonOptional')})`}>
+        <Field label={`${t('employeesFieldHiredAt')} (${t('commonOptional')})`} error={err('hired_at')}>
           <Input {...register('hired_at')} type="date" dir="ltr" />
         </Field>
         {id && (

@@ -511,5 +511,9 @@
   "employeesFieldEndedOn": "آخر يوم شغل",
   "employeesEndedOnHint": "مرتب الشهر ده هيتحسب لحد اليوم ده.",
   "employeesLeftFilter": "اللي سابوا الشغل",
-  "profileEndedOn": "آخر يوم شغل {{date}}"
+  "profileEndedOn": "آخر يوم شغل {{date}}",
+  "employeesTooLong": "أطول من المسموح",
+  "employeesDateRange": "التاريخ لازم يكون من 1950 لحد سنة من النهارده",
+  "importErrSelfManager": "الموظف متسجل مدير نفسه",
+  "errManagerCycle": "كده المديرين هيبقوا في دايرة: كل واحد مدير التاني"
 }

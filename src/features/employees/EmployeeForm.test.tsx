@@ -14,7 +14,7 @@ vi.mock('@/lib/supabase', () => ({
 }))
 import { EmployeeFormDialog } from './EmployeeFormDialog'
 import { InviteDialog } from './InviteDialog'
-import { employeeSchema, emptyForm, toPayload } from './form'
+import { employeeSchema, emptyForm, toPayload, maxDate, possibleManagers } from './form'
 
 const t = (k: string) => k
 const me = { employeeId: 'e-hr', tenant: { id: 't1', timezone: 'Africa/Cairo', weekendDays: [5, 6] } }
@@ -238,4 +238,30 @@ test('terminated: asks for the last day (today by default), not before the hire 
     status: 'terminated',
     ended_on: '2026-12-10',
   })
+})
+
+test('schema: lengths and dates have limits', () => {
+  const s = employeeSchema(t)
+  const base = { ...emptyForm(), full_name_ar: 'منى خالد', gender: 'female', email: 'a@b.co' }
+  const msg = (o: object) => s.safeParse({ ...base, ...o }).error?.issues.map((i) => `${i.path.join('.')} ${i.message}`)
+  expect(msg({ full_name_ar: 'ا'.repeat(121) })).toEqual(['full_name_ar employeesTooLong'])
+  expect(msg({ full_name_ar: 'ا'.repeat(120), job_title: 'a'.repeat(121), employee_no: '1'.repeat(41) })).toEqual([
+    'employee_no employeesTooLong',
+    'job_title employeesTooLong',
+  ])
+  expect(msg({ hired_at: '2099-01-01' })).toEqual(['hired_at employeesDateRange'])
+  expect(msg({ hired_at: '0202-01-01' })).toEqual(['hired_at employeesDateRange'])
+  expect(msg({ hired_at: '2024-02-29' })).toBeUndefined()
+  expect(maxDate(new Date('2026-12-23T10:00:00Z'))).toBe('2027-12-23')
+  expect(maxDate(new Date('2028-02-29T10:00:00Z'))).toBe('2029-02-28')
+})
+
+test('manager list leaves out the person and everyone below them', () => {
+  const m = (id: string, manager_id: string | null) => ({ id, manager_id, name_ar: id, name_en: null })
+  const all = [m('c', 'b'), m('b', 'a'), m('a', null), m('d', null)]
+  const ids = (id: string | null) => possibleManagers(all, id).map((x) => x.id)
+  expect(ids('a')).toEqual(['d'])
+  expect(ids('b')).toEqual(['a', 'd'])
+  expect(ids(null)).toEqual(['c', 'b', 'a', 'd'])
+  expect(possibleManagers([m('x', 'y'), m('y', 'x')], 'x')).toEqual([])
 })

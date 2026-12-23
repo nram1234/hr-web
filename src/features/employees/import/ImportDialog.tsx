@@ -35,6 +35,10 @@ const ERR_KEY: Record<string, string> = {
   invalid: 'importErrInvalid',
   duplicate: 'importErrDuplicate',
   not_found: 'importErrNotFound',
+  too_long: 'employeesTooLong',
+  out_of_range: 'employeesDateRange',
+  self_manager: 'importErrSelfManager',
+  manager_cycle: 'errManagerCycle',
 }
 
 async function runImport(rows: ImportRow[], dryRun: boolean) {

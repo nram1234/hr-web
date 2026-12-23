@@ -19,13 +19,30 @@ const optText = z
   .string()
   .trim()
   .transform((v) => v || null)
+/** Same limits as the database (migration 52). */
+export const NAME_MAX = 120
+export const EMPLOYEE_NO_MAX = 40
+export const MIN_DATE = '1950-01-01'
+/** One year from today; a leap day falls back to 28 February like the server. */
+export const maxDate = (now = new Date()) => {
+  const [y, md] = [now.getUTCFullYear() + 1, now.toISOString().slice(5, 10)]
+  return `${y}-${md === '02-29' ? '02-28' : md}`
+}
+
 const optId = z.string().transform((v) => v || null)
 
 export function employeeSchema(t: (k: string) => string) {
+  const text = (max: number) =>
+    z
+      .string()
+      .trim()
+      .max(max, t('employeesTooLong'))
+      .transform((v) => v || null)
+  const date = optText.refine((v) => !v || (v >= MIN_DATE && v <= maxDate()), t('employeesDateRange'))
   return z
     .object({
-      full_name_ar: z.string().trim().min(2, t('commonRequired')),
-      full_name_en: optText,
+      full_name_ar: z.string().trim().min(2, t('commonRequired')).max(NAME_MAX, t('employeesTooLong')),
+      full_name_en: text(NAME_MAX),
       email: z
         .string()
         .trim()
@@ -37,17 +54,17 @@ export function employeeSchema(t: (k: string) => string) {
         .transform(toLatinDigits)
         .refine((v) => !v || /^\+?[0-9 ]{8,16}$/.test(v), t('webEmpInvalidPhone'))
         .transform((v) => v.replace(/\s/g, '') || null),
-      employee_no: optText,
-      job_title: optText,
+      employee_no: text(EMPLOYEE_NO_MAX),
+      job_title: text(NAME_MAX),
       department_id: optId,
       branch_id: optId,
       manager_id: optId,
       shift_id: optId,
       work_type: z.enum(WORK_TYPES),
       hybrid_schedule: z.record(z.string(), z.enum(['office', 'remote'])),
-      hired_at: optText,
+      hired_at: date,
       /** last day of work, only with status `terminated`; pays the last month up to it */
-      ended_on: optText,
+      ended_on: date,
       // required on the hire form (L8-3): decides which leave types the employee can request
       gender: z
         .string()
@@ -111,6 +128,20 @@ export interface Opt {
   name_ar: string
   name_en: string | null
 }
+export interface ManagerOpt extends Opt {
+  manager_id: string | null
+}
+/** Who can manage `id`: not themselves and nobody below them (the server refuses a cycle too). */
+export function possibleManagers(all: ManagerOpt[], id: string | null): ManagerOpt[] {
+  if (!id) return all
+  const below = new Set([id])
+  for (let n = 0; n !== below.size;) {
+    n = below.size
+    for (const m of all) if (m.manager_id && below.has(m.manager_id)) below.add(m.id)
+  }
+  return all.filter((m) => !below.has(m.id))
+}
+
 export function useFormOptions() {
   const s = useSession()
   return useQuery({
@@ -120,7 +151,7 @@ export function useFormOptions() {
       const [mgr, shifts, sites] = await Promise.all([
         supabase
           .from('employees')
-          .select('id, full_name_ar, full_name_en')
+          .select('id, full_name_ar, full_name_en, manager_id')
           .in('status', ['active', 'invited'])
           .order('full_name_ar'),
         supabase.from('shifts').select('id, name_ar, name_en').eq('active', true).order('name_ar'),
@@ -132,7 +163,8 @@ export function useFormOptions() {
           id: m.id,
           name_ar: m.full_name_ar,
           name_en: m.full_name_en,
-        })) as Opt[],
+          manager_id: m.manager_id ?? null,
+        })) as ManagerOpt[],
         shifts: (shifts.data ?? []) as Opt[],
         sites: (sites.data ?? []) as (Opt & { kind: string })[],
       }
