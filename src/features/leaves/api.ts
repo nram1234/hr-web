@@ -181,7 +181,56 @@ export function useBulkDecide() {
       const t = s.tenantId ?? ''
       void qc.invalidateQueries({ queryKey: qk(t, 'leave-queue') })
       void qc.invalidateQueries({ queryKey: qk(t, 'leave-month') })
+      void qc.invalidateQueries({ queryKey: qk(t, 'leave-approved') })
       void qc.invalidateQueries({ queryKey: qk(t, 'leave-balances') })
+    },
+  })
+}
+
+/** Approved leaves touching a month, and which of them this person may cancel (server rule, D25). */
+export function useApprovedLeaves(month: string) {
+  const s = useSession()
+  return useQuery({
+    queryKey: qk(s.tenantId ?? '', 'leave-approved', month),
+    queryFn: async () => {
+      const [from, to] = monthRange(month)
+      const [req, mine] = await Promise.all([
+        supabase
+          .from('leave_requests')
+          .select(
+            'id, employee_id, leave_type_id, start_date, end_date, half_day, working_days, reason, attachment_path, status, created_at',
+          )
+          .eq('status', 'approved')
+          .lte('start_date', to)
+          .gte('end_date', from)
+          .order('start_date'),
+        supabase.rpc('cancellable_leave_requests', { p_from: from, p_to: to }),
+      ])
+      if (req.error) throw req.error
+      if (mine.error) throw mine.error
+      const requests = ((req.data ?? []) as QueueRequest[]).filter((r) => r.status === 'approved')
+      return {
+        requests,
+        cancellable: new Set(mine.data ?? []),
+        people: await directory(requests.map((r) => r.employee_id)),
+      }
+    },
+  })
+}
+
+/** Cancels an approved leave: the server gives the days back and undoes the attendance days. */
+export function useHrCancelLeave() {
+  const s = useSession()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, reason }: { id: string; reason: string }) => {
+      const { error } = await supabase.rpc('hr_cancel_leave_request', { p_request: id, p_reason: reason })
+      if (error) throw error
+    },
+    // also after a refusal: someone else may have changed it
+    onSettled: () => {
+      for (const k of ['leave-approved', 'leave-queue', 'leave-month', 'leave-balances'])
+        void qc.invalidateQueries({ queryKey: qk(s.tenantId ?? '', k) })
     },
   })
 }

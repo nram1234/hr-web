@@ -429,5 +429,12 @@
   "leaveErrTooFar": "التاريخ بعيد أوي. آخر يوم ينفع تطلبه هو 31 ديسمبر السنة الجاية.",
   "leaveErrTooLong": "المدة طويلة أوي. أقصى مدة للطلب الواحد سنة.",
   "leaveErrAttachmentNotFound": "المرفق مش موجود. ارفعه تاني وابعت الطلب.",
-  "webLeaveSickBack": "المرضي ينفع يبدأ لحد 7 أيام فاتوا."
+  "webLeaveSickBack": "المرضي ينفع يبدأ لحد 7 أيام فاتوا.",
+  "webLeaveCancelApproved": "إلغاء الإجازة",
+  "webLeaveCancelApprovedTitle": "تلغي الإجازة المتوافق عليها؟",
+  "webLeaveCancelApprovedBody": "الأيام هترجع لرصيدك، ومديرك هيوصله إشعار. لو غيّرت رأيك هتحتاج تقدّم طلب جديد.",
+  "webLeaveStartedHint": "بدأت. لو عايز تلغيها كلّم الـ HR.",
+  "errLeaveAlreadyStarted": "الإجازة بدأت خلاص. كلّم الـ HR يلغيها.",
+  "errLeaveNotApproved": "الإجازة دي ما بقتش متوافق عليها. حدّث الصفحة.",
+  "errReasonRequired": "اكتب السبب الأول."
 }

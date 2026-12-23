@@ -27,6 +27,7 @@ export default function MyLeavesPage() {
   const [open, setOpen] = useState(false)
   const [cancelling, setCancelling] = useState<MyRequest | null>(null)
   const cancel = useCancelLeave()
+  const approved = cancelling?.status === 'approved'
 
   return (
     <>
@@ -110,11 +111,13 @@ export default function MyLeavesPage() {
                               label={st ? t(st.key) : undefined}
                               size="sm"
                             />
-                            {isPending(r.status) && (
+                            {isPending(r.status) || (r.status === 'approved' && r.start_date > today) ? (
                               <Button size="sm" variant="outline" onClick={() => setCancelling(r)}>
-                                {t('webLeaveCancel')}
+                                {t(r.status === 'approved' ? 'webLeaveCancelApproved' : 'webLeaveCancel')}
                               </Button>
-                            )}
+                            ) : r.status === 'approved' && r.end_date >= today ? (
+                              <span className="text-tx3 text-xs">{t('webLeaveStartedHint')}</span>
+                            ) : null}
                           </li>
                         )
                       })}
@@ -143,9 +146,9 @@ export default function MyLeavesPage() {
       <ConfirmDialog
         open={!!cancelling}
         onOpenChange={(o) => !o && setCancelling(null)}
-        title={t('webLeaveCancelTitle')}
-        body={t('webLeaveCancelBody')}
-        confirmLabel={t('webLeaveCancel')}
+        title={t(approved ? 'webLeaveCancelApprovedTitle' : 'webLeaveCancelTitle')}
+        body={t(approved ? 'webLeaveCancelApprovedBody' : 'webLeaveCancelBody')}
+        confirmLabel={t(approved ? 'webLeaveCancelApproved' : 'webLeaveCancel')}
         danger
         onConfirm={async () => {
           try {

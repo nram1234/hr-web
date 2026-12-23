@@ -101,7 +101,7 @@ const preview = (over = {}) => ({
   ...over,
 })
 
-function setup(over: { types?: unknown[]; balances?: unknown[]; gender?: string | null } = {}) {
+function setup(over: { types?: unknown[]; balances?: unknown[]; requests?: unknown[]; gender?: string | null } = {}) {
   const f = createFakeSupabase()
   fake.current = f
   f.table('leave_types', { data: over.types ?? types, error: null })
@@ -109,7 +109,7 @@ function setup(over: { types?: unknown[]; balances?: unknown[]; gender?: string 
     data: over.balances ?? [B('annual', 21, 14, 3), B('casual', 6, 4), B('sick', 15, 13)],
     error: null,
   })
-  f.table('leave_requests', { data: requests, error: null })
+  f.table('leave_requests', { data: over.requests ?? requests, error: null })
   f.table('employees', { data: { gender: over.gender === undefined ? 'male' : over.gender }, error: null })
   f.table('holidays', {
     data: [{ date: '2027-01-07', name_ar: 'عيد الميلاد المجيد', name_en: 'Coptic Christmas' }],
@@ -401,4 +401,30 @@ test('too far ahead: the server answer is explained and nothing is sent', async 
   expect(await within(dlg).findByText(/آخر يوم ينفع تطلبه هو 31 ديسمبر السنة الجاية/)).toBeInTheDocument()
   await userEvent.click(within(dlg).getByRole('button', { name: 'ابعت الطلب' }))
   expect(rpcCalls(f, 'submit_leave_request')).toHaveLength(0)
+})
+
+test('approved leave: cancel until it starts, then only a hint to ask HR (D25)', async () => {
+  const A = (id: string, start: string, end: string) => ({
+    ...requests[0]!,
+    id,
+    start_date: start,
+    end_date: end,
+    status: 'approved',
+  })
+  const f = setup({
+    requests: [
+      A('next', '2026-12-06', '2026-12-07'),
+      A('now', '2026-12-05', '2026-12-08'),
+      A('old', '2026-11-01', '2026-11-02'),
+    ],
+  })
+  f.rpc('cancel_leave_request', { data: { id: 'next', status: 'cancelled' }, error: null })
+  const buttons = await screen.findAllByRole('button', { name: 'إلغاء الإجازة' })
+  expect(buttons).toHaveLength(1)
+  expect(screen.getAllByText('بدأت. لو عايز تلغيها كلّم الـ HR.')).toHaveLength(1)
+  await userEvent.click(buttons[0]!)
+  const dlg = await screen.findByRole('dialog')
+  expect(within(dlg).getByText(/الأيام هترجع لرصيدك، ومديرك هيوصله إشعار/)).toBeInTheDocument()
+  await userEvent.click(within(dlg).getByRole('button', { name: 'إلغاء الإجازة' }))
+  await waitFor(() => expect(rpcCalls(f, 'cancel_leave_request')).toEqual([{ p_request: 'next' }]))
 })

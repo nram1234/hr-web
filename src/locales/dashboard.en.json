@@ -501,5 +501,11 @@
   "workTypeRemote": "Remote",
   "leavesSelectedAtManager": "· {{n}} still with their manager",
   "leavesFinalOverManager": "{{n}} of these are still with the direct manager. Your decision is final and won't wait for theirs.",
-  "leavesNextYearBalance": "Next year's balance · checked when requested"
+  "leavesNextYearBalance": "Next year's balance · checked when requested",
+  "leavesApprovedTitle": "Approved leaves",
+  "leavesApprovedEmpty": "No approved leaves this month",
+  "leavesCancelTitle": "Cancel {{name}}'s leave?",
+  "leavesCancelBody": "{{type}} · {{dates}}. The days go back to the balance, and any past day without a check-in counts as an absence. The employee is notified with your reason.",
+  "leavesCancelDone": "Leave cancelled and balance restored",
+  "leavesCancelFor": "Cancel {{name}}'s leave"
 }

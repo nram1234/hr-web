@@ -2756,6 +2756,8 @@ export type Database = {
         { Args: { p_cycle: string | null; p_employee: string | null; p_final_total: number | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["evaluation_results"]["Row"] }
       cancel_leave_request:
         { Args: { p_request: string | null }; Returns: Database["public"]["Tables"]["leave_requests"]["Row"] }
+      cancellable_leave_requests:
+        { Args: { p_from: string | null; p_to: string | null }; Returns: string[] }
       decidable_exceptions:
         { Args: never; Returns: string[] }
       decidable_leave_requests:
@@ -2784,6 +2786,8 @@ export type Database = {
         { Args: { p_tenant: string | null; p_scope: string | null }; Returns: boolean }
       hr_bulk_decide_leaves:
         { Args: { p_requests: string[] | null; p_approve: boolean | null; p_note?: string | null }; Returns: Json }
+      hr_cancel_leave_request:
+        { Args: { p_request: string | null; p_reason: string | null }; Returns: Database["public"]["Tables"]["leave_requests"]["Row"] }
       import_employees:
         { Args: { p_rows: Json | null; p_dry_run?: boolean | null }; Returns: Json }
       invitable_employees:

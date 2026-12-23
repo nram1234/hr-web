@@ -501,5 +501,11 @@
   "workTypeRemote": "عن بعد",
   "leavesSelectedAtManager": "· {{n}} لسه عند المدير",
   "leavesFinalOverManager": "{{n}} من المحدد لسه عند المدير المباشر. قرارك نهائي ومش هيستنى رأيه.",
-  "leavesNextYearBalance": "رصيد السنة الجاية · اتراجع وقت الطلب"
+  "leavesNextYearBalance": "رصيد السنة الجاية · اتراجع وقت الطلب",
+  "leavesApprovedTitle": "إجازات متوافق عليها",
+  "leavesApprovedEmpty": "مفيش إجازات متوافق عليها في الشهر ده",
+  "leavesCancelTitle": "تلغي إجازة {{name}}؟",
+  "leavesCancelBody": "{{type}} · {{dates}}. الأيام هترجع للرصيد، وأي يوم فات من غير حضور هيتحسب غياب. الموظف هيوصله إشعار بالسبب.",
+  "leavesCancelDone": "الإجازة اتلغت والرصيد رجع",
+  "leavesCancelFor": "إلغاء إجازة {{name}}"
 }

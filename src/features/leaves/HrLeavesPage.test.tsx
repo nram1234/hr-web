@@ -324,3 +324,28 @@ test('English', async () => {
   expect(await screen.findByText('Ahmed Samir')).toBeInTheDocument()
   expect(screen.getByText('14 → 11')).toBeInTheDocument()
 })
+
+test('approved leaves: cancel needs a reason, only where the server allows it (D25)', async () => {
+  const user = userEvent.setup()
+  const OK = (id: string, employee_id: string) => ({ ...REQUESTS[0]!, id, employee_id, status: 'approved' })
+  const { f } = setup('/hr/leaves', hrSession, (f) => {
+    f.table('leave_requests', { data: [OK('a1', 'e4'), OK('a2', 'e5')], error: null })
+    f.rpc('cancellable_leave_requests', { data: ['a1'], error: null }) // e5 is the signed-in HR person
+    f.rpc('hr_cancel_leave_request', { data: { id: 'a1' }, error: null })
+  })
+  const list = await screen.findByRole('list', { name: 'إجازات متوافق عليها' })
+  expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+  expect(within(list).getAllByRole('button')).toHaveLength(1)
+  await user.click(within(list).getByRole('button', { name: 'إلغاء إجازة سارة محمود' }))
+  const dlg = await screen.findByRole('dialog')
+  expect(within(dlg).getByText(/أي يوم فات من غير حضور هيتحسب غياب/)).toBeInTheDocument()
+  const go = within(dlg).getByRole('button', { name: 'إلغاء الإجازة' })
+  expect(go).toBeDisabled()
+  await user.type(within(dlg).getByRole('textbox'), 'رجع الشغل')
+  await user.click(go)
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(f.calls.find((c) => c.rpc === 'hr_cancel_leave_request')?.args[0]).toEqual({
+    p_request: 'a1',
+    p_reason: 'رجع الشغل',
+  })
+})

@@ -28,6 +28,7 @@ import {
   type QueueRequest,
   useLeaveQueue,
 } from './api'
+import { ApprovedLeaves } from './ApprovedLeaves'
 
 type Queue = UseQueryResult<NonNullable<ReturnType<typeof useLeaveQueue>['data']>>
 
@@ -39,8 +40,9 @@ const PATH: Record<string, { tone: 'late' | 'holiday'; key: string }> = {
 export function RequestsTab({ today, queue }: { today: string; queue: Queue }) {
   return (
     <div className="flex flex-wrap items-start gap-5">
-      <div className="min-w-0 flex-[2_1_620px]">
+      <div className="flex min-w-0 flex-[2_1_620px] flex-col gap-5">
         <RequestsCard queue={queue} thisYear={Number(today.slice(0, 4))} />
+        <ApprovedLeaves thisMonth={today.slice(0, 7)} />
       </div>
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
         <LeaveCalendar thisMonth={today.slice(0, 7)} />

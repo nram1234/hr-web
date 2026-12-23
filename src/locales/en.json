@@ -429,5 +429,12 @@
   "leaveErrTooFar": "That's too far ahead. The last day you can request is 31 December next year.",
   "leaveErrTooLong": "That's too long. One request can cover a year at most.",
   "leaveErrAttachmentNotFound": "The attachment wasn't found. Attach it again and resend.",
-  "webLeaveSickBack": "Sick leave can start up to 7 days back."
+  "webLeaveSickBack": "Sick leave can start up to 7 days back.",
+  "webLeaveCancelApproved": "Cancel leave",
+  "webLeaveCancelApprovedTitle": "Cancel this approved leave?",
+  "webLeaveCancelApprovedBody": "The days go back to your balance and your manager is notified. If you change your mind, you'll need to send a new request.",
+  "webLeaveStartedHint": "Started. Ask HR if it needs to be cancelled.",
+  "errLeaveAlreadyStarted": "This leave has already started. Ask HR to cancel it.",
+  "errLeaveNotApproved": "This leave is no longer approved. Refresh the page.",
+  "errReasonRequired": "Enter a reason first."
 }
