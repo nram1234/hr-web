@@ -2851,6 +2851,8 @@ export type Database = {
         { Args: { p_month: string | null }; Returns: Json }
       has_any_role:
         { Args: { roles: string[] | null }; Returns: boolean }
+      has_current_role:
+        { Args: { p_roles: string[] | null }; Returns: boolean }
       has_role:
         { Args: { role: string | null }; Returns: boolean }
       has_support_grant:
@@ -2863,6 +2865,8 @@ export type Database = {
         { Args: { p_rows: Json | null; p_dry_run?: boolean | null }; Returns: Json }
       invitable_employees:
         { Args: { p_ids: string[] | null }; Returns: ({ employee_id: string | null; tenant_id: string | null; email: string | null; phone: string | null; full_name_ar: string | null })[] }
+      is_current_employee:
+        { Args: never; Returns: boolean }
       is_hr:
         { Args: never; Returns: boolean }
       is_manager_of:

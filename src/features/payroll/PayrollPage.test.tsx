@@ -353,3 +353,21 @@ test('corrections after publishing: reason, date and who reopened', async () => 
   expect(within(list).getByText('إضافي ناقص')).toBeInTheDocument()
   expect(within(list).getByText(/سارة محمود/)).toBeInTheDocument()
 })
+
+test('own pay: HR sees their salary and payslip but gets no form to change them', async () => {
+  const user = userEvent.setup()
+  const me = { ...hrSession, employeeId: 'e1' }
+  const first = setup('/hr/payroll?tab=compensation', me)
+  const table = await screen.findByRole('table', { name: 'الرواتب الأساسية' })
+  const row = within(table).getByText('أحمد سمير').closest('tr')!
+  await user.click(within(row).getByRole('button', { name: 'عرض' }))
+  let dialog = await screen.findByRole('dialog', { name: 'راتب أحمد سمير' })
+  expect(within(dialog).getByText(/مرتبك بيعدّله/)).toBeInTheDocument()
+  expect(within(dialog).queryByLabelText('الأساسي')).not.toBeInTheDocument()
+  first.unmount()
+  setup(undefined, me)
+  await user.click(await screen.findByRole('button', { name: 'أحمد سمير' }))
+  dialog = await screen.findByRole('dialog', { name: 'قسيمة أحمد سمير' })
+  expect(within(dialog).getByText(/مرتبك بيعدّله/)).toBeInTheDocument()
+  expect(within(dialog).queryByRole('button', { name: 'حفظ التغييرات' })).not.toBeInTheDocument()
+})

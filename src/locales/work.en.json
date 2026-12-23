@@ -430,5 +430,7 @@
   "payConfirmBody_reopen": "Employees won't see these payslips until you publish again, and then they are notified again. The reason is recorded and only HR sees it.",
   "payReopenPublished": "Reopen to correct",
   "payReopenings": "Corrections after publishing",
-  "payLockedPublished": "This payslip is published. Reopen the run to correct it."
+  "payLockedPublished": "This payslip is published. Reopen the run to correct it.",
+  "errOwnPay": "Your own pay is changed by someone else in HR or the company admin.",
+  "payViewComp": "View"
 }

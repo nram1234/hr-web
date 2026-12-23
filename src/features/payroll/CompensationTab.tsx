@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDirectory, type Person } from '@/features/org/useDirectory'
 import { useOrgFilters } from '@/features/org/useOrg'
+import { useSession } from '@/features/auth/AuthProvider'
 import { pick } from '@/features/session/useMe'
 import { toAppError } from '@/lib/errors'
 import { formatDateShort } from '@/lib/format'
@@ -21,6 +22,7 @@ import { allowancesOf, currentCompensation, MAX_AMOUNT, money } from './logic'
 export function CompensationTab({ today }: { today: string }) {
   const { t } = useTranslation()
   const { lang } = usePreferences()
+  const me = useSession().employeeId
   const comp = useCompensation()
   const dir = useDirectory()
   const org = useOrgFilters()
@@ -98,7 +100,7 @@ export function CompensationTab({ today }: { today: string }) {
                     <td className="text-tx2 py-2.5">{c ? formatDateShort(c.effective_from, lang) : '—'}</td>
                     <td className="py-2.5 text-end">
                       <Button variant="outline" size="sm" onClick={() => setOpen(p)}>
-                        {c ? t('payEditComp') : t('paySetComp')}
+                        {p.id === me ? t('payViewComp') : c ? t('payEditComp') : t('paySetComp')}
                       </Button>
                     </td>
                   </tr>
@@ -113,6 +115,7 @@ export function CompensationTab({ today }: { today: string }) {
           person={open}
           history={(comp.data ?? []).filter((c) => c.employee_id === open.id)}
           today={today}
+          own={open.id === me}
           onClose={() => setOpen(null)}
         />
       )}
@@ -124,11 +127,13 @@ function CompensationDialog({
   person,
   history,
   today,
+  own,
   onClose,
 }: {
   person: Person
   history: Compensation[]
   today: string
+  own: boolean
   onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -199,66 +204,70 @@ function CompensationDialog({
           </tbody>
         </table>
       )}
-      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4" noValidate>
-        <h3 className="font-display text-base font-semibold">{t('payNewRecord')}</h3>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={t('payFieldEffective')} hint={t('payEffectiveHint')}>
-            <Input type="date" value={f.effective_from} onChange={(e) => set('effective_from')(e.target.value)} />
+      {own ? (
+        <p className="text-tx2 text-sm">{t('errOwnPay')}</p>
+      ) : (
+        <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4" noValidate>
+          <h3 className="font-display text-base font-semibold">{t('payNewRecord')}</h3>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label={t('payFieldEffective')} hint={t('payEffectiveHint')}>
+              <Input type="date" value={f.effective_from} onChange={(e) => set('effective_from')(e.target.value)} />
+            </Field>
+            <Field label={t('payColBase')}>
+              <Input
+                type="number"
+                min={0}
+                inputMode="decimal"
+                value={f.base_salary}
+                onChange={(e) => set('base_salary')(e.target.value)}
+              />
+            </Field>
+            <Field label={t('payFieldCurrency')}>
+              <Input value={f.currency} maxLength={3} onChange={(e) => set('currency')(e.target.value)} />
+            </Field>
+            <Field label={t('payFieldHousing')}>
+              <Input
+                type="number"
+                min={0}
+                value={f.housing_allowance}
+                onChange={(e) => set('housing_allowance')(e.target.value)}
+              />
+            </Field>
+            <Field label={t('payFieldTransport')}>
+              <Input
+                type="number"
+                min={0}
+                value={f.transport_allowance}
+                onChange={(e) => set('transport_allowance')(e.target.value)}
+              />
+            </Field>
+            <Field label={t('payFieldOther')}>
+              <Input
+                type="number"
+                min={0}
+                value={f.other_allowance}
+                onChange={(e) => set('other_allowance')(e.target.value)}
+              />
+            </Field>
+          </div>
+          <Field label={t('commonNote')}>
+            <Input value={f.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('payNotePlaceholder')} />
           </Field>
-          <Field label={t('payColBase')}>
-            <Input
-              type="number"
-              min={0}
-              inputMode="decimal"
-              value={f.base_salary}
-              onChange={(e) => set('base_salary')(e.target.value)}
-            />
-          </Field>
-          <Field label={t('payFieldCurrency')}>
-            <Input value={f.currency} maxLength={3} onChange={(e) => set('currency')(e.target.value)} />
-          </Field>
-          <Field label={t('payFieldHousing')}>
-            <Input
-              type="number"
-              min={0}
-              value={f.housing_allowance}
-              onChange={(e) => set('housing_allowance')(e.target.value)}
-            />
-          </Field>
-          <Field label={t('payFieldTransport')}>
-            <Input
-              type="number"
-              min={0}
-              value={f.transport_allowance}
-              onChange={(e) => set('transport_allowance')(e.target.value)}
-            />
-          </Field>
-          <Field label={t('payFieldOther')}>
-            <Input
-              type="number"
-              min={0}
-              value={f.other_allowance}
-              onChange={(e) => set('other_allowance')(e.target.value)}
-            />
-          </Field>
-        </div>
-        <Field label={t('commonNote')}>
-          <Input value={f.note} onChange={(e) => set('note')(e.target.value)} placeholder={t('payNotePlaceholder')} />
-        </Field>
-        {error && (
-          <p role="alert" className="text-absent-tx text-sm">
-            {error}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            {t('commonCancel')}
-          </Button>
-          <Button type="submit" disabled={add.isPending}>
-            {t('commonSave')}
-          </Button>
-        </div>
-      </form>
+          {error && (
+            <p role="alert" className="text-absent-tx text-sm">
+              {error}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={onClose}>
+              {t('commonCancel')}
+            </Button>
+            <Button type="submit" disabled={add.isPending}>
+              {t('commonSave')}
+            </Button>
+          </div>
+        </form>
+      )}
     </Modal>
   )
 }

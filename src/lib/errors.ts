@@ -104,6 +104,7 @@ const MESSAGE_RULES: {
   { match: 'not_in_cycle', key: 'errInvalidRequest' },
   { match: 'invalid_total', key: 'errInvalidTotal' },
   { match: 'run_locked', key: 'errRunLocked' },
+  { match: 'own_pay', key: 'errOwnPay' },
   { match: 'invalid_amount', key: 'errInvalidAmount' },
   { match: 'invalid_month', key: 'errInvalidRequest' },
   { match: 'future_month', key: 'errFutureMonth' },

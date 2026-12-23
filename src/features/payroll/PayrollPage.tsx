@@ -349,6 +349,7 @@ function PayslipDialog({ run, p, name, onClose }: { run: Run; p: Payslip; name: 
   const { t } = useTranslation()
   const { lang } = usePreferences()
   const { adjust } = usePayrollActions()
+  const own = useSession().employeeId === p.employee_id
   const [amount, setAmount] = useState(p.adjustments ? String(p.adjustments) : '')
   const [note, setNote] = useState(p.adjustment_note ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -374,7 +375,9 @@ function PayslipDialog({ run, p, name, onClose }: { run: Run; p: Payslip; name: 
   return (
     <Modal open onOpenChange={(v) => !v && onClose()} title={t('payPayslipOf', { name })}>
       <PayslipView p={p} />
-      {run.status === 'draft' ? (
+      {run.status === 'draft' && own ? (
+        <p className="text-tx2 text-sm">{t('errOwnPay')}</p>
+      ) : run.status === 'draft' ? (
         <form onSubmit={(e) => void submit(e)} className="border-bd flex flex-col gap-3 border-t pt-4" noValidate>
           <h3 className="font-display text-base font-semibold">{t('payAdjustTitle')}</h3>
           <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
