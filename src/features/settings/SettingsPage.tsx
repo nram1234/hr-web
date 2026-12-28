@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useSession } from '@/features/auth/AuthProvider'
+import { SetupNotice } from '@/features/setup/SetupNotice'
 import { useMe } from '@/features/session/useMe'
 import { isReadOnly } from '@/lib/auth'
 import { cn } from '@/lib/utils'
@@ -33,6 +34,7 @@ export default function SettingsPage() {
         <h1 className="font-display text-[28px] font-semibold">{t('settingsTitle')}</h1>
         <span className="text-tx2 text-sm">{t('settingsSubtitle', { tenant: me.data?.tenant?.name ?? '' })}</span>
       </header>
+      <SetupNotice />
       <div role="tablist" aria-label={t('settingsTitle')} className="border-bd flex gap-1 overflow-x-auto border-b">
         {SETTINGS_TABS.map((k) => (
           <button

@@ -102,7 +102,9 @@ export function useSaveShift() {
         : await supabase.from('shifts').insert({ ...payload, tenant_id: s.tenantId! })
       if (error) throw error
     },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: qk(s.tenantId ?? '', 'shifts-admin') }),
+    onSuccess: () => {
+      for (const k of ['shifts-admin', 'setup']) void qc.invalidateQueries({ queryKey: qk(s.tenantId ?? '', k) })
+    },
   })
 }
 
@@ -252,6 +254,7 @@ export function useSaveLeaveType() {
       const t = s.tenantId ?? ''
       void qc.invalidateQueries({ queryKey: qk(t, 'leave-types-admin') })
       void qc.invalidateQueries({ queryKey: qk(t, 'leave-types') })
+      void qc.invalidateQueries({ queryKey: qk(t, 'setup') })
     },
   })
 }

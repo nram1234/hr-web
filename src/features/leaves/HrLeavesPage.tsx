@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
+import { SetupNotice } from '@/features/setup/SetupNotice'
 import { useTenantTimezone } from '@/features/session/useMe'
 import { formatNumber, localDateKey } from '@/lib/format'
 import { ROUTES } from '@/lib/auth'
@@ -67,6 +68,7 @@ export default function HrLeavesPage() {
           ))}
         </div>
       </header>
+      {tab === 'holidays' && <SetupNotice />}
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="flex flex-col gap-5">
         {tab === 'requests' && <RequestsTab today={today} queue={queue} />}
         {tab === 'balances' && <BalancesTab thisYear={Number(today.slice(0, 4))} />}

@@ -74,7 +74,7 @@ test('each line has its number and opens the place to fix it', async () => {
     .getAllByRole('link')
     .map((a) => [a.getAttribute('href'), a.querySelector('.num')?.textContent ?? null])
   expect(got).toEqual([
-    ['/hr/settings?tab=leave_policies', null],
+    ['/hr/setup', null],
     ['/hr/settings?tab=roles', null],
     ['/hr/payroll?tab=compensation&missing=1', '5'],
     ['/hr/employees?missing=shift', '1'],

@@ -78,6 +78,7 @@ export function useSaveDepartment() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: key(s.tenantId) })
       void qc.invalidateQueries({ queryKey: qk(s.tenantId ?? '', 'org-filters') })
+      void qc.invalidateQueries({ queryKey: qk(s.tenantId ?? '', 'setup') })
     },
   })
 }

@@ -13,6 +13,9 @@ export const METHODS = ['gps', 'qr', 'wifi'] as const
 export type Method = (typeof METHODS)[number]
 export const RADIUS = { min: 50, max: 300, step: 10 } as const
 
+/** `branch_id` of a site whose branch doesn't exist yet: saving creates it with the site's name. */
+export const NEW_BRANCH = 'new'
+
 export interface SiteDraft {
   id: string | null
   branch_id: string | null
@@ -137,23 +140,41 @@ export function useSaveSite() {
   return useMutation({
     mutationFn: async (site: SiteDraft): Promise<string> => {
       const payload = sitePayload(site)
-      if (site.id) {
-        const { error } = await supabase.from('sites').update(payload).eq('id', site.id)
-        if (error) throw error
-        return site.id
+      let created: string | null = null
+      if (payload.branch_id === NEW_BRANCH) {
+        const b = await supabase
+          .from('branches')
+          .insert({ tenant_id: s.tenantId!, name_ar: payload.name_ar, name_en: payload.name_en })
+          .select('id')
+          .single()
+        if (b.error) throw b.error
+        payload.branch_id = created = b.data.id
       }
-      const { data, error } = await supabase
-        .from('sites')
-        .insert({ ...payload, tenant_id: s.tenantId! })
-        .select('id')
-        .single()
-      if (error) throw error
-      return data.id
+      try {
+        if (site.id) {
+          const { error } = await supabase.from('sites').update(payload).eq('id', site.id)
+          if (error) throw error
+          return site.id
+        }
+        const { data, error } = await supabase
+          .from('sites')
+          .insert({ ...payload, tenant_id: s.tenantId! })
+          .select('id')
+          .single()
+        if (error) throw error
+        return data.id
+      } catch (e) {
+        // no branch without its site, so trying again doesn't make a second one
+        if (created) await supabase.from('branches').delete().eq('id', created)
+        throw e
+      }
     },
     onSuccess: () => {
       const t = s.tenantId ?? ''
       void qc.invalidateQueries({ queryKey: qk(t, 'sites-admin') })
       void qc.invalidateQueries({ queryKey: qk(t, 'sites') })
+      void qc.invalidateQueries({ queryKey: qk(t, 'org-filters') })
+      void qc.invalidateQueries({ queryKey: qk(t, 'setup') })
     },
   })
 }

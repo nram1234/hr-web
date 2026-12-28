@@ -9,6 +9,7 @@ import { QueryState, Skeleton } from '@/components/States'
 import { Button } from '@/components/ui/button'
 import { TimeText } from '@/components/TimeText'
 import { toast } from '@/components/Toast'
+import { SetupNotice } from '@/features/setup/SetupNotice'
 import { pick, useTenantTimezone } from '@/features/session/useMe'
 import { formatDateLong, formatNumber } from '@/lib/format'
 import { useSession } from '@/features/auth/AuthProvider'
@@ -118,6 +119,7 @@ export default function OverviewPage() {
           </Button>
         </div>
       </header>
+      <SetupNotice />
 
       <QueryState query={today}>
         {(d) => {

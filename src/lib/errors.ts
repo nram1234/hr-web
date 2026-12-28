@@ -110,6 +110,7 @@ const MESSAGE_RULES: {
   { match: 'employee_no_account', key: 'errNoAccount' },
   { match: 'employee_not_active', key: 'errEmployeeNotActive' },
   { match: 'invalid_role', key: 'errInvalidRequest' },
+  { match: 'invalid_leave_type', key: 'errInvalidRequest' },
   { match: 'manager_cycle', key: 'errManagerCycle' },
   { match: 'hire_date_range', key: 'employeesDateRange' },
   { match: 'end_date_range', key: 'employeesDateRange' },

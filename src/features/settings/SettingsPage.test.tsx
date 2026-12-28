@@ -135,7 +135,9 @@ test('edit: radius + method + policy + coordinates → update sites with EWKT', 
     location: 'SRID=4326;POINT(31.4913 30.03)',
     branch_id: 'b1',
   })
-  expect(f.calls.find((c) => c.table === 'sites' && c.op === 'eq')!.args).toEqual(['id', 's1'])
+  expect(f.calls.some((c) => c.table === 'sites' && c.op === 'eq' && c.args[0] === 'id' && c.args[1] === 's1')).toBe(
+    true,
+  )
 })
 
 test('the only method left cannot be switched off', async () => {
@@ -177,4 +179,56 @@ test('English', async () => {
   setup()
   expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
   expect(await screen.findByRole('switch', { name: /Wi-Fi/ })).toBeInTheDocument()
+})
+
+const branchCalls = (f: FakeSupabase) => f.calls.filter((c) => c.table === 'branches')
+const firstSite = (site: { data: unknown; error: unknown }) => (f: FakeSupabase) => {
+  f.table('site_list', { data: [], error: null })
+  f.table('branches', { data: [], error: null }, { data: { id: 'b-new' }, error: null }, { data: null, error: null })
+  f.table('sites', site)
+}
+
+test('first site of a company: a branch by default, created with the site', async () => {
+  const { f, router } = setup('/hr/settings?site=new', hrSession, firstSite({ data: { id: 'new-id' }, error: null }))
+  await waitFor(() => expect(screen.getByLabelText('الفرع')).toHaveValue('new'))
+  await userEvent.type(screen.getByLabelText('اسم الموقع'), 'المقر')
+  await userEvent.click(screen.getByRole('button', { name: 'حفظ التغييرات' }))
+  // not where the map happens to start
+  expect(await screen.findByText(/حدد مكان الموقع/)).toBeInTheDocument()
+  expect(branchCalls(f).some((c) => c.op === 'insert')).toBe(false)
+  fireEvent.change(screen.getByLabelText('خط العرض'), { target: { value: '30.1' } })
+  await userEvent.click(screen.getByRole('button', { name: 'حفظ التغييرات' }))
+  await waitFor(() => expect(router.state.location.search).toBe('?site=new-id'))
+  expect(branchCalls(f).find((c) => c.op === 'insert')!.args[0]).toEqual({
+    tenant_id: 't1',
+    name_ar: 'المقر',
+    name_en: null,
+  })
+  expect(f.calls.find((c) => c.table === 'sites' && c.op === 'insert')!.args[0]).toMatchObject({
+    kind: 'branch',
+    branch_id: 'b-new',
+  })
+  expect(branchCalls(f).some((c) => c.op === 'delete')).toBe(false)
+})
+
+test('the site is refused: its new branch is taken back', async () => {
+  const { f } = setup(
+    '/hr/settings?site=new',
+    hrSession,
+    firstSite({ data: null, error: { code: '42501', message: 'denied' } }),
+  )
+  await waitFor(() => expect(screen.getByLabelText('الفرع')).toHaveValue('new'))
+  await userEvent.type(screen.getByLabelText('اسم الموقع'), 'المقر')
+  await userEvent.click(screen.getByRole('button', { name: 'حفظ التغييرات' }))
+  // not where the map happens to start
+  expect(await screen.findByText(/حدد مكان الموقع/)).toBeInTheDocument()
+  expect(branchCalls(f).some((c) => c.op === 'insert')).toBe(false)
+  fireEvent.change(screen.getByLabelText('خط العرض'), { target: { value: '30.1' } })
+  await userEvent.click(screen.getByRole('button', { name: 'حفظ التغييرات' }))
+  await waitFor(() => expect(branchCalls(f).some((c) => c.op === 'delete')).toBe(true))
+  expect(
+    branchCalls(f)
+      .filter((c) => c.op === 'eq')
+      .at(-1)!.args,
+  ).toEqual(['id', 'b-new'])
 })

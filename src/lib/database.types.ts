@@ -2805,6 +2805,8 @@ export type Database = {
       }
     }
     Functions: {
+      add_leave_types:
+        { Args: { p_types: Json | null }; Returns: Json }
       adjust_payslip:
         { Args: { p_payslip: string | null; p_amount: number | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["payslips"]["Row"] }
       advance_evaluation_cycle:

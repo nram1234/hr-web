@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils'
 import {
   clampRadius,
   METHODS,
+  NEW_BRANCH,
   newSite,
   RADIUS,
   siteErrors,
@@ -137,7 +138,12 @@ function SiteForm({
   const defaults = useGeofenceDefaults()
   const org = useOrgFilters()
   const save = useSaveSite()
-  const [s, setS] = useState<SiteDraft>(() => site ?? newSite(defaults, near))
+  const [draft, setS] = useState<SiteDraft>(
+    // the first site of a company is its own place, where office staff check in
+    () => site ?? { ...newSite(defaults, near), ...(near ? {} : { kind: 'branch' as const }) },
+  )
+  const noBranches = org.data?.branches.length === 0
+  const s = draft.kind === 'branch' && !draft.branch_id && noBranches ? { ...draft, branch_id: NEW_BRANCH } : draft
   const [coords, setCoords] = useState(() => ({ lat: s.lat.toFixed(6), lng: s.lng.toFixed(6) }))
   const [dirty, setDirty] = useState(false)
   const [tried, setTried] = useState(false)
@@ -145,7 +151,10 @@ function SiteForm({
     setS((x) => ({ ...x, ...patch }))
     setDirty(true)
   }
+  // the first site starts in the middle of a city: saving it there by mistake would keep everyone from checking in
+  const [placed, setPlaced] = useState(!!site || !!near)
   const moveTo = (lat: number, lng: number) => {
+    setPlaced(true)
     set({ lat, lng })
     setCoords({ lat: lat.toFixed(6), lng: lng.toFixed(6) })
   }
@@ -155,6 +164,7 @@ function SiteForm({
   const okLng = Number.isFinite(s.lng) && Math.abs(s.lng) <= 180
   if (okLat && okLng && (mapAt.lat !== s.lat || mapAt.lng !== s.lng)) setMapAt({ lat: s.lat, lng: s.lng })
   const errors = siteErrors(s)
+  if (!placed && !errors.coords) errors.coords = 'webSitePickPlace'
   const show = (k: keyof typeof errors) => (tried && errors[k] ? t(errors[k]!) : undefined)
   const policy = s.out_of_zone_policy ?? defaults.out_of_zone_policy
   const title = site ? pick(lang, site.name_ar, site.name_en) : t('webNewSite')
@@ -266,6 +276,7 @@ function SiteForm({
                       {pick(lang, b.name_ar, b.name_en)}
                     </option>
                   ))}
+                  <option value={NEW_BRANCH}>{t('webSiteNewBranch')}</option>
                 </Select>
               </Field>
             ) : (
@@ -294,6 +305,7 @@ function SiteForm({
                     value={coords[k]}
                     disabled={readOnly}
                     onChange={(e) => {
+                      setPlaced(true)
                       setCoords((c) => ({ ...c, [k]: e.target.value }))
                       set({ [k]: e.target.value.trim() === '' ? NaN : Number(e.target.value) })
                     }}

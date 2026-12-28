@@ -34,7 +34,7 @@ export function missingLines(c: MissingCounts, people: RolePerson[]): MissingLin
     { key: 'webMissingExceptions', n: c.exceptions, to: `${hr}/attendance?tab=exceptions` },
   ]
   return [
-    ...(c.leaveTypes === 0 ? [{ key: 'webMissingLeaveTypes', n: null, to: `${hr}/settings?tab=leave_policies` }] : []),
+    ...(c.leaveTypes === 0 ? [{ key: 'webMissingLeaveTypes', n: null, to: `${hr}/setup` }] : []),
     ...(singleApprover(people) ? [{ key: 'webMissingApprover', n: null, to: `${hr}/settings?tab=roles` }] : []),
     ...counted.filter((l) => l.n! > 0),
   ]

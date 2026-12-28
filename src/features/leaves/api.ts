@@ -282,7 +282,9 @@ export function useHolidays() {
 export function useHolidayMutations() {
   const s = useSession()
   const qc = useQueryClient()
-  const done = () => void qc.invalidateQueries({ queryKey: qk(s.tenantId ?? '', 'holidays') })
+  const done = () => {
+    for (const k of ['holidays', 'setup']) void qc.invalidateQueries({ queryKey: qk(s.tenantId ?? '', k) })
+  }
   const add = useMutation({
     mutationFn: async (h: { date: string; name_ar: string; name_en: string | null }) => {
       const { error } = await supabase.from('holidays').insert({ ...h, tenant_id: s.tenantId! })
