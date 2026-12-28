@@ -541,5 +541,21 @@
   "errOwnRoles": "مينفعش تغيّر صلاحياتك بنفسك. اطلبها من مسؤول شركة تاني.",
   "errLastAdmin": "ده مسؤول الشركة الوحيد. ادّي شخص تاني الصلاحية الأول.",
   "errNoAccount": "الموظف ده لسه مالوش حساب على النظام.",
-  "errEmployeeNotActive": "الموظف ده موقوف أو ساب الشغل، فمينفعش ياخد صلاحيات جديدة."
+  "errEmployeeNotActive": "الموظف ده موقوف أو ساب الشغل، فمينفعش ياخد صلاحيات جديدة.",
+  "webMissingTitle": "ناقص ومحتاج متابعة",
+  "webMissingIntro": "على مستوى الشركة كلها. دوس على السطر يفتحلك مكان الحل.",
+  "webMissingPay": "موظفين من غير مرتب",
+  "webMissingShift": "موظفين من غير وردية",
+  "webMissingAccount": "موظفين من غير حساب",
+  "webMissingManager": "موظفين من غير مدير",
+  "webMissingGender": "موظفين من غير نوع (ذكر / أنثى)",
+  "webMissingLeaveTypes": "مفيش أنواع إجازات، فمحدش يقدر يطلب إجازة",
+  "webMissingApprover": "شخص واحد بس معاه صلاحيات الموارد البشرية",
+  "webMissingLeaves": "طلبات إجازة مستنية من أكتر من يومين",
+  "webMissingRegularizations": "تصحيحات حضور مستنية من أكتر من يومين",
+  "webMissingExceptions": "استثناءات موقع مستنية من أكتر من يومين",
+  "webMissingFilter": "بيانات ناقصة",
+  "webMissingFilterNone": "كل البيانات",
+  "webMissingPayOnly": "اعرض اللي من غير مرتب بس",
+  "webMissingPayAll": "اعرض الكل"
 }

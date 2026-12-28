@@ -70,7 +70,7 @@ export default function PayrollPage() {
         <Segmented<Tab>
           label={t('payTitle')}
           value={tab}
-          onChange={(v) => go({ tab: v === 'run' ? null : v })}
+          onChange={(v) => go({ tab: v === 'run' ? null : v, missing: null })}
           options={[
             { value: 'run', label: t('payTabRun') },
             { value: 'departments', label: t('payTabDepartments') },
@@ -80,7 +80,13 @@ export default function PayrollPage() {
       )}
       {tab === 'run' && <RunTab month={month} />}
       {tab === 'departments' && <DepartmentsTab month={month} />}
-      {tab === 'compensation' && <CompensationTab today={today} />}
+      {tab === 'compensation' && (
+        <CompensationTab
+          today={today}
+          onlyMissing={params.get('missing') === '1'}
+          onOnlyMissing={(v) => go({ missing: v ? '1' : null })}
+        />
+      )}
     </>
   )
 }

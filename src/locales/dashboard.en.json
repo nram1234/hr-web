@@ -541,5 +541,21 @@
   "errOwnRoles": "You can’t change your own roles. Ask another company admin.",
   "errLastAdmin": "This is the only company admin. Give someone else that role first.",
   "errNoAccount": "This employee has no account yet.",
-  "errEmployeeNotActive": "This employee is suspended or has left, so they can’t get new roles."
+  "errEmployeeNotActive": "This employee is suspended or has left, so they can’t get new roles.",
+  "webMissingTitle": "Missing or waiting",
+  "webMissingIntro": "For the whole company. Open a line to fix it.",
+  "webMissingPay": "People without a salary",
+  "webMissingShift": "People without a shift",
+  "webMissingAccount": "People without an account",
+  "webMissingManager": "People without a manager",
+  "webMissingGender": "People without a gender",
+  "webMissingLeaveTypes": "No leave types, so nobody can ask for leave",
+  "webMissingApprover": "Only one person has HR rights",
+  "webMissingLeaves": "Leave requests waiting more than 2 days",
+  "webMissingRegularizations": "Attendance corrections waiting more than 2 days",
+  "webMissingExceptions": "Location exceptions waiting more than 2 days",
+  "webMissingFilter": "Missing data",
+  "webMissingFilterNone": "Any data",
+  "webMissingPayOnly": "Show only these",
+  "webMissingPayAll": "Show everyone"
 }

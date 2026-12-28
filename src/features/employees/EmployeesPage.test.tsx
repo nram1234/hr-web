@@ -38,7 +38,7 @@ const rows = [
   E('e4', 'يوسف عبدالله', 'Youssef A', { status: 'invited' }),
 ]
 
-function setup(path = '/hr/employees') {
+function setup(path = '/hr/employees', seed?: (f: FakeSupabase) => void) {
   const f = createFakeSupabase()
   fake.current = f
   f.table('employees', { data: rows, error: null, count: 61 })
@@ -59,6 +59,7 @@ function setup(path = '/hr/employees') {
   f.table('attendance_events', { data: [{ employee_id: 'e2' }], error: null })
   f.table('branches', { data: [{ id: 'b1', name_ar: 'المقر', name_en: 'HQ' }], error: null })
   f.table('departments', { data: [{ id: 'd1', name_ar: 'الموبايل', name_en: 'Mobile' }], error: null })
+  seed?.(f)
   const r = renderWithProviders(<EmployeesPage />, {
     session: hrSession,
     path,
@@ -158,6 +159,23 @@ test('device pending filter loads pending ids first', async () => {
   await screen.findAllByRole('link')
   await waitFor(() => expect(empCalls(f).some((c) => c.op === 'in' && c.args[0] === 'id')).toBe(true))
   expect(screen.getByRole('button', { name: 'طلب تغيير معلّق' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('missing data filter: from the URL, the column is empty, top of the company is left out', async () => {
+  const { f, router } = setup('/hr/employees?missing=manager', (f) =>
+    f.rpc('company_roles', { data: [{ employee_id: 'x1', roles: ['executive'] }], error: null }),
+  )
+  await screen.findAllByRole('link')
+  const select = screen.getByRole('combobox', { name: 'بيانات ناقصة' })
+  expect(select).toHaveValue('manager')
+  expect(empCalls(f).some((c) => c.op === 'is' && c.args[0] === 'manager_id' && c.args[1] === null)).toBe(true)
+  expect(empCalls(f).find((c) => c.op === 'not')!.args).toEqual(['id', 'in', '(x1)'])
+  await userEvent.selectOptions(select, 'account')
+  await waitFor(() => expect(router.state.location.search).toBe('?missing=account'))
+  await waitFor(() => expect(empCalls(f).some((c) => c.op === 'is' && c.args[0] === 'user_id')).toBe(true))
+  await userEvent.selectOptions(select, '')
+  await waitFor(() => expect(router.state.location.search).toBe(''))
+  expect(parseQuery(new URLSearchParams('missing=salary')).missing).toBeNull()
 })
 
 test('people who left: own filter, end date in the list', async () => {

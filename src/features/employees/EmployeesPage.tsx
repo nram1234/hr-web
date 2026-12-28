@@ -20,6 +20,7 @@ import { ImportDialog } from './import/ImportDialog'
 import { usePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
 import {
+  MISSING,
   parseQuery,
   toParams,
   useEmployeeCount,
@@ -27,9 +28,16 @@ import {
   WORK_TYPES,
   type EmployeeQuery,
   type EmployeeRow,
+  type MissingField,
 } from './api'
 import { shiftLabel } from './format'
 
+const MISSING_KEY: Record<MissingField, string> = {
+  shift: 'webMissingShift',
+  account: 'webMissingAccount',
+  manager: 'webMissingManager',
+  gender: 'webMissingGender',
+}
 const TYPE_KEY: Record<string, string> = {
   office: 'workTypeOffice',
   remote: 'workTypeRemote',
@@ -237,6 +245,19 @@ export default function EmployeesPage() {
           {org.data?.branches.map((b) => (
             <option key={b.id} value={b.id}>
               {pick(lang, b.name_ar, b.name_en)}
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label={t('webMissingFilter')}
+          value={query.missing ?? ''}
+          onChange={(e) => update({ missing: (e.target.value || null) as MissingField | null })}
+          className="w-auto min-w-36"
+        >
+          <option value="">{t('webMissingFilterNone')}</option>
+          {MISSING.map((m) => (
+            <option key={m} value={m}>
+              {t(MISSING_KEY[m])}
             </option>
           ))}
         </Select>

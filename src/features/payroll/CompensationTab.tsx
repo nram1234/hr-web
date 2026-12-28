@@ -19,7 +19,15 @@ import { useAddCompensation, useCompensation, type Compensation } from './api'
 import { allowancesOf, currentCompensation, MAX_AMOUNT, money } from './logic'
 
 /** HR: current pay per employee (latest effective record) + history and new records. */
-export function CompensationTab({ today }: { today: string }) {
+export function CompensationTab({
+  today,
+  onlyMissing,
+  onOnlyMissing,
+}: {
+  today: string
+  onlyMissing: boolean
+  onOnlyMissing: (v: boolean) => void
+}) {
   const { t } = useTranslation()
   const { lang } = usePreferences()
   const me = useSession().employeeId
@@ -32,10 +40,11 @@ export function CompensationTab({ today }: { today: string }) {
   if (comp.error || dir.error)
     return <ErrorState error={comp.error ?? dir.error} onRetry={() => void (comp.refetch(), dir.refetch())} />
   const current = currentCompensation(comp.data ?? [], today)
-  const people = (dir.data?.people ?? []).filter(
-    (p) => p.status !== 'terminated' && (!dept || p.department_id === dept),
-  )
-  const missing = people.filter((p) => !current.has(p.id)).length
+  const all = (dir.data?.people ?? []).filter((p) => p.status !== 'terminated' && (!dept || p.department_id === dept))
+  const without = all.filter((p) => !current.has(p.id))
+  const missing = without.length
+  // once the last one is set, the whole list comes back
+  const people = onlyMissing && missing > 0 ? without : all
   const deptName = (id: string | null) => {
     const d = org.data?.departments.find((x) => x.id === id)
     return d ? pick(lang, d.name_ar, d.name_en) : '—'
@@ -56,9 +65,17 @@ export function CompensationTab({ today }: { today: string }) {
       }
     >
       {missing > 0 && (
-        <p role="status" className="rounded-card bg-late-bg text-late-tx p-3 text-sm">
-          {t('payMissingComp', { n: missing })}
-        </p>
+        <div className="rounded-card bg-late-bg text-late-tx flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+          <p role="status">{t('payMissingComp', { n: missing })}</p>
+          <button
+            type="button"
+            aria-pressed={onlyMissing}
+            onClick={() => onOnlyMissing(!onlyMissing)}
+            className="font-medium underline"
+          >
+            {t(onlyMissing ? 'webMissingPayAll' : 'webMissingPayOnly')}
+          </button>
+        </div>
       )}
       {people.length === 0 ? (
         <EmptyState />

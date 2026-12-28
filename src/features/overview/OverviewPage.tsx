@@ -11,7 +11,8 @@ import { TimeText } from '@/components/TimeText'
 import { toast } from '@/components/Toast'
 import { pick, useTenantTimezone } from '@/features/session/useMe'
 import { formatDateLong, formatNumber } from '@/lib/format'
-import { ROUTES } from '@/lib/auth'
+import { useSession } from '@/features/auth/AuthProvider'
+import { isHr, ROUTES } from '@/lib/auth'
 import { usePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
 import {
@@ -24,6 +25,7 @@ import {
   type Filters,
   type Pending,
 } from './api'
+import { MissingCard } from './MissingCard'
 import { TrendChart } from './TrendChart'
 
 const BAR: Record<Tone, string> = {
@@ -41,6 +43,7 @@ export default function OverviewPage() {
   const { t } = useTranslation()
   const { lang } = usePreferences()
   const tz = useTenantTimezone()
+  const session = useSession()
   const [params, setParams] = useSearchParams()
   const filters: Filters = { branch: params.get('branch'), department: params.get('department') }
   const setFilter = (k: keyof Filters, v: string) => {
@@ -167,52 +170,57 @@ export default function OverviewPage() {
               </section>
 
               <div className="flex flex-wrap gap-5">
-                <Card
-                  title={t('webOverviewByBranch')}
-                  actions={
-                    <Link to={`${ROUTES.hr}/attendance`} className="text-brand text-[13px] font-medium hover:underline">
-                      {t('overviewOpenFullMap')}
-                    </Link>
-                  }
-                  className="flex-[2_1_520px] self-start"
-                >
-                  {d.by_branch.length === 0 ? (
-                    <p className="text-tx2 text-sm">{t('commonEmpty')}</p>
-                  ) : (
-                    <ul className="flex flex-col">
-                      {d.by_branch.map((b) => (
-                        <li
-                          key={b.branch_id}
-                          className="border-bd grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t py-3.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_auto]"
-                        >
-                          <span className="flex min-w-0 items-center gap-2.5">
-                            <span className="bg-tint text-brand grid size-9 shrink-0 place-items-center rounded-[10px]">
-                              <MapPin className="size-4.5" aria-hidden />
-                            </span>
-                            <span className="flex min-w-0 flex-col">
-                              <b className="text-sm font-semibold break-words sm:truncate">
-                                {pick(lang, b.name_ar, b.name_en)}
-                              </b>
-                              <span className="text-tx2 text-xs">
-                                {t('overviewOfEmployees', { n: formatNumber(b.total, lang) })}
+                <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-5">
+                  <Card
+                    title={t('webOverviewByBranch')}
+                    actions={
+                      <Link
+                        to={`${ROUTES.hr}/attendance`}
+                        className="text-brand text-[13px] font-medium hover:underline"
+                      >
+                        {t('overviewOpenFullMap')}
+                      </Link>
+                    }
+                  >
+                    {d.by_branch.length === 0 ? (
+                      <p className="text-tx2 text-sm">{t('commonEmpty')}</p>
+                    ) : (
+                      <ul className="flex flex-col">
+                        {d.by_branch.map((b) => (
+                          <li
+                            key={b.branch_id}
+                            className="border-bd grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t py-3.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_auto]"
+                          >
+                            <span className="flex min-w-0 items-center gap-2.5">
+                              <span className="bg-tint text-brand grid size-9 shrink-0 place-items-center rounded-[10px]">
+                                <MapPin className="size-4.5" aria-hidden />
+                              </span>
+                              <span className="flex min-w-0 flex-col">
+                                <b className="text-sm font-semibold break-words sm:truncate">
+                                  {pick(lang, b.name_ar, b.name_en)}
+                                </b>
+                                <span className="text-tx2 text-xs">
+                                  {t('overviewOfEmployees', { n: formatNumber(b.total, lang) })}
+                                </span>
                               </span>
                             </span>
-                          </span>
-                          <span
-                            className="bg-sunken col-span-2 row-start-2 flex h-2 overflow-hidden rounded-full sm:col-span-1 sm:row-start-1"
-                            aria-hidden
-                          >
-                            <span className="bg-ok" style={{ flex: b.on_site }} />
-                            <span style={{ flex: Math.max(0, b.total - b.on_site) }} />
-                          </span>
-                          <b className="num col-start-2 row-start-1 min-w-10 text-end text-xl sm:col-start-3">
-                            {formatNumber(b.on_site, lang)}
-                          </b>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </Card>
+                            <span
+                              className="bg-sunken col-span-2 row-start-2 flex h-2 overflow-hidden rounded-full sm:col-span-1 sm:row-start-1"
+                              aria-hidden
+                            >
+                              <span className="bg-ok" style={{ flex: b.on_site }} />
+                              <span style={{ flex: Math.max(0, b.total - b.on_site) }} />
+                            </span>
+                            <b className="num col-start-2 row-start-1 min-w-10 text-end text-xl sm:col-start-3">
+                              {formatNumber(b.on_site, lang)}
+                            </b>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Card>
+                  {isHr(session) && <MissingCard today={d.date} />}
+                </div>
                 <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
                   <Card
                     title={t('overviewAlerts')}

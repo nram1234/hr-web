@@ -371,3 +371,15 @@ test('own pay: HR sees their salary and payslip but gets no form to change them'
   expect(within(dialog).getByText(/مرتبك بيعدّله/)).toBeInTheDocument()
   expect(within(dialog).queryByRole('button', { name: 'حفظ التغييرات' })).not.toBeInTheDocument()
 })
+
+test('salaries tab: only people without one, from the overview link and the button', async () => {
+  const { router } = setup('/hr/payroll?tab=compensation&missing=1', hrSession, (f) =>
+    f.table('employee_compensation', { data: [comp({})], error: null }),
+  )
+  const table = await screen.findByRole('table')
+  expect(within(table).getByText('سارة محمود')).toBeInTheDocument()
+  expect(within(table).queryByText('أحمد سمير')).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'اعرض الكل' }))
+  expect(await within(table).findByText('أحمد سمير')).toBeInTheDocument()
+  expect(router.state.location.search).toBe('?tab=compensation')
+})

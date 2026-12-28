@@ -2,18 +2,42 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useSession } from '@/features/auth/AuthProvider'
 import { qk } from '@/lib/queryClient'
+import type { RolePerson } from '@/features/settings/roles'
 
 export const WORK_TYPES = ['office', 'remote', 'field', 'hybrid'] as const
 export type WorkType = (typeof WORK_TYPES)[number]
 export const SORTABLE = ['full_name_ar', 'full_name_en', 'work_type', 'employee_no', 'hired_at'] as const
 
-/** URL state of the employees table (?q=&type=&dept=&branch=&device=pending&left=1&page=&size=&sort=&desc=1). */
+/** Data a person can lack, as a filter (?missing=). Pay is not here: it lives in the payroll page, for HR only. */
+export const MISSING = ['shift', 'account', 'manager', 'gender'] as const
+export type MissingField = (typeof MISSING)[number]
+const MISSING_COLUMN = { shift: 'shift_id', account: 'user_id', manager: 'manager_id', gender: 'gender' } as const
+
+/** Executives and company admins may have nobody above them, so no manager is not a gap for them. */
+export const topOfCompany = (people: RolePerson[]) =>
+  people
+    .filter((p) => p.roles.includes('executive') || p.roles.includes('company_admin'))
+    .map((p) => p.employee_id)
+    .sort()
+
+/** Same rule for the overview count and the filtered list, so the two numbers always agree. */
+export function applyMissing<Q extends { is(c: string, v: null): Q; not(c: string, op: string, v: string): Q }>(
+  q: Q,
+  field: MissingField,
+  top: string[],
+): Q {
+  const r = q.is(MISSING_COLUMN[field], null)
+  return field === 'manager' && top.length > 0 ? r.not('id', 'in', `(${top.join(',')})`) : r
+}
+
+/** URL state of the employees table (?q=&type=&dept=&branch=&device=pending&missing=&left=1&page=&size=&sort=&desc=1). */
 export interface EmployeeQuery {
   q: string
   type: WorkType | null
   dept: string | null
   branch: string | null
   devicePending: boolean
+  missing: MissingField | null
   /** people who left instead of the current ones */
   left: boolean
   page: number
@@ -32,6 +56,9 @@ export function parseQuery(p: URLSearchParams): EmployeeQuery {
     dept: p.get('dept'),
     branch: p.get('branch'),
     devicePending: p.get('device') === 'pending',
+    missing: (MISSING as readonly string[]).includes(p.get('missing') ?? '')
+      ? (p.get('missing') as MissingField)
+      : null,
     left: p.get('left') === '1',
     page: Math.max(0, Number(p.get('page')) || 0),
     size: [25, 50, 100].includes(size) ? size : 25,
@@ -47,6 +74,7 @@ export function toParams(q: EmployeeQuery): URLSearchParams {
   if (q.dept) p.set('dept', q.dept)
   if (q.branch) p.set('branch', q.branch)
   if (q.devicePending) p.set('device', 'pending')
+  if (q.missing) p.set('missing', q.missing)
   if (q.left) p.set('left', '1')
   if (q.page) p.set('page', String(q.page))
   if (q.size !== 25) p.set('size', String(q.size))
@@ -102,6 +130,12 @@ export function useEmployees(query: EmployeeQuery, today: string) {
         pendingIds = (pend.data ?? []).map((r) => r.employee_id)
         if (pendingIds.length === 0) return { rows: [], total: 0 }
       }
+      let top: string[] = []
+      if (query.missing === 'manager') {
+        const roles = await supabase.rpc('company_roles')
+        if (roles.error) throw roles.error
+        top = topOfCompany((roles.data ?? []) as unknown as RolePerson[])
+      }
       const base0 = supabase.from('employees').select(COLUMNS, { count: 'exact' })
       let q = query.left ? base0.eq('status', 'terminated') : base0.neq('status', 'terminated')
       const term = sanitizeSearch(query.q)
@@ -113,6 +147,7 @@ export function useEmployees(query: EmployeeQuery, today: string) {
       if (query.dept) q = q.eq('department_id', query.dept)
       if (query.branch) q = q.eq('branch_id', query.branch)
       if (pendingIds) q = q.in('id', pendingIds)
+      if (query.missing) q = applyMissing(q, query.missing, top)
       const from = query.page * query.size
       const res = await q.order(query.sort, { ascending: !query.desc }).range(from, from + query.size - 1)
       if (res.error) throw res.error

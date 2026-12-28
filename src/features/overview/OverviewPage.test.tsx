@@ -45,7 +45,7 @@ const weekday: TenantToday = {
   ],
 }
 
-function setup(data: TenantToday, path = '/hr') {
+function setup(data: TenantToday, path = '/hr', session = hrSession, seed?: (f: FakeSupabase) => void) {
   const f = createFakeSupabase()
   fake.current = f
   f.rpc('tenant_today', { data, error: null })
@@ -55,8 +55,9 @@ function setup(data: TenantToday, path = '/hr') {
     error: null,
   })
   f.table('departments', { data: [{ id: 'd1', name_ar: 'الموبايل', name_en: 'Mobile' }], error: null })
+  seed?.(f)
   const r = renderWithProviders(<OverviewPage />, {
-    session: hrSession,
+    session,
     path,
     routes: [{ path: '/hr', element: <OverviewPage /> }],
   })
@@ -133,4 +134,20 @@ test('filters from the URL on first load; en copy', async () => {
   expect(f.calls.find((c) => c.rpc === 'tenant_today')!.args[0]).toEqual({ p_branch: b, p_department: null })
   expect(await screen.findByRole('region', { name: 'Attendance now' })).toBeInTheDocument()
   expect(screen.getByText('Unusual web check-in')).toBeInTheDocument()
+})
+
+test('missing-data card: for HR, not for an executive', async () => {
+  const seed = (f: FakeSupabase) => {
+    const c = (count: number) => ({ data: null, error: null, count })
+    f.rpc('company_roles', { data: [], error: null })
+    f.table('employees', c(4))
+    f.table('leave_types', c(8))
+    for (const t of ['leave_requests', 'regularization_requests', 'attendance_events']) f.table(t, c(0))
+  }
+  const hr = setup(weekday, '/hr', hrSession, seed)
+  expect(await screen.findByRole('link', { name: /موظفين من غير نوع/ })).toHaveTextContent('4')
+  hr.unmount()
+  const ex = setup(weekday, '/hr', { ...hrSession, roles: ['employee', 'executive'] }, seed)
+  await screen.findByRole('region', { name: 'الحضور الآن' })
+  expect(ex.f.calls.some((c) => c.rpc === 'company_roles' || c.table === 'leave_types')).toBe(false)
 })

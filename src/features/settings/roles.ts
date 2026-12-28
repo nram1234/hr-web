@@ -39,10 +39,11 @@ export function singleApprover(people: RolePerson[]): { person: RolePerson; leav
 const key = (tenant: string | null) => qk(tenant ?? '', 'company-roles')
 
 /** Everyone in the company with their roles (HR, company admin, executive — checked on the server). */
-export function useCompanyRoles() {
+export function useCompanyRoles(enabled = true) {
   const s = useSession()
   return useQuery({
     queryKey: key(s.tenantId),
+    enabled,
     queryFn: async (): Promise<RolePerson[]> => {
       const { data, error } = await supabase.rpc('company_roles')
       if (error) throw error
