@@ -2829,6 +2829,8 @@ export type Database = {
         { Args: { p_request: string | null }; Returns: Database["public"]["Tables"]["leave_requests"]["Row"] }
       cancellable_leave_requests:
         { Args: { p_from: string | null; p_to: string | null }; Returns: string[] }
+      company_roles:
+        { Args: never; Returns: Json }
       decidable_exceptions:
         { Args: never; Returns: string[] }
       decidable_leave_requests:
@@ -2923,6 +2925,8 @@ export type Database = {
         { Args: { p_run: string | null; p_status: string | null; p_reason?: string | null }; Returns: Database["public"]["Tables"]["payroll_runs"]["Row"] }
       set_updated_at:
         { Args: never; Returns: unknown }
+      set_user_roles:
+        { Args: { p_employee: string | null; p_roles: string[] | null }; Returns: string[] }
       storage_employee:
         { Args: { p_name: string | null }; Returns: string }
       storage_tenant:

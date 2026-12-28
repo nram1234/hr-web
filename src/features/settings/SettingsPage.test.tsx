@@ -109,6 +109,7 @@ test('shell: title, tabs in the URL; sites list with meta, paused marker, first 
     'الأقسام',
     'الورديات',
     'سياسات الإجازات',
+    'الصلاحيات',
   ])
   await user.click(screen.getByRole('tab', { name: 'الورديات' }))
   expect(router.state.location.search).toBe('?tab=shifts')

@@ -44,7 +44,9 @@ function ProjectsTab({ id }: { id: string }) {
                   </span>
                 </span>
                 <span className="text-end">
-                  <b className="num">{t('commonHoursShort', { n: formatNumber(Math.round(a.minutes / 60), lang) })}</b>
+                  <b className="num">
+                    <span dir="auto">{t('commonHoursShort', { n: formatNumber(Math.round(a.minutes / 60), lang) })}</span>
+                  </b>
                   <br />
                   <span className="text-tx2 text-xs">
                     {a.left_on || a.project?.status === 'completed' ? t('webProjectEnded') : t('profileProjectOngoing')}

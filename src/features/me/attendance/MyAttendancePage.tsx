@@ -69,7 +69,7 @@ export default function MyAttendancePage() {
                 <KpiTile label={t('statusPresent')} value={s.present} tone="ok" />
                 <KpiTile label={t('statusLate')} value={s.late} tone="late" />
                 <KpiTile label={t('statusAbsent')} value={s.absent} tone="absent" />
-                <KpiTile label={t('webHoursTotal')} value={hm(s.worked)} />
+                <KpiTile label={t('webHoursTotal')} value={<span dir="auto">{hm(s.worked)}</span>} />
               </div>
               <div className="flex flex-wrap items-start gap-5">
                 <Card title={t('webCalendar')} className="flex-[1_1_340px]">
@@ -103,7 +103,9 @@ export default function MyAttendancePage() {
                                 {tin && tout ? (
                                   <>
                                     <span className="num">{tin.time}</span> – <span className="num">{tout.time}</span> ·{' '}
-                                    <span className="num">{hm(d.worked_minutes)}</span>
+                                    <span className="num">
+                                      <span dir="auto">{hm(d.worked_minutes)}</span>
+                                    </span>
                                   </>
                                 ) : tin ? (
                                   <>

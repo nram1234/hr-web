@@ -209,7 +209,11 @@ function Stats({ p }: { p: Profile }) {
       <Stat k={t('profileStatDays', { month })} v={formatNumber(p.stats.presentDays, lang)} />
       <Stat
         k={t('profileStatLate')}
-        v={`${formatNumber(p.stats.lateDays, lang)} · ${t('commonMinutesShort', { n: p.stats.lateMinutes })}`}
+        v={
+          <span dir="auto">
+            {`${formatNumber(p.stats.lateDays, lang)} · ${t('commonMinutesShort', { n: p.stats.lateMinutes })}`}
+          </span>
+        }
       />
       <Stat k={t('profileStatOvertime')} v={hm(p.stats.overtimeMinutes)} />
       <Stat k={t('profileStatProjectHours')} v={formatNumber(Math.round(p.stats.projectMinutes / 60), lang)} />

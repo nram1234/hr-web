@@ -13,6 +13,7 @@ const TAB_KEY: Record<SettingsTab, string> = {
   departments: 'webSettingsTabDepartments',
   shifts: 'settingsTabShifts',
   leave_policies: 'settingsTabLeavePolicies',
+  roles: 'webSettingsTabRoles',
 }
 
 /** الإعدادات — Settings.dc.html. URL: ?tab=<tab>&site=<id|new> */

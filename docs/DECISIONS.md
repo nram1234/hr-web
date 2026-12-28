@@ -30,5 +30,6 @@
 | D26 | Mid-month raise | Pay is pro-rated by calendar days from the effective date. | Owner decision (23 Dec 2026). |
 | D27 | Correcting published payroll | HR reopens the run with a required, audited reason; employees are notified again on republish. | Owner decision (23 Dec 2026). |
 | D28 | Leave dates | A leave starts today or later; sick leave may start up to 7 days back. It ends by 31 December next year and covers at most 366 days per request. | Owner decision for the 7 days (23 Dec 2026); the other two limits follow D24 and QA report LV-09/10. |
+| D29 | Roles screen | The company admin gives and removes roles from the web (brings back a tab dropped on 6 Dec 2026). Nobody changes their own roles; a company keeps at least one active company admin; every change is audited. | Owner decision (28 Dec 2026). |
 
 Change a decision only by editing this file in the same PR, with the reason.
